@@ -1,0 +1,710 @@
+[
+  {
+    "id": "2,13,14,6138,91",
+    "name": "Shivranjani,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "3,13,14,6138,91",
+    "name": "Naroda,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "4,13,14,6138,91",
+    "name": "Jay Shefali,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "5,37,3,6138,91",
+    "name": "Sea Costal,Car Nicobar,Andaman & Nicobar,India"
+  },
+  {
+    "id": "6,13,14,6138,91",
+    "name": "Bodakdev,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "7,4045,14,6138,91",
+    "name": "Nr Vav,Adalaj,Gujarat,India"
+  },
+  {
+    "id": "9,4045,14,6138,91",
+    "name": "Saijpur Bogha,Adalaj,Gujarat,India"
+  },
+  {
+    "id": "10,13,14,6138,91",
+    "name": "Krishnanagar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "11,13,14,6138,91",
+    "name": "Odhav,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "12,13,14,6138,91",
+    "name": "Vastrapur,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "13,13,14,6138,91",
+    "name": "Satelite,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "14,13,14,6138,91",
+    "name": "Shahpur,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "15,13,14,6138,91",
+    "name": "Khanpur,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "16,13,14,6138,91",
+    "name": "Delhi Chakla,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "17,13,14,6138,91",
+    "name": "Delhi Darwaja,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "18,13,14,6138,91",
+    "name": "Madhupura,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "19,13,14,6138,91",
+    "name": "Kalupur,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "20,13,14,6138,91",
+    "name": "Lal Darwaja,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "21,4045,14,6138,91",
+    "name": "Gomtipur,Adalaj,Gujarat,India"
+  },
+  {
+    "id": "22,13,14,6138,91",
+    "name": "Dariyapur,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "23,13,14,6138,91",
+    "name": "Gheekanta,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "24,13,14,6138,91",
+    "name": "Bapunagar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "25,13,14,6138,91",
+    "name": "Nehrunagar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "26,13,14,6138,91",
+    "name": "Manekbaug,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "27,13,14,6138,91",
+    "name": "Ambawadi,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "28,13,14,6138,91",
+    "name": "Prahladnagar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "29,37,3,6138,91",
+    "name": "Port Blair,Car Nicobar,Andaman & Nicobar,India"
+  },
+  {
+    "id": "30,13,14,6138,91",
+    "name": "Dudheswar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "31,13,14,6138,91",
+    "name": "Ellisbridge,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "32,30,14,6138,91",
+    "name": "Adajan,Surat,Gujarat,India"
+  },
+  {
+    "id": "33,13,14,6138,91",
+    "name": "Jamalpur,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "34,13,14,6138,91",
+    "name": "Isanpur,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "35,13,14,6138,91",
+    "name": "Jivraj Park,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "36,13,14,6138,91",
+    "name": "Maninagar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "37,13,14,6138,91",
+    "name": "Meghaninagar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "38,15,14,6138,91",
+    "name": "Bhatar Road,Bhavnagar,Gujarat,India"
+  },
+  {
+    "id": "39,13,14,6138,91",
+    "name": "Ghatlodia,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "40,13,14,6138,91",
+    "name": "Ghodasar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "41,13,14,6138,91",
+    "name": "Gota,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "42,13,14,6138,91",
+    "name": "Hatkeshwar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "43,13,14,6138,91",
+    "name": "Naranpura,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "44,13,14,6138,91",
+    "name": "Juhapura,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "45,13,14,6138,91",
+    "name": "Paldi,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "46,13,14,6138,91",
+    "name": "Sharkhej,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "47,13,14,6138,91",
+    "name": "Sardarnagar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "48,13,14,6138,91",
+    "name": "Saraspur,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "49,13,14,6138,91",
+    "name": "Shahibaug,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "50,13,14,6138,91",
+    "name": "Kubernagar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "53,13,14,6138,91",
+    "name": "Jodhpur,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "54,13,14,6138,91",
+    "name": "Vejalpur,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "55,13,14,6138,91",
+    "name": "Thaltej,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "56,13,14,6138,91",
+    "name": "Sola Road,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "57,13,14,6138,91",
+    "name": "Memnagar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "58,13,14,6138,91",
+    "name": "Drive-In-road,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "59,13,14,6138,91",
+    "name": "Chandlodia,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "60,13,14,6138,91",
+    "name": "Shastrinagar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "61,13,14,6138,91",
+    "name": "Bopal,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "62,13,14,6138,91",
+    "name": "Ghuma,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "64,13,14,6138,91",
+    "name": "Science City,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "65,13,14,6138,91",
+    "name": "Shilaj,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "66,13,14,6138,91",
+    "name": "Gurukul Road,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "67,13,14,6138,91",
+    "name": "Niranay Nagar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "68,13,14,6138,91",
+    "name": "Rana Park,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "69,13,14,6138,91",
+    "name": "Mirzapur,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "70,13,14,6138,91",
+    "name": "Relief Road,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "71,13,14,6138,91",
+    "name": "ElishBridge,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "72,13,14,6138,91",
+    "name": "Gandhi Road,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "73,13,14,6138,91",
+    "name": "Khamasa,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "74,13,14,6138,91",
+    "name": "Manek Chowk,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "75,13,14,6138,91",
+    "name": "Prem Darwaja,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "76,13,14,6138,91",
+    "name": "Ushmanpura,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "77,13,14,6138,91",
+    "name": "Navrangpura,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "78,13,14,6138,91",
+    "name": "C G Road,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "79,13,14,6138,91",
+    "name": "Mithakhadi,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "80,13,14,6138,91",
+    "name": "Stadiam,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "81,13,14,6138,91",
+    "name": "Ashram Road,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "82,13,14,6138,91",
+    "name": "Vadaj,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "83,13,14,6138,91",
+    "name": "Nava Vadaj,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "84,13,14,6138,91",
+    "name": "Sabarmati,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "85,13,14,6138,91",
+    "name": "D-Cabin,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "86,13,14,6138,91",
+    "name": "Chandkheda,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "87,13,14,6138,91",
+    "name": "RTO Circle,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "88,13,14,6138,91",
+    "name": "Motera,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "89,4045,14,6138,91",
+    "name": "Adalaj,Adalaj,Gujarat,India"
+  },
+  {
+    "id": "90,13,14,6138,91",
+    "name": "Ranip,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "91,13,14,6138,91",
+    "name": "Ramnagar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "92,13,14,6138,91",
+    "name": "Fatepura,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "93,13,14,6138,91",
+    "name": "Vasana,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "94,13,14,6138,91",
+    "name": "Gita Mandir,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "95,13,14,6138,91",
+    "name": "Baherampura,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "96,13,14,6138,91",
+    "name": "Narol,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "97,13,14,6138,91",
+    "name": "Shah Alam,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "98,13,14,6138,91",
+    "name": "Nikol,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "99,13,14,6138,91",
+    "name": "Virat Nagar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "100,13,14,6138,91",
+    "name": "HiraWadi,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "101,13,14,6138,91",
+    "name": "Civil Hospital,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "102,13,14,6138,91",
+    "name": "khodiyarNagar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "103,13,14,6138,91",
+    "name": "Vastral,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "104,13,14,6138,91",
+    "name": "C.T.M.,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "105,13,14,6138,91",
+    "name": "Amraivadi,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "106,13,14,6138,91",
+    "name": "Soni ni Chali,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "107,4045,14,6138,91",
+    "name": "rakhial,Adalaj,Gujarat,India"
+  },
+  {
+    "id": "108,13,14,6138,91",
+    "name": "Bapa SitaRam Chock,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "109,13,14,6138,91",
+    "name": "Thakkarbapa Nagar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "110,13,14,6138,91",
+    "name": "Saijpur Bogha,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "111,13,14,6138,91",
+    "name": "Nana Chiloda,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "112,13,14,6138,91",
+    "name": "Nava Naroda,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "113,13,14,6138,91",
+    "name": "Bhatta Gam,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "114,13,14,6138,91",
+    "name": "Memco,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "115,6254,14,6138,91",
+    "name": "Sami,Sami,Gujarat,India"
+  },
+  {
+    "id": "116,27,14,6138,91",
+    "name": "Porbandar,Porbandar,Gujarat,India"
+  },
+  {
+    "id": "117,6212,14,6138,91",
+    "name": "Talod,Talod,Gujarat,India"
+  },
+  {
+    "id": "118,4122,14,6138,91",
+    "name": "Veraval,Veraval,Gujarat,India"
+  },
+  {
+    "id": "119,5271,14,6138,91",
+    "name": "VijayNagar,Vijaynagar,Gujarat,India"
+  },
+  {
+    "id": "120,4096,14,6138,91",
+    "name": "Palanpur,Palanpur,Gujarat,India"
+  },
+  {
+    "id": "121,22,14,6138,91",
+    "name": "Mehsana,Mehsana,Gujarat,India"
+  },
+  {
+    "id": "122,4099,14,6138,91",
+    "name": "Patan,Patan,Gujarat,India"
+  },
+  {
+    "id": "123,1042,14,6138,91",
+    "name": "Bhuj,Bhuj,Gujarat,India"
+  },
+  {
+    "id": "124,4092,14,6138,91",
+    "name": "Modasa,Modasa,Gujarat,India"
+  },
+  {
+    "id": "125,4101,14,6138,91",
+    "name": "Radhanpur,Radhanpur,Gujarat,India"
+  },
+  {
+    "id": "126,4109,14,6138,91",
+    "name": "Siddhpur,Siddhpur,Gujarat,India"
+  },
+  {
+    "id": "127,30,14,6138,91",
+    "name": "Udhana,Surat,Gujarat,India"
+  },
+  {
+    "id": "128,13,14,6138,91",
+    "name": "Raipur,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "129,13,14,6138,91",
+    "name": "Raikhad,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "130,13,14,6138,91",
+    "name": "Three Gates,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "131,4045,14,6138,91",
+    "name": "Khadia,Adalaj,Gujarat,India"
+  },
+  {
+    "id": "132,13,14,6138,91",
+    "name": "Ramol,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "133,13,14,6138,91",
+    "name": "Khokhara,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "134,13,14,6138,91",
+    "name": "Asarwa,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "135,13,14,6138,91",
+    "name": "Talu:Daskroi,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "136,13,14,6138,91",
+    "name": "Jawaharchowk,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "137,13,14,6138,91",
+    "name": "Kabirchowk,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "138,13,14,6138,91",
+    "name": "Behrampura,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "139,19,14,6138,91",
+    "name": "Junagadh,Junagadh,Gujarat,India"
+  },
+  {
+    "id": "140,31,14,6138,91",
+    "name": "SurendraNagar,Surendra Nagar,Gujarat,India"
+  },
+  {
+    "id": "141,4109,14,6138,91",
+    "name": "Chanasama,Siddhpur,Gujarat,India"
+  },
+  {
+    "id": "142,13,14,6138,91",
+    "name": "Astodiya,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "143,15,14,6138,91",
+    "name": "Bhavnagar,Bhavnagar,Gujarat,India"
+  },
+  {
+    "id": "144,6192,14,6138,91",
+    "name": "Dhandhuka,Dhandhuka,Gujarat,India"
+  },
+  {
+    "id": "145,4061,14,6138,91",
+    "name": "Dehgam,Dehgam,Gujarat,India"
+  },
+  {
+    "id": "146,4090,14,6138,91",
+    "name": "Mehmedabad,Mehmedabad,Gujarat,India"
+  },
+  {
+    "id": "147,13,14,6138,91",
+    "name": "Nikol Naroda road,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "148,4092,14,6138,91",
+    "name": "Malpur Road,Modasa,Gujarat,India"
+  },
+  {
+    "id": "150,13,14,6138,91",
+    "name": "Girdhar Nagar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "151,13,14,6138,91",
+    "name": "Kankaria Road,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "152,17,14,6138,91",
+    "name": "Gandhinagar,Gandhinagar,Gujarat,India"
+  },
+  {
+    "id": "153,17,14,6138,91",
+    "name": "Mota Chiloda,Gandhinagar,Gujarat,India"
+  },
+  {
+    "id": "154,13,14,6138,91",
+    "name": "Vatva,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "155,4045,14,6138,91",
+    "name": "Jashodanagar,Adalaj,Gujarat,India"
+  },
+  {
+    "id": "156,22,14,6138,91",
+    "name": "Vishnagar Road,Mehsana,Gujarat,India"
+  },
+  {
+    "id": "157,13,14,6138,91",
+    "name": "Sarkhej,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "158,4065,14,6138,91",
+    "name": "Gandhidham,Gandhidham,Gujarat,India"
+  },
+  {
+    "id": "159,6255,14,6138,91",
+    "name": "Satlasana Gam,Satlasana Gam,Gujarat,India"
+  },
+  {
+    "id": "160,13,14,6138,91",
+    "name": "Bopal-Ghuma Road,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "161,13,14,6138,91",
+    "name": "Naroda Indl. Estate,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "162,13,14,6138,91",
+    "name": "Uttamnagar,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "163,30,14,6138,91",
+    "name": "Surat,Surat,Gujarat,India"
+  },
+  {
+    "id": "164,4063,14,6138,91",
+    "name": "Dholaka,Dholka,Gujarat,India"
+  },
+  {
+    "id": "165,13,14,6138,91",
+    "name": "None ,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "171,6262,50,6138,91",
+    "name": "Area Test 1,City Test 1,State Test 1,India"
+  },
+  {
+    "id": "172,6263,50,6138,91",
+    "name": "Area Test 2,City Test 2,State Test 1,India"
+  },
+  {
+    "id": "174,6210,14,6138,91",
+    "name": "Nagalpur,Dhangdhra,Gujarat,India"
+  },
+  {
+    "id": "175,3044,41,6138,91",
+    "name": "Northan park,Kolkata,West Bengal,India"
+  },
+  {
+    "id": "176,4068,14,6138,91",
+    "name": "State Highway,Himmatnagar,Gujarat,India"
+  },
+  {
+    "id": "177,4785,26,6138,91",
+    "name": "Vijaynagar,Indore,Madhya Pradesh ,India"
+  },
+  {
+    "id": "178,4394,19,6138,91",
+    "name": "Rajendranagar,Patna,Bihar,India"
+  },
+  {
+    "id": "179,13,14,6138,91",
+    "name": "Behrampura,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "180,4092,14,6138,91",
+    "name": "At  Bhavsarwada,Modasa,Gujarat,India"
+  },
+  {
+    "id": "181,4092,14,6138,91",
+    "name": "B/H S T Bus Station,Modasa,Gujarat,India"
+  },
+  {
+    "id": "182,6250,26,6138,91",
+    "name": "Khachrod,Khachrod,Madhya Pradesh ,India"
+  },
+  {
+    "id": "183,28,14,6138,91",
+    "name": "150 Ft. Ring Road,Rajkot,Gujarat,India"
+  },
+  {
+    "id": "184,2046,27,6138,91",
+    "name": "Kumbharwada,Mumbai,Maharashtra,India"
+  },
+  {
+    "id": "185,31,14,6138,91",
+    "name": "80 ft road,Surendra Nagar,Gujarat,India"
+  },
+  {
+    "id": "186,28,14,6138,91",
+    "name": "80 ft Road,Rajkot,Gujarat,India"
+  },
+  {
+    "id": "187,6265,35,6138,91",
+    "name": "simalwara,Dungarpur ,Rajasthan ,India"
+  },
+  {
+    "id": "188,13,14,6138,91",
+    "name": "*,Ahmedabad,Gujarat,India"
+  },
+  {
+    "id": "189,13,14,6138,91",
+    "name": "*,Ahmedabad,Gujarat,India"
+  }
+]

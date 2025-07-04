@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>JavaScript View</title>
+    <script type="text/javascript">
+
+    function js_payment_successful() {
+         Android.payment_successful();
+    }
+
+
+      function js_payment_fail() {
+        Android.payment_fail();
+    }
+</script>
+</head>
+
+<body>
+
+<input type="button" value="Data Inserted SuccessFul (Payment SuccessFul)" onClick="js_payment_successful()" />
+<input type="button" value="Transaction Fail (Payment Fail)" onClick="js_payment_fail()" />
+
+</body>
+</html>

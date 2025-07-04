@@ -1,0 +1,81 @@
+// ignore_for_file: constant_identifier_names
+
+import 'package:flutter_base_architecture_plugin/imports/api_imports.dart';
+import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
+import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
+import 'package:flutter_base_architecture_plugin/imports/localization_imports.dart';
+import 'package:flutter_base_architecture_plugin/inject/base_injector.dart';
+import 'package:flutter_express_ecg_desktop_app/bloc/login/login_bloc.dart';
+
+import '../api/api_names.dart';
+import '../api/user/user_api.dart';
+import '../bloc/full_screen_error/full_screen_error_bloc.dart';
+import '../bloc/main_app/main_app_bloc.dart';
+import '../core/cache/preference_store.dart';
+import '../localization/en.dart';
+import '../service/login/login_service.dart';
+import '../service/main_app/user_service.dart';
+import '../service/storage/secure_storage_service.dart';
+
+part 'injector.g.dart';
+
+abstract class Injector extends BaseInjector {
+  static late KiwiContainer container;
+
+  static Future<bool> setup() async {
+    container = BaseInjector.baseContainer;
+
+    _$Injector()._configure();
+
+    await container.resolve<PreferenceStore>().init();
+
+    container
+        .resolve<LocalizationService>()
+        .addLocalizations(localizationList: [
+      AppEnglishLocalization(),
+    ]);
+
+    container
+        .resolve<RestApiClient>()
+        .setConfiguration(container.resolve<RestApiClient>().getConfiguration);
+
+    return true;
+  }
+
+  void _configure() {
+    // Configure modules here
+    _registerConstants();
+    _registerApis();
+    _registerServices();
+    _registerCache();
+    _registerMiscModules();
+    _registerBlocProviders();
+  }
+
+  void _registerConstants() {
+    container.registerSingleton((c) => API_URL_IN, name: API_KEY);
+  }
+
+  /// Register Data Stores
+  @Register.singleton(PreferenceStore)
+  void _registerCache();
+
+  /// Register Misc
+  void _registerMiscModules();
+
+  /// Register Apis
+  @Register.singleton(UserApi)
+  void _registerApis();
+
+  void _registerServices();
+
+  @Register.singleton(SecureStorageService)
+  @Register.singleton(LoginService)
+  @Register.singleton(UserService)
+
+  /// Register Bloc dependencies
+  @Register.factory(LoginBloc)
+  @Register.factory(MainAppBloc)
+  @Register.factory(FullScreenErrorBloc)
+  void _registerBlocProviders();
+}
