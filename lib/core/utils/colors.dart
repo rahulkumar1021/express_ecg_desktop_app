@@ -21,6 +21,10 @@ abstract class AppColors {
   static const Color orangeShade = Color(0xFFFFF3E0);
   static const Color green = Color(0xFF4CAF50);
   static const Color greenShade = Color(0xFFE8F5E9);
+  static const textBoxTitleColor = Color(0x80818181);
+  static const registeredPatientContainerColor = Color(0xFFDAE1EE);
+  static const registeredPatientTextColor = Color(0xFF666666);
+  static const artemLogo = Color(0xFF0405d5);
 
   static const Color red = Color(0xFFFF0000);
   static const Color pinkShade = Color(0xFFFDE3E3);
@@ -48,9 +52,6 @@ abstract class AppColors {
   static Color get backgroundColor =>
       isLightTheme ? white : const Color(0x00ededed);
 
-  static Color get textFieldColor =>
-      isLightTheme ? const Color(0xFFCCCCCC) : const Color(0xFF343434);
-
   static Color get appBarTextColor => isLightTheme ? primaryBlue1 : white;
   static Color get loginPageBackgroundColor =>
       isLightTheme ? const Color(0xFF254D99) : const Color(0xFF0F0F0F);
@@ -60,4 +61,11 @@ abstract class AppColors {
       isLightTheme ? Colors.white : const Color(0xFF1E1E1E);
   static Color get radioItemSelectionColor =>
       isLightTheme ? const Color(0xFF254D99) : const Color(0xFFBDBDBD);
+  static Color get registerPatientContainerColor =>
+      isLightTheme ? const Color(0xFF549DD6) : const Color(0xFF343434);
+  static Color get homeScreenText =>
+      isLightTheme ? Colors.white : const Color(0xFFCECECE);
+
+  static Color get textFieldColor =>
+      isLightTheme ? Colors.white : const Color(0xFF343434);
 }

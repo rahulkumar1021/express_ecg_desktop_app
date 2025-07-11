@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_base_architecture_plugin/extension/navigation_extensions.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/utils_imports.dart';
+import 'package:flutter_express_ecg_desktop_app/ui/home/home_screen.dart';
 
 import 'bloc/main_app/main_app_bloc.dart';
 import 'bloc/main_app/main_app_contract.dart';
@@ -10,7 +10,6 @@ import 'core/constants.dart';
 import 'core/utils/utils_import.dart';
 import 'ui/common/app_loader.dart';
 import 'ui/full_screen_error/full_screen_error.dart';
-import 'ui/login/login_screen.dart';
 
 class EntryPoint extends StatefulWidget {
   const EntryPoint({super.key});
@@ -63,17 +62,6 @@ class _EntryPointState extends BaseState<MainAppBloc, EntryPoint>
     switch (event.runtimeType) {
       case const (ChangeTheme):
         _forceRebuildWidgets();
-      case const (NavigateScreen):
-        buildHandleActionEvent(event as NavigateScreen);
-    }
-  }
-
-  void buildHandleActionEvent(NavigateScreen screen) {
-    switch (screen.target) {
-      case AppRoutes.loginScreen:
-        navigatorKey.currentContext?.pushAndRemoveUntil(
-            settings: RouteSettings(name: screen.target),
-            builder: (_) => const SizedBox());
     }
   }
 
@@ -115,9 +103,7 @@ class _MainContent extends StatelessWidget {
       case ScreenState.loading:
         return const AppLoader();
       case ScreenState.content:
-        return bloc.state.isLoggedIn == true
-            ? const SizedBox()
-            : const LoginScreen();
+        return const HomeScreen();
       default:
         return FullScreenError(onRetryTap: () => bloc.add(InitEvent()));
     }

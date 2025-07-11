@@ -18,8 +18,9 @@ class AppLoader extends StatelessWidget {
     return Center(
       child: CircularProgressIndicator(
         strokeWidth: strokeWidth,
-        valueColor: AlwaysStoppedAnimation<Color>(backgroundColor ?? AppColors.white),
-        backgroundColor: AppColors.primaryBlue1.withOpacity(0.5),
+        valueColor:
+            AlwaysStoppedAnimation<Color>(backgroundColor ?? AppColors.white),
+        backgroundColor: AppColors.primaryBlue1.withValues(alpha: 0.5),
       ),
     );
   }

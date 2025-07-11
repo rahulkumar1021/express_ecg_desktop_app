@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart' show ThemeData;
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 
@@ -13,8 +12,6 @@ abstract class MainAppData implements Built<MainAppData, MainAppDataBuilder> {
   ScreenState get state;
 
   String? get errorMessage;
-
-  bool? get isLoggedIn;
 }
 
 abstract class MainAppEvent {}

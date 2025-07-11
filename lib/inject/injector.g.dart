@@ -27,13 +27,8 @@ class _$Injector extends Injector {
   void _registerBlocProviders() {
     final KiwiContainer container = KiwiContainer();
     container
-      ..registerSingleton((c) => SecureStorageService())
-      ..registerSingleton((c) => LoginService(c<UserApi>(), c<UserService>()))
       ..registerSingleton((c) => UserService(c<PreferenceStore>()))
-      ..registerFactory(
-          (c) => LoginBloc(c<LoginService>(), c<SecureStorageService>()))
-      ..registerFactory((c) =>
-          MainAppBloc(c<EventBus>(), c<BaseArchController>(), c<UserService>()))
+      ..registerFactory((c) => MainAppBloc(c<EventBus>()))
       ..registerFactory((c) => FullScreenErrorBloc(c<NetworkInfoImpl>()));
   }
 }

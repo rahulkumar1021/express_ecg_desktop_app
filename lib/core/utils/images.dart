@@ -2,37 +2,56 @@
 
 class Images {
   static const _directory = 'assets/images/';
-  static const cancel = '${_directory}cancel_icon.svg';
   static const showObscureText = '${_directory}show_obscure_text.svg';
   static const hideObscureText = '${_directory}hide_obscure_text.svg';
-  static const login = '${_directory}splash_screen_image.png';
-  static const logout = '${_directory}logout.svg';
-  static const profile = '${_directory}profile.svg';
-  static const search = '${_directory}search.svg';
-  static const plan = '${_directory}plan.svg';
-  static const tracking = '${_directory}tracking.svg';
-  static const clinicalNotes = '${_directory}clinicalNotes.svg';
-  static const interventions = '${_directory}interventions.svg';
-  static const adt = '${_directory}adt.svg';
-  static const password = '${_directory}password.svg';
-  static const edit = '${_directory}edit_icon.svg';
-  static const filterBtn = '${_directory}filterBtn.svg';
-  static const emptyData = '${_directory}empty_list.svg';
-  static const delete = '${_directory}delete.svg';
-  static const sos = '${_directory}sos.svg';
-  static const tapper = '${_directory}tapper.svg';
-  static const remove = '${_directory}remove.svg';
-  static const prescription = '${_directory}prescription.svg';
-  static const flask = '${_directory}flask-inactive.svg';
-  static const folder = '${_directory}folder-open.svg';
-  static const footprints = '${_directory}footprints.svg';
-  static const radiology = '${_directory}radiology_report.svg';
-  static const allergyIcon = '${_directory}allergy_icon.svg';
-  static const glucometer = '${_directory}Glucometer.svg';
-  static const tablet = '${_directory}tabletsvg.svg';
-  static const nursingOrder = '${_directory}nursing_order.svg';
-  static const bed = '${_directory}bed.svg';
-  static const diet = '${_directory}diet.svg';
-  static const usersFour = '${_directory}UsersFour.svg';
-  static const firstAid = '${_directory}FirstAid.svg';
+  static const crossRound = '${_directory}cross_round.svg';
+  static const rightArrow = '${_directory}right_arrow.svg';
+  static const back = '${_directory}back.svg';
+  static const home = '${_directory}tabbar_home.svg';
+  static const ecgWave = '${_directory}ecgWave.svg';
+  static const configuration = '${_directory}tabbar_configuration.svg';
+  static const lightCaptureECGContainer =
+      '${_directory}homescreen_captureecgcontainer_light.svg';
+  static const darkCaptureECGContainer =
+      '${_directory}homescreen_captureecgcontainer_dark.svg';
+  static const lightPatientsContainer =
+      '${_directory}homescreen_patientscontainer_light.svg';
+  static const darkPatientsContainer =
+      '${_directory}homescreen_patientscontainer_dark.svg';
+
+  static const homePageSlider1 =
+      '${_directory}tele_radiology_solutions_banner.png';
+  static const homePageSlider2 =
+      '${_directory}tele_pathology_solutions_banner.png';
+  static const lightSupportTechnicalIcon =
+      '${_directory}support_technical_icon_light.svg';
+  static const darkSupportTechnicalIcon =
+      '${_directory}support_technical_icon_dark.svg';
+  static const searchIcon = '${_directory}search.svg';
+  static const groupIcon = '${_directory}group_icon.svg';
+
+  static const emptyList = '${_directory}emptylist.svg';
+
+  static const expressECGLogo = '${_directory}expressecg_logo.svg';
+  static const expressECGLogoColored =
+      '${_directory}expressecg_colored_logo.svg';
+
+  static const expressEcgApp = '${_directory}express_ecg_app.png';
+  static const darkMode = '${_directory}dark_mode_icon.svg';
+  static const generatingECG = '${_directory}generatingECG.svg';
+
+  static const artemPdfBackground =
+      '${_directory}artem_health_tech_pdf_background.jpg';
+  static const reputePdfBackground =
+      '${_directory}repute_diagnostics_pdf_background.jpg';
+  static const cancel = '${_directory}cancel_icon.svg';
+}
+
+class AppWebUrl {
+  static const directory = 'assets/web/';
+}
+
+class AppLottie {
+  static const _directory = 'assets/lottie/';
+  static const noNetworkAnimation = _directory + 'no-internet-connection.json';
 }

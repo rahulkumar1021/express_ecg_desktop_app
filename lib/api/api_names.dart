@@ -11,4 +11,5 @@ const String API_TOKEN_KEY = 'token_key';
 
 abstract class Apis {
   static const login = API_URL + 'appUserAuthenticationEmployee.do';
+  static const companyWebsite = 'https://artemhealthtech.com/';
 }

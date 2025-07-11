@@ -96,8 +96,8 @@ class AppDropDown<T> extends StatelessWidget {
             .copyWith(color: AppColors.red, fontSize: Dimens.fontSizeTwelve),
         filled: filled,
         fillColor: enabled
-            ? AppColors.primaryBlue1.withOpacity(0.07)
-            : AppColors.black.withOpacity(0.05),
+            ? AppColors.primaryBlue1.withValues(alpha: 0.07)
+            : AppColors.black.withValues(alpha: 0.05),
         enabledBorder: _textFieldBorder(),
         focusedBorder: _textFieldBorder(),
         errorBorder: _textFieldBorder(),

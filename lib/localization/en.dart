@@ -83,19 +83,203 @@ class AppEnglishLocalization extends AppLocalization {
   @override
   String get selectDevice => 'Select Your Device';
 
-  //mainScreen
   @override
-  String get home => 'Home';
+  String get pleaseCheckYourNetworkConnection =>
+      'Please check your network Connection.';
 
   @override
-  String get tutorials => 'Tutorials';
+  String get sendTimeoutApiRequestError => 'Connection timeout with API server';
 
   @override
-  String get testDevice => 'Test Device';
+  String get expressECG => 'Express ECG';
 
   @override
-  String get configuration => 'Configuration';
+  String get poweredBy => 'Powered by';
 
   @override
-  String get more => 'More';
+  String get registerYourPatientHere => 'Register your patient here...';
+
+  @override
+  String get captureECG => 'Capture ECG';
+
+  @override
+  String get reCaptureECG => 'Re-Capture ECG';
+
+  @override
+  String get patients => 'Patients';
+
+  @override
+  String get twentyFourHourSupport => '24/7 Support';
+
+  @override
+  String get feelFreeToContactOur => 'Feel free to contact our';
+
+  @override
+  String get supportTeamInNeed => 'support team in need';
+
+  @override
+  String get technicalSupport => 'Technical Support';
+
+  @override
+  String get customerSupport => 'Customer Support';
+
+  @override
+  String appVersion(String version) => 'version $version';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get selectTitle => 'Select Title';
+
+  @override
+  String get firstName => 'First Name';
+
+  @override
+  String get middleName => 'Middle Name';
+
+  @override
+  String get lastName => 'Last Name';
+
+  @override
+  String get dob => 'DOB';
+
+  @override
+  String get age => 'Age';
+
+  @override
+  String get gender => 'Gender';
+
+  @override
+  String get address => 'Address';
+
+  @override
+  String get mobile => 'Mobile';
+
+  @override
+  String get firstNameEmptyToast => 'Please enter first name';
+
+  @override
+  String get lastNameEmptyToast => 'Please enter last name';
+
+  @override
+  String get invalidAgeToast => 'Please enter valid age';
+
+  @override
+  String get addressEmptyToast => 'Please enter address';
+
+  @override
+  String get titleEmptyToast => 'Please select title';
+
+  @override
+  String get genderEmptyToast => 'Please select gender';
+
+  @override
+  String get search => 'search';
+
+  @override
+  String get submit => 'Submit';
+
+  @override
+  String get submitPatientDataSuccessFully => 'Submit patientData successFully';
+
+  @override
+  String get startDevice => 'Start Device';
+
+  @override
+  String get generateEcg => 'Generate ECG';
+
+  @override
+  String get pleaseConnectUsbDevice => 'Please connect USB device';
+
+  @override
+  String get stopDevice => 'Stop Device';
+
+  @override
+  String get measurements => 'Measurements';
+
+  @override
+  String get areYouSureYouWantRemovePatient =>
+      'Are you sure you want to remove patient';
+
+  @override
+  String get registeredPatients => 'Registered Patients';
+
+  @override
+  String get a4LetterHead => 'A4 Letter Head';
+
+  @override
+  String get a4PlainPaper => 'A4 Plain Paper';
+
+  @override
+  String get thermalPaper => 'Thermal Paper';
+
+  @override
+  String get saveECG => 'Save ECG';
+
+  @override
+  String get uploadingECGBottomSheetText =>
+      'Please wait,\nECG is being generated';
+
+  @override
+  @override
+  String get otherUsbDeviceConnectedMessage => 'USB Device Not Recognized';
+
+  @override
+  String get mr => 'Mr.';
+
+  @override
+  String get ms => 'Ms.';
+
+  @override
+  String get mrs => 'Mrs.';
+
+  @override
+  String get male => 'Male';
+
+  @override
+  String get female => 'Female';
+
+  @override
+  String get mobileNoEmptyToast => 'Please Enter Mobile No.';
+
+  @override
+  String get mobileNoValidToast => 'Please enter valid mobile No.';
+
+  @override
+  String get dobEmptyToast => 'Please Select Date of Birth';
+
+  @override
+  String get ageEmptyToast => 'Please Enter Age';
+
+  @override
+  String get emptyCityToast => 'Please enter city';
+
+  @override
+  String get addNewPatient => 'Add new patient';
+
+  @override
+  String get city => 'City';
+
+  @override
+  String get searchPatient => 'Search patient...';
+
+  @override
+  String get noSearchPatientFound => 'No Search patient found...';
+
+  @override
+  String get reportedPatient => 'Reported Patients';
+
+  @override
+  String get quickAndEasyPatientRegistration =>
+      'Quick and easy patient registration';
+
+  @override
+  String get captureAndAnalyzeData => 'Capture and analyze ECG data';
+
+  @override
+  String get viewPatientReports => 'View patient reports';
 }

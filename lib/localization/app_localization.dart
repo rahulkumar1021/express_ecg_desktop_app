@@ -48,4 +48,134 @@ abstract class AppLocalization extends BaseLocalization {
   String get retry;
 
   String get exitConformation;
+
+  String get pleaseCheckYourNetworkConnection;
+
+  String get sendTimeoutApiRequestError;
+
+  String get expressECG;
+
+  String get poweredBy;
+
+  String get registerYourPatientHere;
+
+  String get captureECG;
+
+  String get patients;
+
+  String get twentyFourHourSupport;
+
+  String get feelFreeToContactOur;
+
+  String get supportTeamInNeed;
+
+  String get technicalSupport;
+
+  String get customerSupport;
+
+  String appVersion(String version);
+
+  String get yes;
+
+  String get no;
+
+  String get selectTitle;
+
+  String get firstName;
+
+  String get middleName;
+
+  String get lastName;
+
+  String get dob;
+
+  String get age;
+
+  String get gender;
+
+  String get address;
+
+  String get mobile;
+
+  String get addressEmptyToast;
+
+  String get titleEmptyToast;
+
+  String get genderEmptyToast;
+
+  String get search;
+
+  String get submit;
+
+  String get submitPatientDataSuccessFully;
+
+  String get startDevice;
+
+  String get generateEcg;
+
+  String get pleaseConnectUsbDevice;
+
+  String get stopDevice;
+
+  String get measurements;
+
+  String get reCaptureECG;
+
+  String get areYouSureYouWantRemovePatient;
+
+  String get registeredPatients;
+
+  String get a4LetterHead;
+
+  String get a4PlainPaper;
+
+  String get thermalPaper;
+
+  String get saveECG;
+
+  String get uploadingECGBottomSheetText;
+
+  String get otherUsbDeviceConnectedMessage;
+
+  String get firstNameEmptyToast;
+
+  String get lastNameEmptyToast;
+
+  String get mobileNoEmptyToast;
+
+  String get mobileNoValidToast;
+
+  String get dobEmptyToast;
+
+  String get ageEmptyToast;
+
+  String get invalidAgeToast;
+
+  String get emptyCityToast;
+
+  String get mr;
+
+  String get ms;
+
+  String get mrs;
+
+  String get male;
+
+  String get female;
+
+  String get addNewPatient;
+
+  String get city;
+
+  String get searchPatient;
+
+  String get noSearchPatientFound;
+
+  String get reportedPatient;
+
+  String get quickAndEasyPatientRegistration;
+
+  String get captureAndAnalyzeData;
+
+  String get viewPatientReports;
 }

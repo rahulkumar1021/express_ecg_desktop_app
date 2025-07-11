@@ -5,17 +5,15 @@ import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/localization_imports.dart';
 import 'package:flutter_base_architecture_plugin/inject/base_injector.dart';
-import 'package:flutter_express_ecg_desktop_app/bloc/login/login_bloc.dart';
 
 import '../api/api_names.dart';
 import '../api/user/user_api.dart';
 import '../bloc/full_screen_error/full_screen_error_bloc.dart';
+import '../bloc/home/home_bloc.dart';
 import '../bloc/main_app/main_app_bloc.dart';
 import '../core/cache/preference_store.dart';
 import '../localization/en.dart';
-import '../service/login/login_service.dart';
 import '../service/main_app/user_service.dart';
-import '../service/storage/secure_storage_service.dart';
 
 part 'injector.g.dart';
 
@@ -69,13 +67,11 @@ abstract class Injector extends BaseInjector {
 
   void _registerServices();
 
-  @Register.singleton(SecureStorageService)
-  @Register.singleton(LoginService)
   @Register.singleton(UserService)
 
   /// Register Bloc dependencies
-  @Register.factory(LoginBloc)
   @Register.factory(MainAppBloc)
   @Register.factory(FullScreenErrorBloc)
+  @Register.factory(HomeBloc)
   void _registerBlocProviders();
 }

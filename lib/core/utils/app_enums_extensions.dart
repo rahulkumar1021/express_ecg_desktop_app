@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 import '../../localization/app_localization.dart';
 import 'enum.dart';
 import 'images.dart';
@@ -33,40 +31,24 @@ extension ImageIcon on TextFieldSuffixIconType {
   String get imageIcon => _imageIcon(this);
 }
 
-extension LoginTextFieldEnumExtention on LoginTextFieldEnum {
-  String get labelText {
+extension HomeScreenContainerExtension on HomeScreenContainer {
+  String get homeContainerTitleText {
     switch (this) {
-      case LoginTextFieldEnum.userName:
-        return AppLocalization.currentLocalization().username;
-      case LoginTextFieldEnum.password:
-        return AppLocalization.currentLocalization().password;
+      case HomeScreenContainer.captureECG:
+        return AppLocalization.currentLocalization().captureECG;
+      case HomeScreenContainer.patients:
+        return AppLocalization.currentLocalization().patients;
     }
   }
+}
 
-  TextInputAction get textInputAction {
+extension SupportButtonExtension on SupportButton {
+  String get supportButtonText {
     switch (this) {
-      case LoginTextFieldEnum.userName:
-        return TextInputAction.next;
-      case LoginTextFieldEnum.password:
-        return TextInputAction.done;
-    }
-  }
-
-  bool get obscureText {
-    switch (this) {
-      case LoginTextFieldEnum.userName:
-        return false;
-      case LoginTextFieldEnum.password:
-        return true;
-    }
-  }
-
-  TextFieldSuffixIconType? get textFieldSuffixIconType {
-    switch (this) {
-      case LoginTextFieldEnum.password:
-        return TextFieldSuffixIconType.showObscureText;
-      default:
-        return null;
+      case SupportButton.technicalSupport:
+        return AppLocalization.currentLocalization().technicalSupport;
+      case SupportButton.customerSupport:
+        return AppLocalization.currentLocalization().customerSupport;
     }
   }
 }

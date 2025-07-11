@@ -15,4 +15,6 @@ abstract class AppConstants {
   static const kSecureUsername = 'k_secure_username';
   static const kSecurePassword = 'k_secure_password';
   static const kSecureRememberMe = 'true';
+  static const technicalSupportNumber = '6359693030';
+  static const customerSupportNumber = '6359693050';
 }

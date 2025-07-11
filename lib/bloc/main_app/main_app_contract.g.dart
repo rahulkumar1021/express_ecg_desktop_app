@@ -11,14 +11,11 @@ class _$MainAppData extends MainAppData {
   final ScreenState state;
   @override
   final String? errorMessage;
-  @override
-  final bool? isLoggedIn;
 
   factory _$MainAppData([void Function(MainAppDataBuilder)? updates]) =>
       (new MainAppDataBuilder()..update(updates))._build();
 
-  _$MainAppData._({required this.state, this.errorMessage, this.isLoggedIn})
-      : super._() {
+  _$MainAppData._({required this.state, this.errorMessage}) : super._() {
     BuiltValueNullFieldError.checkNotNull(state, r'MainAppData', 'state');
   }
 
@@ -34,8 +31,7 @@ class _$MainAppData extends MainAppData {
     if (identical(other, this)) return true;
     return other is MainAppData &&
         state == other.state &&
-        errorMessage == other.errorMessage &&
-        isLoggedIn == other.isLoggedIn;
+        errorMessage == other.errorMessage;
   }
 
   @override
@@ -43,7 +39,6 @@ class _$MainAppData extends MainAppData {
     var _$hash = 0;
     _$hash = $jc(_$hash, state.hashCode);
     _$hash = $jc(_$hash, errorMessage.hashCode);
-    _$hash = $jc(_$hash, isLoggedIn.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -52,8 +47,7 @@ class _$MainAppData extends MainAppData {
   String toString() {
     return (newBuiltValueToStringHelper(r'MainAppData')
           ..add('state', state)
-          ..add('errorMessage', errorMessage)
-          ..add('isLoggedIn', isLoggedIn))
+          ..add('errorMessage', errorMessage))
         .toString();
   }
 }
@@ -80,7 +74,6 @@ class MainAppDataBuilder implements Builder<MainAppData, MainAppDataBuilder> {
     if ($v != null) {
       _state = $v.state;
       _errorMessage = $v.errorMessage;
-      _isLoggedIn = $v.isLoggedIn;
       _$v = null;
     }
     return this;
@@ -105,8 +98,7 @@ class MainAppDataBuilder implements Builder<MainAppData, MainAppDataBuilder> {
         new _$MainAppData._(
             state: BuiltValueNullFieldError.checkNotNull(
                 state, r'MainAppData', 'state'),
-            errorMessage: errorMessage,
-            isLoggedIn: isLoggedIn);
+            errorMessage: errorMessage);
     replace(_$result);
     return _$result;
   }

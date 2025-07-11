@@ -2,4 +2,10 @@ enum TextFieldSuffixIconType { cancel, showObscureText, hideObscureText }
 
 enum SharedPreferenceStore { IS_USER_LOGIN_STATUS, USER_INFO, CARE_PROVIDER }
 
-enum LoginTextFieldEnum { userName, password }
+enum HomeScreenContainer { captureECG, patients }
+
+enum SupportButton { technicalSupport, customerSupport }
+
+enum WebViewType { poweredBy, tutorials }
+
+enum WebViewStatus { finished, loading }
