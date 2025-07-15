@@ -178,4 +178,10 @@ abstract class AppLocalization extends BaseLocalization {
   String get captureAndAnalyzeData;
 
   String get viewPatientReports;
+
+  String get patientRegisteredSuccessfully;
+
+  String get more;
+
+  String get invalidDobToast;
 }

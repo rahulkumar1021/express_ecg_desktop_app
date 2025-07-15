@@ -17,4 +17,11 @@ abstract class AppConstants {
   static const kSecureRememberMe = 'true';
   static const technicalSupportNumber = '6359693030';
   static const customerSupportNumber = '6359693050';
+  static const kPatientDataStatusBox = 'k_patient_data_status_box';
+  static const calenderViewStartYear = 1947;
+  static const ageLimit = 150;
+  static const mobileNumberLength = 10;
+  static const totalDays = 365;
+  static const mpScopeImageLength = 5;
+  static const addressLength = 40;
 }

@@ -142,6 +142,35 @@ class AppEnglishLocalization extends AppLocalization {
   String get middleName => 'Middle Name';
 
   @override
+  String get more => 'More';
+
+  //register screen
+
+  @override
+  String get addNewPatient => 'Add new patient';
+
+  @override
+  String get gender => 'Gender';
+
+  @override
+  String get mr => 'Mr.';
+
+  @override
+  String get ms => 'Ms.';
+
+  @override
+  String get mrs => 'Mrs.';
+
+  @override
+  String get male => 'Male';
+
+  @override
+  String get female => 'Female';
+
+  @override
+  String get submit => 'Submit';
+
+  @override
   String get lastName => 'Last Name';
 
   @override
@@ -149,9 +178,6 @@ class AppEnglishLocalization extends AppLocalization {
 
   @override
   String get age => 'Age';
-
-  @override
-  String get gender => 'Gender';
 
   @override
   String get address => 'Address';
@@ -178,10 +204,25 @@ class AppEnglishLocalization extends AppLocalization {
   String get genderEmptyToast => 'Please select gender';
 
   @override
-  String get search => 'search';
+  String get city => 'City';
 
   @override
-  String get submit => 'Submit';
+  String get mobileNoEmptyToast => 'Please Enter Mobile No.';
+
+  @override
+  String get mobileNoValidToast => 'Please enter valid mobile No.';
+
+  @override
+  String get dobEmptyToast => 'Please Select Date of Birth';
+
+  @override
+  String get ageEmptyToast => 'Please Enter Age';
+
+  @override
+  String get emptyCityToast => 'Please enter city';
+
+  @override
+  String get patientRegisteredSuccessfully => 'Patient Registered Successfully';
 
   @override
   String get submitPatientDataSuccessFully => 'Submit patientData successFully';
@@ -225,44 +266,7 @@ class AppEnglishLocalization extends AppLocalization {
       'Please wait,\nECG is being generated';
 
   @override
-  @override
   String get otherUsbDeviceConnectedMessage => 'USB Device Not Recognized';
-
-  @override
-  String get mr => 'Mr.';
-
-  @override
-  String get ms => 'Ms.';
-
-  @override
-  String get mrs => 'Mrs.';
-
-  @override
-  String get male => 'Male';
-
-  @override
-  String get female => 'Female';
-
-  @override
-  String get mobileNoEmptyToast => 'Please Enter Mobile No.';
-
-  @override
-  String get mobileNoValidToast => 'Please enter valid mobile No.';
-
-  @override
-  String get dobEmptyToast => 'Please Select Date of Birth';
-
-  @override
-  String get ageEmptyToast => 'Please Enter Age';
-
-  @override
-  String get emptyCityToast => 'Please enter city';
-
-  @override
-  String get addNewPatient => 'Add new patient';
-
-  @override
-  String get city => 'City';
 
   @override
   String get searchPatient => 'Search patient...';
@@ -282,4 +286,10 @@ class AppEnglishLocalization extends AppLocalization {
 
   @override
   String get viewPatientReports => 'View patient reports';
+
+  @override
+  String get search => 'search';
+
+  @override
+  String get invalidDobToast => 'Select valid DOB';
 }

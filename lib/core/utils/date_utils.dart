@@ -4,7 +4,6 @@ import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.da
 import 'regexp.dart';
 
 class DateConstants {
-  static const String commonDateFormatWithDash = 'dd-MMM-yyyy';
   static const String dateFormatWithDash = 'dd/MM/yyyy';
   static const String dayMonth = 'dd-MMM';
   static const String hourMinuterAMPM = 'hh:mm a';
@@ -21,11 +20,12 @@ class DateConstants {
   static const String dateMonthTimeFormat = 'dd MMM yyyy | HH:mm';
   static const String admissionOrderFormat = 'yyyy-MM-dd HH:mm:ss';
   static const String dateTimeISOFormat = 'yyyy-MM-ddTHH:mm:ss';
+  static const String commonDateFormat = 'dd-MMM-yyyy';
 }
 
 class AppDateUtils {
   static String dateToString(DateTime date,
-          {String dateFormat = DateConstants.commonDateFormatWithDash}) =>
+          {String dateFormat = DateConstants.commonDateFormat}) =>
       DateFormat(dateFormat).format(date);
 
   DateTime minusDay(DateTime referenceDate, int numberOfDay) {

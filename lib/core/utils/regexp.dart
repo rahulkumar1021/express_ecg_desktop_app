@@ -17,21 +17,18 @@ abstract class RegExps {
   static final RegExp dateFormat =
       RegExp(r'^\d{2}-[A-Za-z]{3}-\d{4} \d{2}:\d{2}$');
 
-  static final RegExp commonDateFormat =
-      RegExp(r'^\d{2}-[A-Za-z]{3}-\d{4}$');
+  static final RegExp commonDateFormat = RegExp(r'^\d{2}-[A-Za-z]{3}-\d{4}$');
 
   static final RegExp formatTime =
-  RegExp(r'(\d{2}):(\d{2})',caseSensitive: false);
+      RegExp(r'(\d{2}):(\d{2})', caseSensitive: false);
 
-  static final RegExp extractDate =
-  RegExp(r'(\d{1,2}):(\d{2})');
+  static final RegExp extractDate = RegExp(r'(\d{1,2}):(\d{2})');
 
-  static final RegExp extractTime =
-  RegExp(r'^\d{1,2}:\d{2}$');
+  static final RegExp extractTime = RegExp(r'^\d{1,2}:\d{2}$');
 
-  static final RegExp extractDateTime =
-  RegExp(r'^\d{1,2}:\d{2}\s*(AM|PM)$');
+  static final RegExp extractDateTime = RegExp(r'^\d{1,2}:\d{2}\s*(AM|PM)$');
 
-  static final RegExp extractAndFormatTime =
-  RegExp(r'(\d{2}):(\d{2}):(\d{2})');
+  static final RegExp extractAndFormatTime = RegExp(r'(\d{2}):(\d{2}):(\d{2})');
+
+  static final RegExp dobFormat = RegExp(r'^(\d{1,3})Y (\d{1,2})M$');
 }

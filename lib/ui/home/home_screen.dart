@@ -7,6 +7,7 @@ import 'package:flutter_express_ecg_desktop_app/ui/common/app_inkwell.dart';
 import 'package:flutter_express_ecg_desktop_app/ui/common/common_app_bar.dart';
 import 'package:gap/gap.dart';
 import 'package:loop_page_view/loop_page_view.dart';
+
 import '../../bloc/home/home_bloc.dart';
 import '../../bloc/home/home_contract.dart';
 import '../../core/constants.dart';
@@ -16,6 +17,7 @@ import '../common/app_loader.dart';
 import '../common/app_toast.dart';
 import '../common/svg_icon.dart';
 import '../full_screen_error/full_screen_error.dart';
+import '../patient_registration/patient_registration_screen.dart';
 import '../webview/webview_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -65,7 +67,8 @@ class _HomeScreenState extends BaseState<HomeBloc, HomeScreen> {
                 webViewType: WebViewType.poweredBy, videoURL: ''));
         break;
       case AppRoutes.registerPatientScreen:
-        _navigateScreen(target: screen.target, screenName: const SizedBox());
+        _navigateScreen(
+            target: screen.target, screenName: PatientRegistrationScreen());
         break;
       case AppRoutes.captureECGScreen:
         _navigateScreen(target: screen.target, screenName: const SizedBox());
@@ -463,7 +466,7 @@ class _SupportHeader extends StatelessWidget {
                   style: AppFontTextStyles.textStyleMedium().copyWith(
                       fontSize: Dimens.fontSizeSixteen,
                       color: AppColors.secondaryGrey3,
-                      height: 1.5),
+                      height: Dimens.borderWidthMedium),
                 ),
               ],
             ),

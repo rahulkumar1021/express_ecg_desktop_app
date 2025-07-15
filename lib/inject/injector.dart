@@ -11,8 +11,10 @@ import '../api/user/user_api.dart';
 import '../bloc/full_screen_error/full_screen_error_bloc.dart';
 import '../bloc/home/home_bloc.dart';
 import '../bloc/main_app/main_app_bloc.dart';
+import '../bloc/patient_registration/patient_registration_bloc.dart';
 import '../core/cache/preference_store.dart';
 import '../localization/en.dart';
+import '../service/hive/hive_service.dart';
 import '../service/main_app/user_service.dart';
 
 part 'injector.g.dart';
@@ -26,6 +28,7 @@ abstract class Injector extends BaseInjector {
     _$Injector()._configure();
 
     await container.resolve<PreferenceStore>().init();
+    await container.resolve<HiveService>().init();
 
     container
         .resolve<LocalizationService>()
@@ -68,10 +71,12 @@ abstract class Injector extends BaseInjector {
   void _registerServices();
 
   @Register.singleton(UserService)
+  @Register.singleton(HiveService)
 
   /// Register Bloc dependencies
   @Register.factory(MainAppBloc)
   @Register.factory(FullScreenErrorBloc)
   @Register.factory(HomeBloc)
+  @Register.factory(PatientRegistrationBloc)
   void _registerBlocProviders();
 }
