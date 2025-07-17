@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_express_ecg_desktop_app/ui/common/common_app_bar.dart';
+import '../common/common_app_bar.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import '../../api/api_names.dart';
 
@@ -48,12 +48,9 @@ class _WebViewScreenState extends State<WebViewScreen> {
             InAppWebView(
                 initialUrlRequest: URLRequest(url: WebUri(_url)),
                 initialSettings: settings,
-                onWebViewCreated: (controller) =>
-                    webViewController = controller,
-                onLoadStart: (controller, url) =>
-                    setState(() => stackIndex = WebViewStatus.loading),
-                onLoadStop: (controller, url) =>
-                    setState(() => stackIndex = WebViewStatus.finished),
+                onWebViewCreated: (controller) => webViewController = controller,
+                onLoadStart: (controller, url) => setState(() => stackIndex = WebViewStatus.loading),
+                onLoadStop: (controller, url) => setState(() => stackIndex = WebViewStatus.finished),
                 onReceivedError: (controller, request, error) {
                   setState(() => stackIndex = WebViewStatus.finished);
                   _showErrorDialog(error.description);
@@ -62,17 +59,12 @@ class _WebViewScreenState extends State<WebViewScreen> {
                   setState(() => stackIndex = WebViewStatus.finished);
                   _showErrorDialog('HTTP Error: ${errorResponse.statusCode}');
                 },
-                shouldOverrideUrlLoading:
-                    (controller, navigationAction) async =>
-                        NavigationActionPolicy.ALLOW,
-                onPermissionRequest: (controller, permissionRequest) async =>
-                    PermissionResponse(
+                shouldOverrideUrlLoading: (controller, navigationAction) async => NavigationActionPolicy.ALLOW,
+                onPermissionRequest: (controller, permissionRequest) async => PermissionResponse(
                       resources: permissionRequest.resources,
                       action: PermissionResponseAction.GRANT,
                     )),
-            stackIndex == WebViewStatus.finished
-                ? Container()
-                : const ExpressEcgSpinnerLoader(),
+            stackIndex == WebViewStatus.finished ? Container() : const ExpressEcgSpinnerLoader(),
           ],
         ),
       ),

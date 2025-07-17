@@ -19,7 +19,7 @@ class ContainerDecoration extends BoxDecoration {
           color: backgroundColor,
           border: Border.all(width: borderWidth, color: borderColor),
           boxShadow: [
-            BoxShadow(
+            const BoxShadow(
                 color: AppColors.boxShadowColor,
                 blurRadius: Dimens.spaceMin,
                 blurStyle: BlurStyle.outer,

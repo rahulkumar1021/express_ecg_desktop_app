@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/utils_imports.dart';
-import 'package:flutter_express_ecg_desktop_app/ui/home/home_screen.dart';
+import 'ui/home/home_screen.dart';
 
 import 'bloc/main_app/main_app_bloc.dart';
 import 'bloc/main_app/main_app_contract.dart';
@@ -18,8 +18,7 @@ class EntryPoint extends StatefulWidget {
   State<EntryPoint> createState() => _EntryPointState();
 }
 
-class _EntryPointState extends BaseState<MainAppBloc, EntryPoint>
-    with WidgetsBindingObserver {
+class _EntryPointState extends BaseState<MainAppBloc, EntryPoint> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
@@ -49,12 +48,10 @@ class _EntryPointState extends BaseState<MainAppBloc, EntryPoint>
         child: BlocBuilder<MainAppBloc, MainAppData>(
             builder: (_, __) => MaterialApp(
                 navigatorKey: navigatorKey,
-                theme: ThemeData(
-                    appBarTheme: AppBarTheme(color: AppColors.backgroundColor)),
+                theme: ThemeData(appBarTheme: AppBarTheme(color: AppColors.backgroundColor)),
                 home: _MainContent(bloc: bloc),
                 debugShowCheckedModeBanner: false,
-                supportedLocales:
-                    AppConstants.localizationList.toLocaleList())));
+                supportedLocales: AppConstants.localizationList.toLocaleList())));
   }
 
   @override

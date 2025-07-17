@@ -4,7 +4,7 @@ var height = (100 * printscal);
 var contextObjectlistIm = [];
 var dataCounter = 0;
 
-$(document).ready(function($) {
+$(document).ready(function ($) {
     canvas = document.getElementById("myCanvasGraph");
     ctx = canvas.getContext('2d');
     $("#myCanvasGraph").css("background-image", "url('bg_graph.png')");
@@ -44,87 +44,87 @@ function _initImage() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     // debugger;
     var map = [{
-            key: 1,
-            opx: 2,
-            fromtop: fromtop,
-            end: (1 * widthCan)
-        },
-        {
-            key: 2,
-            opx: (1 * widthCan + margin),
-            fromtop: fromtop,
-            end: (2 * widthCan)
-        },
-        {
-            key: 3,
-            opx: (2 * widthCan + margin),
-            fromtop: fromtop,
-            end: (3 * widthCan)
-        },
+        key: 1,
+        opx: 2,
+        fromtop: fromtop,
+        end: (1 * widthCan)
+    },
+    {
+        key: 2,
+        opx: (1 * widthCan + margin),
+        fromtop: fromtop,
+        end: (2 * widthCan)
+    },
+    {
+        key: 3,
+        opx: (2 * widthCan + margin),
+        fromtop: fromtop,
+        end: (3 * widthCan)
+    },
 
-        {
-            key: 1,
-            opx: 2,
-            fromtop: (fromtop + 1 * height),
-            end: (1 * widthCan)
-        },
-        {
-            key: 2,
-            opx: (1 * widthCan + margin),
-            fromtop: (fromtop + 1 * height),
-            end: (2 * widthCan)
-        },
-        {
-            key: 3,
-            opx: (2 * widthCan + margin),
-            fromtop: (fromtop + 1 * height),
-            end: (3 * widthCan)
-        },
+    {
+        key: 1,
+        opx: 2,
+        fromtop: (fromtop + 1 * height),
+        end: (1 * widthCan)
+    },
+    {
+        key: 2,
+        opx: (1 * widthCan + margin),
+        fromtop: (fromtop + 1 * height),
+        end: (2 * widthCan)
+    },
+    {
+        key: 3,
+        opx: (2 * widthCan + margin),
+        fromtop: (fromtop + 1 * height),
+        end: (3 * widthCan)
+    },
 
-        {
-            key: 1,
-            opx: 2,
-            fromtop: (fromtop + 2 * height),
-            end: (1 * widthCan)
-        },
-        {
-            key: 2,
-            opx: (1 * widthCan + margin),
-            fromtop: (fromtop + 2 * height),
-            end: (2 * widthCan)
-        },
-        {
-            key: 3,
-            opx: (2 * widthCan + margin),
-            fromtop: (fromtop + 2 * height),
-            end: (3 * widthCan)
-        },
+    {
+        key: 1,
+        opx: 2,
+        fromtop: (fromtop + 2 * height),
+        end: (1 * widthCan)
+    },
+    {
+        key: 2,
+        opx: (1 * widthCan + margin),
+        fromtop: (fromtop + 2 * height),
+        end: (2 * widthCan)
+    },
+    {
+        key: 3,
+        opx: (2 * widthCan + margin),
+        fromtop: (fromtop + 2 * height),
+        end: (3 * widthCan)
+    },
 
-        {
-            key: 1,
-            opx: 2,
-            fromtop: (fromtop + 3 * height) + 20,
-            end: (1 * widthCan)
-        },
-        {
-            key: 2,
-            opx: (1 * widthCan + margin),
-            fromtop: (fromtop + 3 * height) + 20,
-            end: (2 * widthCan)
-        },
-        {
-            key: 3,
-            opx: (2 * widthCan + margin),
-            fromtop: (fromtop + 3 * height) + 20,
-            end: (3 * widthCan)
-        },
+    {
+        key: 1,
+        opx: 2,
+        fromtop: (fromtop + 3 * height) + 20,
+        end: (1 * widthCan)
+    },
+    {
+        key: 2,
+        opx: (1 * widthCan + margin),
+        fromtop: (fromtop + 3 * height) + 20,
+        end: (2 * widthCan)
+    },
+    {
+        key: 3,
+        opx: (2 * widthCan + margin),
+        fromtop: (fromtop + 3 * height) + 20,
+        end: (3 * widthCan)
+    },
 
-        {
-            key: 4,
-            opx: 36 * printscal,
-            fromtop: (fromtop + 4 * height),
-            end: (canvas.width)
-        },
+    {
+        key: 4,
+        opx: 36 * printscal,
+        fromtop: (fromtop + 4 * height),
+        end: (canvas.width)
+    },
 
     ];
     py = (4 * height + (55 * printscal))

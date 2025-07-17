@@ -22,7 +22,7 @@ var contextObjectlist = [];
 var isnewUser = false;
 var curObject = null;
 var reportStatus = 0;
-$(document).ready(function($) {
+$(document).ready(function ($) {
     var drnumber = getParameterByName('docid');
     var encServiceID = getParameterByName('encServiceID');
     reportStatus = getParameterByName('reportStatus');
@@ -36,21 +36,21 @@ $(document).ready(function($) {
     contextObjectlist = _init();
 
 
-    $(document).on('change', '.selectdr', function() {
+    $(document).on('change', '.selectdr', function () {
         if ($(this).val() != 0) {
 
         }
     });
-    $(document).on('click', '.playbtn', function() {
+    $(document).on('click', '.playbtn', function () {
 
         // console.log(splitdata(startdate));
         //  console.log(splitdata(enddate));
 
     });
-    $('#cloneModal').on('shown.bs.modal', function() {
+    $('#cloneModal').on('shown.bs.modal', function () {
 
     });
-    $(document).on('click', '.connect', function() {
+    $(document).on('click', '.connect', function () {
         curObject = this;
         contextObjectlist = _init();
 
@@ -231,7 +231,7 @@ function loop(drow, pyObject) {
 
     return drow;
 }
-getContextObject = function(context, width, height, px, py, opx, opy, speed, scanBarWidth, counter, currentsample) {
+getContextObject = function (context, width, height, px, py, opx, opy, speed, scanBarWidth, counter, currentsample) {
     wi = $(window).width() - 25;
     w = $(".div1").width();
 
@@ -324,7 +324,7 @@ getContextObject = function(context, width, height, px, py, opx, opy, speed, sca
 function populatefromfile(arrayCounter) {
     loop(contextObject, ((minusparam - parseInt(aftersplitarray[arrayCounter].trim())) / 16) + 50)
 }
-ecgsleadData = function(L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, L12, isSecondCompleted, counter) {
+ecgsleadData = function (L1, L2, L3, L4, L5, L6, L7, L8, L9, L10, L11, L12, isSecondCompleted, counter) {
     this.L1 = L1;
     this.L2 = L2;
     this.L3 = L3;

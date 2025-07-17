@@ -24,4 +24,7 @@ abstract class AppConstants {
   static const totalDays = 365;
   static const mpScopeImageLength = 5;
   static const addressLength = 40;
+  static const ecgGeneratedGraph = 'ECGGeneratedGraph';
+  static const ecgCapturededGraph = 'ECGCapturedGraph';
+  static const ecgVendorID = 1155;
 }

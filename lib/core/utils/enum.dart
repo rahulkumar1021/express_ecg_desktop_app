@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_interpolation_to_compose_strings, constant_identifier_names
+
 enum TextFieldSuffixIconType { cancel, showObscureText, hideObscureText }
 
 enum SharedPreferenceStore { IS_USER_LOGIN_STATUS, USER_INFO, CARE_PROVIDER }

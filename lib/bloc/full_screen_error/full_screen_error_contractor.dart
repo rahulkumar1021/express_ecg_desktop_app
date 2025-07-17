@@ -1,3 +1,5 @@
+// ignore_for_file: prefer_interpolation_to_compose_strings, constant_identifier_names
+
 import 'package:flutter_base_architecture_plugin/core/screen_state.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 

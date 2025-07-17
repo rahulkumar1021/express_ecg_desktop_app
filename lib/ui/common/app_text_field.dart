@@ -98,8 +98,7 @@ class _AppTextFieldState extends State<AppTextField> {
     super.initState();
     _obscureText = widget.obscureText;
     _suffixIconType = widget.suffixIconType;
-    _textEditingController =
-        widget.textEditingController ?? TextEditingController();
+    _textEditingController = widget.textEditingController ?? TextEditingController();
     _focusNode = widget.focusNode ?? FocusNode();
     _focusNode.addListener(_onFocusEvent);
     if (widget.autoFocus) _focusNode.requestFocus();
@@ -115,16 +114,12 @@ class _AppTextFieldState extends State<AppTextField> {
   OutlineInputBorder _textFieldBorder() => OutlineInputBorder(
       borderRadius: BorderRadius.all(Radius.circular(widget.borderRadius)),
       borderSide: BorderSide(
-          color: widget.errorText != null && widget.errorText!.isNotBlank
-              ? AppColors.red
-              : widget.borderColor,
+          color: widget.errorText != null && widget.errorText!.isNotBlank ? AppColors.red : widget.borderColor,
           width: widget.hasBorder ? widget.borderWidth : 0.0));
 
   OutlineInputBorder _focusedBorder() => OutlineInputBorder(
       borderRadius: BorderRadius.all(Radius.circular(widget.borderRadius)),
-      borderSide: BorderSide(
-          color: AppColors.primaryBlue1,
-          width: widget.hasBorder ? widget.borderWidth : 1.0));
+      borderSide: BorderSide(color: AppColors.primaryBlue1, width: widget.hasBorder ? widget.borderWidth : 1.0));
 
   @override
   Widget build(BuildContext context) {
@@ -164,14 +159,11 @@ class _AppTextFieldState extends State<AppTextField> {
                       children: [
                         _LabelText(
                           labelText: widget.labelText!,
-                          isError: widget.errorText != null &&
-                              widget.errorText!.isNotBlank,
+                          isError: widget.errorText != null && widget.errorText!.isNotBlank,
                           isFocused: _focusNode.hasFocus,
                         ),
                         if (widget.isMandatory)
-                          Text(' *',
-                              style: AppFontTextStyles.buttonTextStyle()
-                                  .copyWith(color: AppColors.red))
+                          Text(' *', style: AppFontTextStyles.buttonTextStyle().copyWith(color: AppColors.red))
                       ],
                     )
                   : null,
@@ -189,11 +181,9 @@ class _AppTextFieldState extends State<AppTextField> {
               focusedErrorBorder: _textFieldBorder(),
               disabledBorder: _textFieldBorder(),
               hintText: widget.hintText,
-              hintStyle: widget.hintTextStyle ??
-                  AppFontTextStyles.textStyleMedium()
-                      .copyWith(color: AppColors.textFieldColor),
-              suffixIcon: widget.suffixIconType != null &&
-                      _textEditingController.text.isNotEmpty
+              hintStyle:
+                  widget.hintTextStyle ?? AppFontTextStyles.textStyleMedium().copyWith(color: AppColors.textFieldColor),
+              suffixIcon: widget.suffixIconType != null && _textEditingController.text.isNotEmpty
                   ? _SuffixIcon(
                       isLoading: widget.isLoading,
                       type: _suffixIconType!,
@@ -217,19 +207,16 @@ class _AppTextFieldState extends State<AppTextField> {
     switch (_suffixIconType) {
       case TextFieldSuffixIconType.cancel:
         _clearTextField();
-        break;
       case TextFieldSuffixIconType.showObscureText:
         setState(() {
           _obscureText = false;
           _suffixIconType = TextFieldSuffixIconType.hideObscureText;
         });
-        break;
       case TextFieldSuffixIconType.hideObscureText:
         setState(() {
           _obscureText = true;
           _suffixIconType = TextFieldSuffixIconType.showObscureText;
         });
-        break;
       default:
         break;
     }
@@ -264,10 +251,7 @@ class _LabelText extends StatelessWidget {
   final bool isError;
   final bool isFocused;
 
-  const _LabelText(
-      {required this.labelText,
-      required this.isError,
-      required this.isFocused});
+  const _LabelText({required this.labelText, required this.isError, required this.isFocused});
 
   @override
   Widget build(BuildContext context) {
@@ -291,8 +275,7 @@ class _ErrorText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(errorText,
-        style: AppFontTextStyles.textStyleMedium()
-            .copyWith(color: AppColors.red, fontSize: Dimens.fontSizeTwelve));
+        style: AppFontTextStyles.textStyleMedium().copyWith(color: AppColors.red, fontSize: Dimens.fontSizeTwelve));
   }
 }
 
@@ -320,8 +303,7 @@ class _SuffixIcon extends StatelessWidget {
             child: const AppLoader())
         : IconButton(
             iconSize: Dimens.iconSmall,
-            icon: AppSvgIcon(type.imageIcon,
-                height: height, color: AppColors.secondaryGrey3),
+            icon: AppSvgIcon(type.imageIcon, height: height, color: AppColors.secondaryGrey3),
             onPressed: onTap as void Function()?);
   }
 }

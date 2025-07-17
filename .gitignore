@@ -36,7 +36,6 @@ app.*.symbols
 # Obfuscation related
 app.*.map.json
 
-
 # Created by https://www.toptal.com/developers/gitignore/api/androidstudio,android,xcode,swift,objective-c,dart,flutter
 # Edit at https://www.toptal.com/developers/gitignore?templates=androidstudio,android,xcode,swift,objective-c,dart,flutter
 
@@ -143,7 +142,6 @@ output.json
 # Files and directories created by pub
 # If you're building an application, you may want to check-in your pubspec.lock
 
-
 # dotenv environment variables file
 .env*
 
@@ -164,7 +162,6 @@ output.json
 # Flutter/Dart/Pub related
 .fvm/
 coverage/
-
 
 # Android related
 **/android/**/gradle-wrapper.jar
@@ -278,11 +275,6 @@ iOSInjectionProject/
 # Xcode
 # gitignore contributors: remember to update Global/Xcode.gitignore, Objective-C.gitignore & Swift.gitignore
 
-
-
-
-
-
 ## Playgrounds
 timeline.xctimeline
 playground.xcworkspace
@@ -331,9 +323,6 @@ Dependencies/
 ### Xcode ###
 # Xcode
 # gitignore contributors: remember to update Global/Xcode.gitignore, Objective-C.gitignore & Swift.gitignore
-
-
-
 
 ## Gcc Patch
 /*.gcno
@@ -462,4 +451,3 @@ fabric.properties
 *.lock
 
 # End of https://www.toptal.com/developers/gitignore/api/androidstudio,android,xcode,swift,objective-c,dart,flutter
-.vscode/launch.json

@@ -8,11 +8,15 @@ abstract class AppLocalization extends BaseLocalization {
     super.country,
   });
 
-  static AppLocalization currentLocalization() =>
-      Localization.currentLocalization as AppLocalization;
+  static AppLocalization currentLocalization() => Localization.currentLocalization as AppLocalization;
 
   String get appName;
 
+  String get pleaseCheckYourNetworkConnection;
+
+  String get sendTimeoutApiRequestError;
+
+  //Login
   String get ecgServiceAtYourDoorStep;
 
   String get selectEcgDevice;
@@ -48,10 +52,6 @@ abstract class AppLocalization extends BaseLocalization {
   String get retry;
 
   String get exitConformation;
-
-  String get pleaseCheckYourNetworkConnection;
-
-  String get sendTimeoutApiRequestError;
 
   String get expressECG;
 
@@ -178,6 +178,18 @@ abstract class AppLocalization extends BaseLocalization {
   String get captureAndAnalyzeData;
 
   String get viewPatientReports;
+
+  String get testYourDevice;
+
+  String get connecting;
+
+  String get disconnectDevice;
+
+  String get connectDevice;
+
+  String get connected;
+
+  String get disconnected;
 
   String get patientRegisteredSuccessfully;
 

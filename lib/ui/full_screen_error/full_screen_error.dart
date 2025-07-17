@@ -11,19 +11,13 @@ class FullScreenError extends StatefulWidget {
   final String? buttonTitle;
   final Function onRetryTap;
 
-  const FullScreenError(
-      {required this.onRetryTap,
-      this.message = '',
-      this.title = '',
-      this.buttonTitle,
-      super.key});
+  const FullScreenError({required this.onRetryTap, this.message = '', this.title = '', this.buttonTitle, super.key});
 
   @override
   State<FullScreenError> createState() => _FullScreenErrorState();
 }
 
-class _FullScreenErrorState
-    extends BaseState<FullScreenErrorBloc, FullScreenError> {
+class _FullScreenErrorState extends BaseState<FullScreenErrorBloc, FullScreenError> {
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -56,9 +50,7 @@ class _FullScreenErrorState
         switch (screen.target) {
           case FullScreenErrorTarget.NETWORK_RESTORED:
             widget.onRetryTap();
-            break;
         }
-        break;
     }
   }
 }

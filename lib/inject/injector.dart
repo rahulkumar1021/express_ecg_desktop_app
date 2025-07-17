@@ -8,6 +8,7 @@ import 'package:flutter_base_architecture_plugin/inject/base_injector.dart';
 
 import '../api/api_names.dart';
 import '../api/user/user_api.dart';
+import '../bloc/ecg_capture/ecg_capture_bloc.dart';
 import '../bloc/full_screen_error/full_screen_error_bloc.dart';
 import '../bloc/home/home_bloc.dart';
 import '../bloc/main_app/main_app_bloc.dart';
@@ -30,15 +31,11 @@ abstract class Injector extends BaseInjector {
     await container.resolve<PreferenceStore>().init();
     await container.resolve<HiveService>().init();
 
-    container
-        .resolve<LocalizationService>()
-        .addLocalizations(localizationList: [
+    container.resolve<LocalizationService>().addLocalizations(localizationList: [
       AppEnglishLocalization(),
     ]);
 
-    container
-        .resolve<RestApiClient>()
-        .setConfiguration(container.resolve<RestApiClient>().getConfiguration);
+    container.resolve<RestApiClient>().setConfiguration(container.resolve<RestApiClient>().getConfiguration);
 
     return true;
   }
@@ -77,6 +74,7 @@ abstract class Injector extends BaseInjector {
   @Register.factory(MainAppBloc)
   @Register.factory(FullScreenErrorBloc)
   @Register.factory(HomeBloc)
+  @Register.factory(ECGCaptureBloc)
   @Register.factory(PatientRegistrationBloc)
   void _registerBlocProviders();
 }

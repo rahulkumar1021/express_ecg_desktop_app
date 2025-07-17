@@ -14,14 +14,9 @@ class _$FullScreenErrorData extends FullScreenErrorData {
 
   factory _$FullScreenErrorData(
           [void Function(FullScreenErrorDataBuilder)? updates]) =>
-      (new FullScreenErrorDataBuilder()..update(updates))._build();
+      (FullScreenErrorDataBuilder()..update(updates))._build();
 
-  _$FullScreenErrorData._({required this.state, this.errorMessage})
-      : super._() {
-    BuiltValueNullFieldError.checkNotNull(
-        state, r'FullScreenErrorData', 'state');
-  }
-
+  _$FullScreenErrorData._({required this.state, this.errorMessage}) : super._();
   @override
   FullScreenErrorData rebuild(
           void Function(FullScreenErrorDataBuilder) updates) =>
@@ -29,7 +24,7 @@ class _$FullScreenErrorData extends FullScreenErrorData {
 
   @override
   FullScreenErrorDataBuilder toBuilder() =>
-      new FullScreenErrorDataBuilder()..replace(this);
+      FullScreenErrorDataBuilder()..replace(this);
 
   @override
   bool operator ==(Object other) {
@@ -83,7 +78,6 @@ class FullScreenErrorDataBuilder
 
   @override
   void replace(FullScreenErrorData other) {
-    ArgumentError.checkNotNull(other, 'other');
     _$v = other as _$FullScreenErrorData;
   }
 
@@ -97,10 +91,11 @@ class FullScreenErrorDataBuilder
 
   _$FullScreenErrorData _build() {
     final _$result = _$v ??
-        new _$FullScreenErrorData._(
-            state: BuiltValueNullFieldError.checkNotNull(
-                state, r'FullScreenErrorData', 'state'),
-            errorMessage: errorMessage);
+        _$FullScreenErrorData._(
+          state: BuiltValueNullFieldError.checkNotNull(
+              state, r'FullScreenErrorData', 'state'),
+          errorMessage: errorMessage,
+        );
     replace(_$result);
     return _$result;
   }

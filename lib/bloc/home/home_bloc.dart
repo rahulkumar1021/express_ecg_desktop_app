@@ -65,37 +65,30 @@ class HomeBloc extends BaseBloc<HomeEvent, HomeData> {
 
   Timer _startTimer() {
     Timer timer = Timer.periodic(TransitionDuration.ultimateSlow, (timer) {
-      final newCurrentIndex = (state.currentIndex < sliderItems.length - 1)
-          ? state.currentIndex + 1
-          : 0;
+      final newCurrentIndex = (state.currentIndex < sliderItems.length - 1) ? state.currentIndex + 1 : 0;
       state.scrollController?.animateToPage(
         newCurrentIndex,
         duration: TransitionDuration.verySlow,
         curve: Curves.easeInOut,
       );
-      add(UpdateHomeState(
-          state.rebuild((u) => u.currentIndex = newCurrentIndex)));
+      add(UpdateHomeState(state.rebuild((u) => u.currentIndex = newCurrentIndex)));
     });
     return timer;
   }
 
-  void _imageTappedEvent(_, __) =>
-      dispatchViewEvent(NavigateScreen(AppRoutes.poweredBy));
+  void _imageTappedEvent(_, __) => dispatchViewEvent(NavigateScreen(AppRoutes.poweredBy));
 
   void _currentIndexEvent(CurrentIndexEvent event, __) =>
       add(UpdateHomeState(state.rebuild((u) => u..currentIndex = event.index)));
 
-  void _registerPatientTapEvent(_, __) =>
-      dispatchViewEvent(NavigateScreen(AppRoutes.registerPatientScreen));
+  void _registerPatientTapEvent(_, __) => dispatchViewEvent(NavigateScreen(AppRoutes.registerPatientScreen));
 
   void _homeContainerTapEvent(HomeContainerTapEvent event, __) {
     switch (event.homeScreenContainerOption) {
       case HomeScreenContainer.captureECG:
         dispatchViewEvent(NavigateScreen(AppRoutes.captureECGScreen));
-        break;
       case HomeScreenContainer.patients:
         dispatchViewEvent(NavigateScreen(AppRoutes.patientsReportsScreen));
-        break;
     }
   }
 

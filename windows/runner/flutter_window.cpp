@@ -3,6 +3,8 @@
 #include <optional>
 
 #include "flutter/generated_plugin_registrant.h"
+#include "native_ecg_device_api_impl.h"
+#include "ecg_device_api.h"
 
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
@@ -26,6 +28,9 @@ bool FlutterWindow::OnCreate() {
   }
   RegisterPlugins(flutter_controller_->engine());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
+
+  auto native_api = std::make_unique<ecg_device::NativeEcgDeviceApiImpl>();
+  ecg_device::NativeEcgDeviceApiImpl::SetUp(flutter_controller_->engine()->messenger(), native_api.get());
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();
@@ -68,4 +73,8 @@ FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
   }
 
   return Win32Window::MessageHandler(hwnd, message, wparam, lparam);
+}
+
+flutter::BinaryMessenger* FlutterWindow::messenger() {
+    return flutter_controller_ ? flutter_controller_->engine()->messenger() : nullptr;
 }
