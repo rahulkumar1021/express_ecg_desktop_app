@@ -122,14 +122,11 @@ class _CommonNegativeButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppElevatedButton(
-        title: title,
-        onTap: onTap,
-        borderColor:
-            isWarningDialog ? AppColors.checkBoxColor : AppColors.primaryBlue1,
-        titleTextStyle: AppFontTextStyles.textStyleBold().copyWith(
-            color: isWarningDialog
-                ? AppColors.checkBoxColor
-                : AppColors.primaryBlue1));
+      title: title,
+      onTap: onTap,
+      borderColor:
+          isWarningDialog ? AppColors.checkBoxColor : AppColors.primaryBlue1,
+    );
   }
 }
 

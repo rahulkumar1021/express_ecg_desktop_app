@@ -1,7 +1,7 @@
 import 'package:pigeon/pigeon.dart';
 
 @ConfigurePigeon(PigeonOptions(
-    dartOut: 'lib/pigeon/ecg_device_api.g.dart',
+    dartOut: 'lib/pigeon/ecg_device_api.dart',
     dartPackageName: 'com.android.application',
     cppHeaderOut: 'windows/runner/ecg_device_api.h',
     cppSourceOut: 'windows/runner/ecg_device_api.cpp',

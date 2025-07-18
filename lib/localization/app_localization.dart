@@ -123,8 +123,6 @@ abstract class AppLocalization extends BaseLocalization {
 
   String get areYouSureYouWantRemovePatient;
 
-  String get registeredPatients;
-
   String get a4LetterHead;
 
   String get a4PlainPaper;
@@ -196,4 +194,8 @@ abstract class AppLocalization extends BaseLocalization {
   String get more;
 
   String get invalidDobToast;
+
+  String get registeredPatient;
+
+  String get noPatientDataFound;
 }

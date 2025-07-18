@@ -298,7 +298,6 @@ class _DobTextField extends StatelessWidget {
     return Expanded(
       child: AppTextField(
         isMandatory: true,
-        enabled: false,
         labelText: AppLocalization.currentLocalization().dob,
         textInputAction: TextInputAction.next,
         textEditingController: bloc.state.textControllerDateOfBirth,

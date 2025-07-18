@@ -1,11 +1,13 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
-import '../../core/constants.dart';
-import '../../core/utils/htmls.dart';
-import '../../pigeon/ecg_device_api.g.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_libserialport/flutter_libserialport.dart';
+
+import '../../core/constants.dart';
+import '../../core/utils/htmls.dart';
+import '../../pigeon/ecg_device_api.dart';
 import 'ecg_capture_contract.dart';
 
 class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
@@ -54,16 +56,23 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
 
   void _setupWebViewControllerEvent(_, __) async {
     if (_webViewController is InAppWebViewController) {
-      add(UpdateECGCaptureState(state.rebuild((updates) => updates..state = ScreenState.loading)));
+      add(UpdateECGCaptureState(
+          state.rebuild((updates) => updates..state = ScreenState.loading)));
       if (state.isEcgGenerating) {
         add(ConnectToPort());
-        _webViewController?.addJavaScriptHandler(handlerName: AppConstants.ecgGeneratedGraph, callback: (_) {});
-        await _webViewController?.loadFile(assetFilePath: Htmls.generatingECGHtml).whenComplete(
-            () => add(UpdateECGCaptureState(state.rebuild((updates) => updates..state = ScreenState.content))));
+        _webViewController?.addJavaScriptHandler(
+            handlerName: AppConstants.ecgGeneratedGraph, callback: (_) {});
+        await _webViewController
+            ?.loadFile(assetFilePath: Htmls.generatingECGHtml)
+            .whenComplete(() => add(UpdateECGCaptureState(state
+                .rebuild((updates) => updates..state = ScreenState.content))));
       } else {
-        _webViewController?.addJavaScriptHandler(handlerName: AppConstants.ecgCapturededGraph, callback: (_) {});
-        await _webViewController?.loadFile(assetFilePath: Htmls.capturtingECGHtml).whenComplete(
-            () => add(UpdateECGCaptureState(state.rebuild((updates) => updates..state = ScreenState.content))));
+        _webViewController?.addJavaScriptHandler(
+            handlerName: AppConstants.ecgCapturededGraph, callback: (_) {});
+        await _webViewController
+            ?.loadFile(assetFilePath: Htmls.capturtingECGHtml)
+            .whenComplete(() => add(UpdateECGCaptureState(state
+                .rebuild((updates) => updates..state = ScreenState.content))));
       }
     }
   }
@@ -85,13 +94,16 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
 
     try {
       if (_availablePorts.isEmpty) {
-        add(UpdateECGCaptureState(state.rebuild((u) => u..isConnecting = false)));
+        add(UpdateECGCaptureState(
+            state.rebuild((u) => u..isConnecting = false)));
         return;
       }
 
-      _port = _availablePorts.map((portName) => SerialPort(portName)).firstWhere(
-          (serialPort) => serialPort.vendorId == AppConstants.ecgVendorID,
-          orElse: () => throw Exception('ECG Device not found'));
+      _port = _availablePorts
+          .map((portName) => SerialPort(portName))
+          .firstWhere(
+              (serialPort) => serialPort.vendorId == AppConstants.ecgVendorID,
+              orElse: () => throw Exception('ECG Device not found'));
 
       if (_port!.openReadWrite()) {
         _port!.config.baudRate = 500000;
@@ -105,7 +117,8 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
 
         _startListeningForData(_port);
       } else {
-        add(UpdateECGCaptureState(state.rebuild((u) => u..isConnecting = false)));
+        add(UpdateECGCaptureState(
+            state.rebuild((u) => u..isConnecting = false)));
       }
     } catch (e) {
       add(UpdateECGCaptureState(state.rebuild((u) => u
@@ -140,13 +153,17 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
 
           // When we reach 5000 samples, stop sending individual data
           if (_generatedDataList.length > 5000) {
-            printLog(message: 'Collected 5000 ECG samples, stopping data transmission');
+            printLog(
+                message:
+                    'Collected 5000 ECG samples, stopping data transmission');
             add(DisconnectPort());
           }
         } catch (e) {
           printLog(message: e);
         }
-      }, onError: (error) => add(DisconnectPort()), onDone: () => add(DisconnectPort()));
+      },
+          onError: (error) => add(DisconnectPort()),
+          onDone: () => add(DisconnectPort()));
     } else {
       _captureData = reader.stream.listen((data) async {
         try {
@@ -156,7 +173,9 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
         } catch (e) {
           printLog(message: e);
         }
-      }, onError: (error) => add(DisconnectPort()), onDone: () => add(DisconnectPort()));
+      },
+          onError: (error) => add(DisconnectPort()),
+          onDone: () => add(DisconnectPort()));
     }
 
     printLog(message: 'Started listening for ECG data');

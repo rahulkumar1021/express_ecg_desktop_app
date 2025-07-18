@@ -243,9 +243,6 @@ class AppEnglishLocalization extends AppLocalization {
   String get areYouSureYouWantRemovePatient => 'Are you sure you want to remove patient';
 
   @override
-  String get registeredPatients => 'Registered Patients';
-
-  @override
   String get a4LetterHead => 'A4 Letter Head';
 
   @override
@@ -304,4 +301,10 @@ class AppEnglishLocalization extends AppLocalization {
 
   @override
   String get invalidDobToast => 'Select valid DOB';
+
+  @override
+  String get registeredPatient => 'Registered Patients';
+
+  @override
+  String get noPatientDataFound => 'No patient data found';
 }

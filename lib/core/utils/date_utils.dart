@@ -21,6 +21,8 @@ class DateConstants {
   static const String admissionOrderFormat = 'yyyy-MM-dd HH:mm:ss';
   static const String dateTimeISOFormat = 'yyyy-MM-ddTHH:mm:ss';
   static const String commonDateFormat = 'dd-MMM-yyyy';
+  static const String submitVitals = 'd MMM, yyyy | h:mma';
+  static const String reportedPatient = 'd MMM, yy';
 }
 
 class AppDateUtils {
@@ -384,5 +386,22 @@ class AppDateUtils {
     }
 
     return components.join(' ');
+  }
+
+  String formatDateString(String dateString) {
+    dateString = dateString.trim();
+    try {
+      DateTime dateTime =
+          DateFormat(DateConstants.submitVitals).parse(dateString);
+      return DateFormat(DateConstants.reportedPatient).format(dateTime);
+    } catch (e) {
+      try {
+        DateTime dateTime = DateFormat(DateConstants.reportedPatient)
+            .parse(dateString.split('|')[0].trim());
+        return DateFormat(DateConstants.reportedPatient).format(dateTime);
+      } catch (e) {
+        return '';
+      }
+    }
   }
 }

@@ -2,10 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/extension_imports.dart';
-import '../../core/utils/utils_import.dart';
-import '../common/app_inkwell.dart';
-import '../common/common_app_bar.dart';
-import '../ecg_capture/ecg_capture_screen.dart';
 import 'package:gap/gap.dart';
 import 'package:loop_page_view/loop_page_view.dart';
 
@@ -13,12 +9,16 @@ import '../../bloc/home/home_bloc.dart';
 import '../../bloc/home/home_contract.dart';
 import '../../core/constants.dart';
 import '../../core/utils/transition_duration.dart';
+import '../../core/utils/utils_import.dart';
 import '../../localization/app_localization.dart';
+import '../common/app_inkwell.dart';
 import '../common/app_loader.dart';
 import '../common/app_toast.dart';
+import '../common/common_app_bar.dart';
 import '../common/svg_icon.dart';
 import '../full_screen_error/full_screen_error.dart';
 import '../patient_registration/patient_registration_screen.dart';
+import '../registered_patient/registered_patient_screen.dart';
 import '../webview/webview_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -60,11 +60,16 @@ class _HomeScreenState extends BaseState<HomeBloc, HomeScreen> {
     switch (screen.target) {
       case AppRoutes.poweredBy:
         _navigateScreen(
-            target: screen.target, screenName: const WebViewScreen(webViewType: WebViewType.poweredBy, videoURL: ''));
+            target: screen.target,
+            screenName: const WebViewScreen(
+                webViewType: WebViewType.poweredBy, videoURL: ''));
       case AppRoutes.registerPatientScreen:
-        _navigateScreen(target: screen.target, screenName: const PatientRegistrationScreen());
+        _navigateScreen(
+            target: screen.target,
+            screenName: const PatientRegistrationScreen());
       case AppRoutes.captureECGScreen:
-        _navigateScreen(target: screen.target, screenName: const ECGCaptureScreen());
+        _navigateScreen(
+            target: screen.target, screenName: const RegisteredPatientScreen());
       case AppRoutes.patientsReportsScreen:
         _navigateScreen(target: screen.target, screenName: const SizedBox());
     }
@@ -72,7 +77,9 @@ class _HomeScreenState extends BaseState<HomeBloc, HomeScreen> {
 
   void _navigateScreen({required screenName, required String target}) async {
     bloc.add(TimerDisposeEvent());
-    await navigatorKey.currentContext?.push(settings: RouteSettings(name: target), builder: (context) => screenName);
+    await navigatorKey.currentContext?.push(
+        settings: RouteSettings(name: target),
+        builder: (context) => screenName);
     bloc.add(TimerStartEvent());
   }
 
@@ -88,11 +95,14 @@ class _HomeScreenState extends BaseState<HomeBloc, HomeScreen> {
       appBar: CommonAppBar(
           backgroundColor: AppColors.primaryBlue1,
           title: AppLocalization.currentLocalization().expressECG,
-          titleStyle: AppFontTextStyles.appbarTextStyle().copyWith(color: AppColors.white),
+          titleStyle: AppFontTextStyles.appbarTextStyle()
+              .copyWith(color: AppColors.white),
           hideLeading: true),
       body: SafeArea(
         child: BlocProvider<HomeBloc>(
-            create: (_) => bloc, child: BlocBuilder<HomeBloc, HomeData>(builder: (_, __) => _MainContent(bloc: bloc))),
+            create: (_) => bloc,
+            child: BlocBuilder<HomeBloc, HomeData>(
+                builder: (_, __) => _MainContent(bloc: bloc))),
       ),
     );
   }
@@ -111,7 +121,8 @@ class _MainContent extends StatelessWidget {
       case ScreenState.content:
         return _DesktopHomeContent(bloc: bloc);
       default:
-        return FullScreenError(message: bloc.state.errorMessage ?? '', onRetryTap: () {});
+        return FullScreenError(
+            message: bloc.state.errorMessage ?? '', onRetryTap: () {});
     }
   }
 }
@@ -130,11 +141,14 @@ class _DesktopHomeContent extends StatelessWidget {
       color: AppColors.backgroundColor,
       child: SingleChildScrollView(
         child: Container(
-          constraints: BoxConstraints(minHeight: screenHeight - Dimens.container2xSmall),
+          constraints:
+              BoxConstraints(minHeight: screenHeight - Dimens.container2xSmall),
           child: Column(
             children: [
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.01, vertical: Dimens.spaceLarge),
+                padding: EdgeInsets.symmetric(
+                    horizontal: screenWidth * 0.01,
+                    vertical: Dimens.spaceLarge),
                 child: Column(
                   children: [
                     _HeroSection(bloc: bloc),
@@ -178,18 +192,26 @@ class _HeroSection extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const _CircularIconButton(
-                    icon: Images.rightArrow, iconColor: AppColors.primaryBlue2, backgroundColor: AppColors.white),
+                    icon: Images.rightArrow,
+                    iconColor: AppColors.primaryBlue2,
+                    backgroundColor: AppColors.white),
                 const Gap(Dimens.spaceLarge),
-                Text(AppLocalization.currentLocalization().registerYourPatientHere,
+                Text(
+                    AppLocalization.currentLocalization()
+                        .registerYourPatientHere,
                     textAlign: TextAlign.center,
-                    style: AppFontTextStyles.textStyleBold()
-                        .copyWith(fontSize: Dimens.fontSizeTwenty, color: AppColors.homeScreenText, height: 1.4)),
+                    style: AppFontTextStyles.textStyleBold().copyWith(
+                        fontSize: Dimens.fontSizeTwenty,
+                        color: AppColors.homeScreenText,
+                        height: 1.4)),
                 const Gap(Dimens.radiusXMedium),
                 Text(
-                  AppLocalization.currentLocalization().quickAndEasyPatientRegistration,
+                  AppLocalization.currentLocalization()
+                      .quickAndEasyPatientRegistration,
                   textAlign: TextAlign.center,
                   style: AppFontTextStyles.textStyleMedium().copyWith(
-                      fontSize: Dimens.fontSizeFourteen, color: AppColors.homeScreenText.withValues(alpha: 0.8)),
+                      fontSize: Dimens.fontSizeFourteen,
+                      color: AppColors.homeScreenText.withValues(alpha: 0.8)),
                 ),
               ],
             ),
@@ -221,13 +243,18 @@ class _DesktopImageSlider extends StatelessWidget {
               reverse: false,
               itemBuilder: (context, index) => _SliderItem(
                   sliderItem: bloc.sliderItems[index],
-                  onTap: (sliderItem) => bloc.add(ImageTappedEvent(sliderItem: sliderItem))),
-              onPageChanged: (index) => bloc.add(CurrentIndexEvent(index: index)),
+                  onTap: (sliderItem) =>
+                      bloc.add(ImageTappedEvent(sliderItem: sliderItem))),
+              onPageChanged: (index) =>
+                  bloc.add(CurrentIndexEvent(index: index)),
             ),
           ),
         ),
         const Gap(Dimens.radiusXMedium),
-        Center(child: _DotsIndicator(items: bloc.sliderItems, currentIndex: bloc.state.currentIndex)),
+        Center(
+            child: _DotsIndicator(
+                items: bloc.sliderItems,
+                currentIndex: bloc.state.currentIndex)),
       ],
     );
   }
@@ -268,11 +295,14 @@ class _DotsIndicator extends StatelessWidget {
         (index) => AnimatedContainer(
             duration: TransitionDuration.deBounceTimer,
             margin: const EdgeInsets.symmetric(horizontal: Dimens.space4xSmall),
-            width: index == currentIndex ? Dimens.spaceLarge : Dimens.space2xSmall,
+            width:
+                index == currentIndex ? Dimens.spaceLarge : Dimens.space2xSmall,
             height: Dimens.space2xSmall,
             decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(Dimens.space4xSmall),
-                color: index == currentIndex ? AppColors.primaryBlue1 : AppColors.secondaryGrey3)),
+                color: index == currentIndex
+                    ? AppColors.primaryBlue1
+                    : AppColors.secondaryGrey3)),
       ),
     );
   }
@@ -290,19 +320,26 @@ class _ActionCardsSection extends StatelessWidget {
         Expanded(
           child: _ActionCard(
               title: HomeScreenContainer.captureECG.homeContainerTitleText,
-              subtitle: AppLocalization.currentLocalization().captureAndAnalyzeData,
+              subtitle:
+                  AppLocalization.currentLocalization().captureAndAnalyzeData,
               icon: Images.lightCaptureECGContainer,
-              gradient: [AppColors.orange, AppColors.orange.withValues(alpha: 0.8)],
-              onTap: () => bloc.add(HomeContainerTapEvent(homeScreenContainerOption: HomeScreenContainer.captureECG))),
+              gradient: [
+                AppColors.orange,
+                AppColors.orange.withValues(alpha: 0.8)
+              ],
+              onTap: () => bloc.add(HomeContainerTapEvent(
+                  homeScreenContainerOption: HomeScreenContainer.captureECG))),
         ),
         const Gap(Dimens.spaceLarge),
         Expanded(
           child: _ActionCard(
               title: HomeScreenContainer.patients.homeContainerTitleText,
-              subtitle: AppLocalization.currentLocalization().viewPatientReports,
+              subtitle:
+                  AppLocalization.currentLocalization().viewPatientReports,
               icon: Images.lightPatientsContainer,
               gradient: [AppColors.primaryBlue2, AppColors.primaryBlue1],
-              onTap: () => bloc.add(HomeContainerTapEvent(homeScreenContainerOption: HomeScreenContainer.patients))),
+              onTap: () => bloc.add(HomeContainerTapEvent(
+                  homeScreenContainerOption: HomeScreenContainer.patients))),
         ),
       ],
     );
@@ -334,17 +371,20 @@ class _ActionCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          AppSvgIcon(icon, height: Dimens.button2xLarge, color: AppColors.white),
+          AppSvgIcon(icon,
+              height: Dimens.button2xLarge, color: AppColors.white),
           const Gap(Dimens.radiusXMedium),
           Text(
             title,
             textAlign: TextAlign.center,
-            style:
-                AppFontTextStyles.textStyleBold().copyWith(fontSize: Dimens.fontSizeEighteen, color: AppColors.white),
+            style: AppFontTextStyles.textStyleBold().copyWith(
+                fontSize: Dimens.fontSizeEighteen, color: AppColors.white),
           ),
           const Gap(Dimens.space2xSmall),
           Text(subtitle,
-              textAlign: TextAlign.center, style: AppFontTextStyles.textStyleMedium().copyWith(color: AppColors.white)),
+              textAlign: TextAlign.center,
+              style: AppFontTextStyles.textStyleMedium()
+                  .copyWith(color: AppColors.white)),
         ],
       ),
     );
@@ -379,13 +419,16 @@ class _SupportSection extends StatelessWidget {
                     title:
                         '${SupportButton.technicalSupport.supportButtonText} : ${AppConstants.technicalSupportNumber}',
                     color: AppColors.primaryBlue2,
-                    borderRadius: const BorderRadius.only(bottomLeft: Radius.circular(Dimens.radiusXMedium))),
+                    borderRadius: const BorderRadius.only(
+                        bottomLeft: Radius.circular(Dimens.radiusXMedium))),
               ),
               Expanded(
                 child: _SupportButton(
-                    title: '${SupportButton.customerSupport.supportButtonText} : ${AppConstants.customerSupportNumber}',
+                    title:
+                        '${SupportButton.customerSupport.supportButtonText} : ${AppConstants.customerSupportNumber}',
                     color: AppColors.primaryBlue1,
-                    borderRadius: const BorderRadius.only(bottomRight: Radius.circular(Dimens.radiusXMedium))),
+                    borderRadius: const BorderRadius.only(
+                        bottomRight: Radius.circular(Dimens.radiusXMedium))),
               ),
             ],
           ),
@@ -399,7 +442,8 @@ class _SupportHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Dimens.container2xSmall, vertical: Dimens.space3xMedium),
+      padding: const EdgeInsets.symmetric(
+          horizontal: Dimens.container2xSmall, vertical: Dimens.space3xMedium),
       child: Row(
         children: [
           Expanded(
@@ -408,8 +452,9 @@ class _SupportHeader extends StatelessWidget {
               children: [
                 Text(
                   AppLocalization.currentLocalization().twentyFourHourSupport,
-                  style: AppFontTextStyles.textStyleBold()
-                      .copyWith(fontSize: Dimens.fontSizeTwentyFour, color: AppColors.regularTextColor),
+                  style: AppFontTextStyles.textStyleBold().copyWith(
+                      fontSize: Dimens.fontSizeTwentyFour,
+                      color: AppColors.regularTextColor),
                 ),
                 const Gap(Dimens.space2xSmall),
                 Text(
@@ -456,7 +501,8 @@ class _SupportButton extends StatelessWidget {
       child: Center(
         child: Text(
           title,
-          style: AppFontTextStyles.textStyleMedium().copyWith(color: AppColors.white, fontSize: Dimens.fontSizeSixteen),
+          style: AppFontTextStyles.textStyleMedium().copyWith(
+              color: AppColors.white, fontSize: Dimens.fontSizeSixteen),
         ),
       ),
     );
@@ -485,7 +531,10 @@ class _GradientCard extends StatelessWidget {
       child: Container(
         height: height,
         decoration: BoxDecoration(
-          gradient: LinearGradient(colors: gradient, begin: Alignment.topLeft, end: Alignment.bottomRight),
+          gradient: LinearGradient(
+              colors: gradient,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight),
           borderRadius: BorderRadius.circular(Dimens.radiusXMedium),
           boxShadow: [
             BoxShadow(
@@ -495,7 +544,8 @@ class _GradientCard extends StatelessWidget {
             ),
           ],
         ),
-        child: Padding(padding: const EdgeInsets.all(Dimens.space4xLarge), child: child),
+        child: Padding(
+            padding: const EdgeInsets.all(Dimens.space4xLarge), child: child),
       ),
     );
   }

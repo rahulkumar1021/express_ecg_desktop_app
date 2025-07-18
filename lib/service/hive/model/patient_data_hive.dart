@@ -1,5 +1,7 @@
 import 'dart:typed_data';
+
 import 'package:hive/hive.dart';
+
 part 'patient_data_hive.g.dart';
 
 @HiveType(typeId: 0)
@@ -76,9 +78,13 @@ class PatientDataHive extends HiveObject {
     this.dateTime,
     this.mpScopeImageTitle,
     this.mpScopeImageDescription,
-  });
+    bool? isVisible,
+  }) : _isVisible = isVisible ?? true;
+  bool _isVisible;
 
-
+  set isVisible(bool value) {
+    _isVisible = value;
+  }
 
   @HiveField(0)
   String? salutationId;
@@ -222,4 +228,7 @@ class PatientDataHive extends HiveObject {
   String? mpScopeImageTitle;
   @HiveField(70)
   String? mpScopeImageDescription;
+
+  @HiveField(72)
+  bool get isVisible => _isVisible;
 }

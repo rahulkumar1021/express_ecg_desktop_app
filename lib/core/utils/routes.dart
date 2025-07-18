@@ -11,4 +11,5 @@ class AppRoutes {
   static const String generatingECGBottomSheet = '/generatingECGBottomSheet';
   static const String reportedPatientPDFListScreen =
       '/reportedPatientPDFListScreen';
+  static const String selectDeviceScreen = '/selectDeviceScreen';
 }
