@@ -12,7 +12,7 @@
 #include <optional>
 #include <string>
 
-namespace ecg_device {
+namespace ecg_device_api {
 
 
 // Generated class from Pigeon.
@@ -49,6 +49,7 @@ template<class T> class ErrorOr {
 
  private:
   friend class EcgDeviceApi;
+  friend class EcgDeviceStatusApi;
   ErrorOr() = default;
   T TakeValue() && { return std::get<T>(std::move(v_)); }
 
@@ -82,7 +83,12 @@ class EcgDeviceApi {
   EcgDeviceApi(const EcgDeviceApi&) = delete;
   EcgDeviceApi& operator=(const EcgDeviceApi&) = delete;
   virtual ~EcgDeviceApi() {}
-  virtual ErrorOr<std::string> FilterDataWithScaling(const std::string data) = 0;
+  virtual void ConnectToEcgDevice(std::function<void(ErrorOr<bool> reply)> result) = 0;
+  virtual void DisconnectFromEcgDevice(std::function<void(std::optional<FlutterError> reply)> result) = 0;
+  virtual void IsDeviceConnected(std::function<void(ErrorOr<bool> reply)> result) = 0;
+  virtual void StartConnectionMonitoring(std::function<void(std::optional<FlutterError> reply)> result) = 0;
+  virtual void StopConnectionMonitoring(std::function<void(std::optional<FlutterError> reply)> result) = 0;
+  virtual void SetPlottingDataCallback(std::function<void(std::optional<FlutterError> reply)> result) = 0;
 
   // The codec used by EcgDeviceApi.
   static const flutter::StandardMessageCodec& GetCodec();
@@ -101,5 +107,31 @@ class EcgDeviceApi {
   EcgDeviceApi() = default;
 
 };
-}  // namespace ecg_device
+// Generated class from Pigeon that represents Flutter messages that can be called from C++.
+class EcgDeviceStatusApi {
+ public:
+  EcgDeviceStatusApi(flutter::BinaryMessenger* binary_messenger);
+  EcgDeviceStatusApi(
+    flutter::BinaryMessenger* binary_messenger,
+    const std::string& message_channel_suffix);
+  static const flutter::StandardMessageCodec& GetCodec();
+  void OnConnectionStatusChanged(
+    bool is_connected,
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
+  void OnDataReceived(
+    const std::string& data,
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
+  void OnPlottingDataReceived(
+    const flutter::EncodableList& batch,
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
+
+ private:
+  flutter::BinaryMessenger* binary_messenger_;
+  std::string message_channel_suffix_;
+};
+
+}  // namespace ecg_device_api
 #endif  // PIGEON_ECG_DEVICE_API_H_

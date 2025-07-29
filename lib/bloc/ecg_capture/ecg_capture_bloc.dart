@@ -1,17 +1,14 @@
 import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
-import 'package:flutter_libserialport/flutter_libserialport.dart';
-
 import '../../core/constants.dart';
 import '../../core/utils/htmls.dart';
-import '../../pigeon/ecg_device_api.dart';
+import '../../service/ecg_device/ecg_device_service.dart';
 import 'ecg_capture_contract.dart';
 
 class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
-  ECGCaptureBloc() : super(initState) {
+  ECGCaptureBloc(this._ecgDeviceService) : super(initState) {
     on<InitECGCaptureEvent>(_initECGCaptureEvent);
     on<SetWebViewControllerEvent>(_setWebViewControllerEvent);
     on<SetupWebViewControllerEvent>(_setupWebViewControllerEvent);
@@ -19,15 +16,21 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
     on<ConnectToPort>(_connectToPort);
     on<GenerateEcgEvent>(_generateECGEvent);
     on<DisconnectPort>(_disconnectPort);
+
+    _initializeService();
+    _setupStreamListeners();
   }
 
-  StreamSubscription<Uint8List>? _captureData;
-  StreamSubscription<Uint8List>? _generateData;
-  final EcgDeviceApi _ecgDeviceApi = EcgDeviceApi();
-  final List<String> _availablePorts = [];
+  final EcgDeviceService _ecgDeviceService;
   final List<String> _generatedDataList = [];
-  SerialPort? _port;
   InAppWebViewController? _webViewController;
+
+  // Stream subscriptions
+  late StreamSubscription<bool> _connectionStatusSubscription;
+  late StreamSubscription<String> _dataSubscription;
+  late StreamSubscription<List<String>> _plottingDataSubscription;
+
+  bool _shouldProcessData = false;
 
   static ECGCaptureData get initState => (ECGCaptureDataBuilder()
         ..state = ScreenState.content
@@ -36,6 +39,48 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
         ..isEcgGenerating = false
         ..errorMessage = '')
       .build();
+
+  Future<void> _initializeService() async {
+    await _ecgDeviceService.initialize();
+  }
+
+  void _setupStreamListeners() {
+    // Connection status stream
+    _connectionStatusSubscription =
+        _ecgDeviceService.connectionStatusStream.listen(
+      (isConnected) {
+        if (state.isConnected != isConnected) {
+          _shouldProcessData = isConnected;
+
+          add(UpdateECGCaptureState(
+              state.rebuild((u) => u..isConnected = isConnected)));
+
+          if (!isConnected) {
+            _cleanupOnDisconnection();
+          }
+        }
+      },
+      onError: (error) {
+        printLog(message: 'Connection status stream error: $error');
+      },
+    );
+
+    // Data stream
+    _dataSubscription = _ecgDeviceService.dataStream.listen(
+      (data) => _handleDataReceived(data),
+      onError: (error) {
+        printLog(message: 'Data stream error: $error');
+      },
+    );
+
+    // Plotting data stream
+    _plottingDataSubscription = _ecgDeviceService.plottingDataStream.listen(
+      (batch) => _handlePlottingDataReceived(batch),
+      onError: (error) {
+        printLog(message: 'Plotting data stream error: $error');
+      },
+    );
+  }
 
   void _initECGCaptureEvent(InitECGCaptureEvent event, __) async {
     if (!kIsWeb && InAppWebViewPlatform.instance == null) {
@@ -58,6 +103,7 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
     if (_webViewController is InAppWebViewController) {
       add(UpdateECGCaptureState(
           state.rebuild((updates) => updates..state = ScreenState.loading)));
+
       if (state.isEcgGenerating) {
         add(ConnectToPort());
         _webViewController?.addJavaScriptHandler(
@@ -79,6 +125,8 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
 
   void _generateECGEvent(_, __) {
     _generatedDataList.clear();
+    _shouldProcessData = false;
+
     add(UpdateECGCaptureState(state.rebuild((updates) => updates
       ..state = ScreenState.loading
       ..isEcgGenerating = true)));
@@ -89,176 +137,105 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   Future<void> _connectToPort(_, __) async {
     add(UpdateECGCaptureState(state.rebuild((u) => u..isConnecting = true)));
 
-    var ports = SerialPort.availablePorts;
-    _availablePorts.addAll(ports);
-
     try {
-      if (_availablePorts.isEmpty) {
-        add(UpdateECGCaptureState(
-            state.rebuild((u) => u..isConnecting = false)));
-        return;
-      }
+      final connected = await _ecgDeviceService.connectToDevice();
 
-      _port = _availablePorts
-          .map((portName) => SerialPort(portName))
-          .firstWhere(
-              (serialPort) => serialPort.vendorId == AppConstants.ecgVendorID,
-              orElse: () => throw Exception('ECG Device not found'));
+      add(UpdateECGCaptureState(state.rebuild((u) => u
+        ..isConnected = connected
+        ..isConnecting = false)));
 
-      if (_port!.openReadWrite()) {
-        _port!.config.baudRate = 500000;
-        _port!.config.bits = 8;
-        _port!.config.stopBits = 1;
-        _port!.config.parity = 0;
-
-        add(UpdateECGCaptureState(state.rebuild((u) => u
-          ..isConnected = true
-          ..isConnecting = false)));
-
-        _startListeningForData(_port);
+      if (connected) {
+        _shouldProcessData = true;
+        printLog(message: 'Connected via ECG Device Service');
       } else {
-        add(UpdateECGCaptureState(
-            state.rebuild((u) => u..isConnecting = false)));
+        _shouldProcessData = false;
+        printLog(message: 'Failed to connect via ECG Device Service');
       }
     } catch (e) {
+      printLog(message: 'ECG Device Service connection error: $e');
+      _shouldProcessData = false;
       add(UpdateECGCaptureState(state.rebuild((u) => u
         ..isConnected = false
         ..isConnecting = false)));
     }
   }
 
-  void _startListeningForData([SerialPort? port]) {
-    if (_port == null) {
-      return;
-    }
-
-    _captureData?.cancel();
-    _generateData?.cancel();
-
-    final reader = SerialPortReader(_port!);
-
-    if (state.isEcgGenerating) {
-      _generateData = reader.stream.listen((data) async {
-        try {
-          await _ecgDeviceApi
-              .filterDataWithScaling(String.fromCharCodes(data))
-              .then((data) => _generatedDataList.add('"$data"'));
-
-          // Continue sending data to JavaScript until we have 5000 samples
-          if (_generatedDataList.length == 5000) {
-            for (var data in _generatedDataList) {
-              _plotGeneratedData('[$data]');
-            }
-          }
-
-          // When we reach 5000 samples, stop sending individual data
-          if (_generatedDataList.length > 5000) {
-            printLog(
-                message:
-                    'Collected 5000 ECG samples, stopping data transmission');
-            add(DisconnectPort());
-          }
-        } catch (e) {
-          printLog(message: e);
-        }
-      },
-          onError: (error) => add(DisconnectPort()),
-          onDone: () => add(DisconnectPort()));
-    } else {
-      _captureData = reader.stream.listen((data) async {
-        try {
-          await _ecgDeviceApi
-              .filterDataWithScaling(String.fromCharCodes(data))
-              .then((data) => _sendDataToJavaScript(data));
-        } catch (e) {
-          printLog(message: e);
-        }
-      },
-          onError: (error) => add(DisconnectPort()),
-          onDone: () => add(DisconnectPort()));
-    }
-
-    printLog(message: 'Started listening for ECG data');
-  }
-
-  void _plotGeneratedData(String processedData) {
-    if (_webViewController == null) {
-      printLog(message: 'WebViewController is null, skipping');
-      return;
-    }
+  void _disconnectPort(_, __) async {
+    _shouldProcessData = false;
 
     try {
-      final js = '''
-        try {
-          if (typeof generateEcgImage === 'function') {
-            generateEcgImage('$processedData');
-          } else {
-            console.error('generateEcgImage not found');
-          }
-        } catch (e) {
-          console.error('JS Error:', e);
-        }
-      ''';
-
-      _webViewController?.evaluateJavascript(source: js);
+      await _ecgDeviceService.disconnectFromDevice();
+      printLog(message: 'Disconnected via ECG Device Service');
     } catch (e) {
-      printLog(message: 'Error sending JS: $e');
+      printLog(message: 'ECG Device Service disconnection error: $e');
     }
+
+    _cleanupOnDisconnection();
   }
 
-  void _sendDataToJavaScript(String processedData) {
-    if (_webViewController == null) {
-      printLog(message: 'WebViewController is null, skipping');
-      return;
-    }
-
-    try {
-      final values = processedData.split(',').map((e) {
-        try {
-          return double.parse(e.trim()).toStringAsFixed(2);
-        } catch (_) {
-          return '0.00';
-        }
-      }).toList();
-
-      final payload = '[${values.take(12).join(',')}]';
-      final js = '''
-        try {
-          if (typeof AndroidDatahospi === 'function') {
-            AndroidDatahospi('$payload');
-          } else {
-            console.error('AndroidDatahospi not found');
-          }
-        } catch (e) {
-          console.error('JS Error:', e);
-        }
-      ''';
-
-      _webViewController?.evaluateJavascript(source: js);
-    } catch (e) {
-      printLog(message: 'Error sending JS: $e');
-    }
-  }
-
-  void _disconnectPort(_, __) {
-    _captureData?.cancel();
-    _generateData?.cancel();
-    _captureData = null;
-    _generateData = null;
+  void _cleanupOnDisconnection() {
+    _shouldProcessData = false;
     _generatedDataList.clear();
-    _port?.close();
-    _port = null;
+  }
 
-    add(UpdateECGCaptureState(state.rebuild((u) => u..isConnected = false)));
+  // Data handling methods
+  void _handleDataReceived(String data) {
+    if (!_shouldProcessData || _webViewController == null || data.isEmpty) {
+      return;
+    }
+
+    try {
+      if (state.isEcgGenerating) {
+        // Handle ECG generation mode
+      } else {
+        _sendBatchDataToJavaScript(data);
+      }
+    } catch (e) {
+      printLog(message: 'Error in _handleDataReceived: $e');
+    }
+  }
+
+  void _handlePlottingDataReceived(List<String> batch) {
+    printLog(
+        message: 'Received plotting data batch with ${batch.length} items');
+    // Handle plotting data if needed
+  }
+
+  void _sendBatchDataToJavaScript(String jsonArrayString) {
+    if (_webViewController == null || !_shouldProcessData) {
+      return;
+    }
+
+    try {
+      final js = '''
+        try {
+          if (typeof AndroidData === 'function') {
+            AndroidData('$jsonArrayString');
+          } else {
+            console.error('AndroidData function not found');
+          }
+        } catch (e) {
+          console.error('JS Error in AndroidData:', e);
+          console.log('Data received:', '$jsonArrayString');
+        }
+      ''';
+
+      _webViewController!.evaluateJavascript(source: js);
+    } catch (e) {
+      printLog(message: 'Error sending JSON batch: $e');
+    }
   }
 
   @override
   Future<void> close() {
-    _webViewController?.dispose();
-    _captureData?.cancel();
-    _generateData?.cancel();
-    _port?.close();
-    _generatedDataList.clear();
+    _shouldProcessData = false;
+
+    // Cancel subscriptions
+    _connectionStatusSubscription.cancel();
+    _dataSubscription.cancel();
+    _plottingDataSubscription.cancel();
+
+    _cleanupOnDisconnection();
     return super.close();
   }
 }

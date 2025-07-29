@@ -5,9 +5,10 @@
 #include "flutter/generated_plugin_registrant.h"
 #include "native_ecg_device_api_impl.h"
 #include "ecg_device_api.h"
+#include "ecg_serial_manager.h"
 
-FlutterWindow::FlutterWindow(const flutter::DartProject& project)
-    : project_(project) {}
+FlutterWindow::FlutterWindow(const flutter::DartProject& project,std::shared_ptr<ECGSerialPortManager> serial_manager)
+    : project_(project), serial_manager_(serial_manager) {}
 
 FlutterWindow::~FlutterWindow() {}
 
@@ -29,8 +30,43 @@ bool FlutterWindow::OnCreate() {
   RegisterPlugins(flutter_controller_->engine());
   SetChildContent(flutter_controller_->view()->GetNativeWindow());
 
-  auto native_api = std::make_unique<ecg_device::NativeEcgDeviceApiImpl>();
-  ecg_device::NativeEcgDeviceApiImpl::SetUp(flutter_controller_->engine()->messenger(), native_api.get());
+  // Use the shared serial_manager if provided, otherwise create a new one
+  if (!serial_manager_) {
+    serial_manager_ = std::make_shared<ECGSerialPortManager>();
+  }
+
+  // (1) Create NativeEcgDeviceApiImpl with the shared serial manager
+  native_api_ = std::make_unique<ecg_device::NativeEcgDeviceApiImpl>(serial_manager_);
+  ecg_device::NativeEcgDeviceApiImpl::SetUp(flutter_controller_->engine()->messenger(), native_api_.get());
+
+  // (2) Setup the FlutterApi for native to Dart communication
+  flutter_api_ = std::make_unique<ecg_device_api::EcgDeviceStatusApi>(
+      flutter_controller_->engine()->messenger());
+
+  // (3) Set all callbacks using the same manager object
+  serial_manager_->setDataReceivedCallback(
+      [api = flutter_api_.get()](const std::string& data) {
+          api->OnDataReceived(
+              data,
+              []() {},
+              [](const ecg_device_api::FlutterError& error) {
+                  std::cout << "[NATIVE] OnDataReceived ERROR: " << error.code() << ": " << error.message() << std::endl;
+              });
+      }
+  );
+  
+  serial_manager_->setConnectionStatusCallback(
+      [api = flutter_api_.get()](bool connected) {
+          api->OnConnectionStatusChanged(
+              connected,
+              []() {},
+              [](const ecg_device_api::FlutterError& error) {
+                  std::cout << "[NATIVE] OnConnStatusChanged ERROR: " << error.code() << ": " << error.message() << std::endl;
+              });
+      }
+  );
+
+
 
   flutter_controller_->engine()->SetNextFrameCallback([&]() {
     this->Show();

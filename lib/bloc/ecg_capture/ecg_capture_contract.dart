@@ -41,4 +41,14 @@ class ConnectToPort extends ECGCaptureEvent {}
 
 class DisconnectPort extends ECGCaptureEvent {}
 
+class OnConnectionStatusChanged extends ECGCaptureEvent {
+  final bool isConnected;
+  OnConnectionStatusChanged(this.isConnected);
+}
+
+class OnDataReceived extends ECGCaptureEvent {
+  final String data;
+  OnDataReceived(this.data);
+}
+
 class GenerateEcgEvent extends ECGCaptureEvent {}

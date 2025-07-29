@@ -180,7 +180,7 @@ function AndroidData(msg) {
     }
     if (_12Leadarray.length >= 10 && flagfortimer == false) {
         //     console.log("start.........................")
-        timerObject = setInterval(populationGraph, 50);
+        timerObject = setInterval(populationGraph, 1);
         flagfortimer = true;
         start = new Date();
     }

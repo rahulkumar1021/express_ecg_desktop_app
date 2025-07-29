@@ -16,6 +16,7 @@ import '../bloc/patient_registration/patient_registration_bloc.dart';
 import '../bloc/registered_patient/registered_patient_bloc.dart';
 import '../core/cache/preference_store.dart';
 import '../localization/en.dart';
+import '../service/ecg_device/ecg_device_service.dart';
 import '../service/hive/hive_service.dart';
 import '../service/main_app/user_service.dart';
 import '../service/multipara/express_ecg_service.dart';
@@ -76,6 +77,7 @@ abstract class Injector extends BaseInjector {
   @Register.singleton(UserService)
   @Register.singleton(ExpressECGService)
   @Register.singleton(HiveService)
+  @Register.singleton(EcgDeviceService)
 
   /// Register Bloc dependencies
   @Register.factory(MainAppBloc)
