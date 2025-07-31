@@ -8,7 +8,8 @@ abstract class AppLocalization extends BaseLocalization {
     super.country,
   });
 
-  static AppLocalization currentLocalization() => Localization.currentLocalization as AppLocalization;
+  static AppLocalization currentLocalization() =>
+      Localization.currentLocalization as AppLocalization;
 
   String get appName;
 
@@ -198,4 +199,6 @@ abstract class AppLocalization extends BaseLocalization {
   String get registeredPatient;
 
   String get noPatientDataFound;
+
+  String get pleaseConnectDevice;
 }

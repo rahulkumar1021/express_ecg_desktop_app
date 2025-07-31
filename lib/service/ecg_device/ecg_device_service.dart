@@ -17,11 +17,21 @@ class EcgDeviceService implements EcgDeviceStatusApi {
   final StreamController<List<String>> _plottingDataController =
       StreamController<List<String>>.broadcast();
 
+  // New stream controller for generation mode data
+  final StreamController<String> _generationDataController =
+      StreamController<String>.broadcast();
+
+  // Public streams
   Stream<bool> get connectionStatusStream => _connectionStatusController.stream;
   Stream<String> get dataStream => _dataController.stream;
   Stream<List<String>> get plottingDataStream => _plottingDataController.stream;
+  Stream<String> get generationDataStream => _generationDataController.stream;
 
   bool _isInitialized = false;
+  bool _isInGenerationMode = false;
+
+  // Getters for generation mode status
+  bool get isInGenerationMode => _isInGenerationMode;
 
   Future<void> initialize() async {
     if (_isInitialized) return;
@@ -34,7 +44,7 @@ class EcgDeviceService implements EcgDeviceStatusApi {
     try {
       final connected = await _ecgDeviceApi.connectToEcgDevice();
       if (connected) {
-        await _ecgDeviceApi.setPlottingDataCallback();
+  
         await Future.delayed(const Duration(milliseconds: 500));
         await _ecgDeviceApi.startConnectionMonitoring();
       }
@@ -47,6 +57,11 @@ class EcgDeviceService implements EcgDeviceStatusApi {
 
   Future<void> disconnectFromDevice() async {
     try {
+      // Stop generation mode if active
+      if (_isInGenerationMode) {
+        await stopEcgGeneration();
+      }
+
       await _ecgDeviceApi.stopConnectionMonitoring();
       await _ecgDeviceApi.disconnectFromEcgDevice();
     } catch (e) {
@@ -70,15 +85,53 @@ class EcgDeviceService implements EcgDeviceStatusApi {
     }
   }
 
-  Future<void> setPlottingCallback() async {
+
+  // New methods for ECG generation mode
+  Future<void> startEcgGeneration() async {
     try {
-      await _ecgDeviceApi.setPlottingDataCallback();
+      _isInGenerationMode = true;
+      await _ecgDeviceApi.startEcgGeneration();
     } catch (e) {
-      printLog(message: 'ECG Device plotting callback error: $e');
+      _isInGenerationMode = false;
+      printLog(message: 'ECG Device generation start error: $e');
+      rethrow;
     }
   }
 
+  Future<void> stopEcgGeneration() async {
+    try {
+      await _ecgDeviceApi.stopEcgGeneration();
+      _isInGenerationMode = false;
+      printLog(message: 'ECG generation mode stopped successfully');
+    } catch (e) {
+      printLog(message: 'ECG Device generation stop error: $e');
+      // Still set to false even if there's an error
+      _isInGenerationMode = false;
+      rethrow;
+    }
+  }
 
+  Future<bool> isDeviceInGenerationMode() async {
+    try {
+      final result = await _ecgDeviceApi.isInGenerationMode();
+      _isInGenerationMode = result;
+      return result;
+    } catch (e) {
+      printLog(message: 'ECG Device generation mode check error: $e');
+      return false;
+    }
+  }
+
+  Future<int> getCollectedSamplesCount() async {
+    try {
+      return await _ecgDeviceApi.getCollectedSamplesCount();
+    } catch (e) {
+      printLog(message: 'ECG Device collected samples count error: $e');
+      return 0;
+    }
+  }
+
+  // Callback implementations
   @override
   void onConnectionStatusChanged(bool isConnected) {
     scheduleMicrotask(() {
@@ -93,17 +146,13 @@ class EcgDeviceService implements EcgDeviceStatusApi {
     });
   }
 
-  @override
-  void onPlottingDataReceived(List<String> batch) {
-    scheduleMicrotask(() {
-      _plottingDataController.add(batch);
-    });
-  }
 
   void dispose() {
     _connectionStatusController.close();
     _dataController.close();
     _plottingDataController.close();
+    _generationDataController.close();
     _isInitialized = false;
+    _isInGenerationMode = false;
   }
 }

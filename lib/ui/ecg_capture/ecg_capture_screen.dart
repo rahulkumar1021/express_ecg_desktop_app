@@ -1,16 +1,23 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
+import 'package:flutter_base_architecture_plugin/imports/extension_imports.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:gap/gap.dart';
 
 import '../../bloc/ecg_capture/ecg_capture_bloc.dart';
 import '../../bloc/ecg_capture/ecg_capture_contract.dart';
+import '../../core/constants.dart';
 import '../../core/utils/colors.dart';
 import '../../core/utils/dimens.dart';
+import '../../core/utils/routes.dart';
 import '../../localization/app_localization.dart';
 import '../common/app_loader.dart';
+import '../common/app_toast.dart';
 import '../full_screen_error/full_screen_error.dart';
+import '../save_ecg/save_ecg_screen.dart';
 
 class ECGCaptureScreen extends StatefulWidget {
   const ECGCaptureScreen({super.key});
@@ -19,11 +26,43 @@ class ECGCaptureScreen extends StatefulWidget {
   State<ECGCaptureScreen> createState() => _ECGCaptureScreenState();
 }
 
-class _ECGCaptureScreenState extends BaseState<ECGCaptureBloc, ECGCaptureScreen> {
+class _ECGCaptureScreenState
+    extends BaseState<ECGCaptureBloc, ECGCaptureScreen> {
   @override
   void initState() {
     super.initState();
     bloc.add(InitECGCaptureEvent());
+  }
+
+  @override
+  void onViewEvent(ViewAction event) async {
+    switch (event.runtimeType) {
+      case const (DisplayMessage):
+        _buildHandleMessage(event as DisplayMessage);
+      case const (NavigateScreen):
+        _buildHandleActionEvent(event as NavigateScreen);
+    }
+  }
+
+  void _buildHandleMessage(DisplayMessage displayMessage) {
+    final message = displayMessage.message;
+    final type = displayMessage.type;
+    switch (type) {
+      case DisplayMessageType.toast:
+        context.showToast(AppToast(message: message ?? ''));
+      default:
+        break;
+    }
+  }
+
+  void _buildHandleActionEvent(NavigateScreen screen) {
+    switch (screen.target) {
+      case AppRoutes.uploadECG:
+        final data = screen.data as Uint8List;
+        navigatorKey.currentContext?.push(
+            settings: RouteSettings(name: screen.target),
+            builder: (context) => SaveEcgScreen(ecgImage: data));
+    }
   }
 
   @override
@@ -33,7 +72,9 @@ class _ECGCaptureScreenState extends BaseState<ECGCaptureBloc, ECGCaptureScreen>
         child: BlocBuilder<ECGCaptureBloc, ECGCaptureData>(
             builder: (_, __) => Scaffold(
                 backgroundColor: AppColors.backgroundColor,
-                appBar: AppBar(title: Text(AppLocalization.currentLocalization().captureECG)),
+                appBar: AppBar(
+                    title:
+                        Text(AppLocalization.currentLocalization().captureECG)),
                 body: _MainContent(bloc: bloc))));
   }
 }
@@ -51,7 +92,8 @@ class _MainContent extends StatelessWidget {
       case ScreenState.content:
         return _ECGCaptureContent(bloc: bloc);
       default:
-        return FullScreenError(message: bloc.state.errorMessage!, onRetryTap: () {});
+        return FullScreenError(
+            message: bloc.state.errorMessage!, onRetryTap: () {});
     }
   }
 }
@@ -69,7 +111,9 @@ class _ECGCaptureContent extends StatelessWidget {
         const Gap(Dimens.navigationBarPaddingMedium),
         Expanded(
           child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: Dimens.spaceMedium, horizontal: Dimens.space3xSmall),
+              padding: const EdgeInsets.symmetric(
+                  vertical: Dimens.spaceMedium,
+                  horizontal: Dimens.space3xSmall),
               child: _WebPlotting(bloc: bloc)),
         ),
       ],
@@ -95,18 +139,23 @@ class _DeviceConnectionContent extends StatelessWidget {
                 child: ElevatedButton(
                     onPressed: () => bloc.state.isConnecting
                         ? null
-                        : (bloc.state.isConnected ? bloc.add(DisconnectPort()) : bloc.add(ConnectToPort())),
+                        : (bloc.state.isConnected
+                            ? bloc.add(DisconnectPort())
+                            : bloc.add(ConnectToPort())),
                     child: Text(bloc.state.isConnecting
                         ? AppLocalization.currentLocalization().connecting
                         : (bloc.state.isConnected
-                            ? AppLocalization.currentLocalization().disconnectDevice
-                            : AppLocalization.currentLocalization().connectDevice))),
+                            ? AppLocalization.currentLocalization()
+                                .disconnectDevice
+                            : AppLocalization.currentLocalization()
+                                .connectDevice))),
               ),
               Visibility(
                 visible: bloc.state.isConnected || !bloc.state.isEcgGenerating,
                 child: ElevatedButton(
                   onPressed: () => bloc.add(GenerateEcgEvent()),
-                  child: Text(AppLocalization.currentLocalization().generateEcg),
+                  child:
+                      Text(AppLocalization.currentLocalization().generateEcg),
                 ),
               ),
             ],

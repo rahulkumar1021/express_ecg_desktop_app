@@ -1,14 +1,20 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import '../../core/constants.dart';
 import '../../core/utils/htmls.dart';
+import '../../core/utils/regexp.dart';
+import '../../core/utils/routes.dart';
+import '../../localization/app_localization.dart';
 import '../../service/ecg_device/ecg_device_service.dart';
+import '../../service/ecg_image/ecg_image_service.dart';
 import 'ecg_capture_contract.dart';
 
 class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
-  ECGCaptureBloc(this._ecgDeviceService) : super(initState) {
+  ECGCaptureBloc(this._ecgDeviceService, this._graphHelperService)
+      : super(initState) {
     on<InitECGCaptureEvent>(_initECGCaptureEvent);
     on<SetWebViewControllerEvent>(_setWebViewControllerEvent);
     on<SetupWebViewControllerEvent>(_setupWebViewControllerEvent);
@@ -22,13 +28,12 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   }
 
   final EcgDeviceService _ecgDeviceService;
-  final List<String> _generatedDataList = [];
+  final GraphHelperService _graphHelperService;
   InAppWebViewController? _webViewController;
 
   // Stream subscriptions
   late StreamSubscription<bool> _connectionStatusSubscription;
   late StreamSubscription<String> _dataSubscription;
-  late StreamSubscription<List<String>> _plottingDataSubscription;
 
   bool _shouldProcessData = false;
 
@@ -65,19 +70,11 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
       },
     );
 
-    // Data stream
+    // Regular data stream (for normal capture mode)
     _dataSubscription = _ecgDeviceService.dataStream.listen(
       (data) => _handleDataReceived(data),
       onError: (error) {
         printLog(message: 'Data stream error: $error');
-      },
-    );
-
-    // Plotting data stream
-    _plottingDataSubscription = _ecgDeviceService.plottingDataStream.listen(
-      (batch) => _handlePlottingDataReceived(batch),
-      onError: (error) {
-        printLog(message: 'Plotting data stream error: $error');
       },
     );
   }
@@ -105,9 +102,9 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
           state.rebuild((updates) => updates..state = ScreenState.loading)));
 
       if (state.isEcgGenerating) {
-        add(ConnectToPort());
         _webViewController?.addJavaScriptHandler(
-            handlerName: AppConstants.ecgGeneratedGraph, callback: (_) {});
+            handlerName: AppConstants.ecgGeneratedGraph,
+            callback: (args) => _onEcgImageReceived(args));
         await _webViewController
             ?.loadFile(assetFilePath: Htmls.generatingECGHtml)
             .whenComplete(() => add(UpdateECGCaptureState(state
@@ -123,14 +120,37 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
     }
   }
 
-  void _generateECGEvent(_, __) {
-    _generatedDataList.clear();
-    _shouldProcessData = false;
+  void _onEcgImageReceived(List<dynamic> args) async {
+    if (args.isEmpty) return;
 
+    final base64Message = args[0];
+
+    final imageWithGraph = await _graphHelperService.base64ToImage(base64Message);
+    Uint8List ecgImageBytes = _convertBase64Image(imageWithGraph);
+
+    add(UpdateECGCaptureState(
+      state.rebuild((u) => u..isEcgGenerating = false),
+    ));
+    // _uploadECGService.image = ecgImageBytes;
+    // _uploadECGService.measurementsModel = state.measurementsModel;
+    add(DisconnectPort());
+    dispatchViewEvent(NavigateScreen(AppRoutes.uploadECG, data: ecgImageBytes));
+  }
+
+  Uint8List _convertBase64Image(String base64String) =>
+      base64.decode(base64String.replaceAll(RegExps.ecgImageConvert, ''));
+
+  void _generateECGEvent(_, __) async {
     add(UpdateECGCaptureState(state.rebuild((updates) => updates
       ..state = ScreenState.loading
       ..isEcgGenerating = true)));
-    add(DisconnectPort());
+
+    try {
+      await _ecgDeviceService.startEcgGeneration();
+    } catch (e) {
+      printLog(message: 'Error starting ECG generation: $e');
+    }
+
     add(SetupWebViewControllerEvent());
   }
 
@@ -149,7 +169,9 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
         printLog(message: 'Connected via ECG Device Service');
       } else {
         _shouldProcessData = false;
-        printLog(message: 'Failed to connect via ECG Device Service');
+        dispatchViewEvent(DisplayMessage(
+            message: AppLocalization.currentLocalization().pleaseConnectDevice,
+            type: DisplayMessageType.toast));
       }
     } catch (e) {
       printLog(message: 'ECG Device Service connection error: $e');
@@ -162,8 +184,12 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
 
   void _disconnectPort(_, __) async {
     _shouldProcessData = false;
-
     try {
+      if (state.isEcgGenerating) {
+        await _ecgDeviceService.stopEcgGeneration();
+        printLog(message: 'ECG generation stopped');
+      }
+
       await _ecgDeviceService.disconnectFromDevice();
       printLog(message: 'Disconnected via ECG Device Service');
     } catch (e) {
@@ -175,30 +201,54 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
 
   void _cleanupOnDisconnection() {
     _shouldProcessData = false;
-    _generatedDataList.clear();
+    add(UpdateECGCaptureState(
+        state.rebuild((u) => u..isEcgGenerating = false)));
   }
 
-  // Data handling methods
   void _handleDataReceived(String data) {
-    if (!_shouldProcessData || _webViewController == null || data.isEmpty) {
+    if (!_shouldProcessData || data.isEmpty || state.isEcgGenerating) {
+      try {
+        _handleGenerationDataReceived(data);
+      } catch (e) {
+        printLog(message: 'Error in _handleDataReceived: $e');
+      }
+    } else {
+      try {
+        _sendBatchDataToJavaScript(data);
+      } catch (e) {
+        printLog(message: 'Error in _handleDataReceived: $e');
+      }
+    }
+  }
+
+  void _handleGenerationDataReceived(String data) {
+    if (!_shouldProcessData || data.isEmpty || !state.isEcgGenerating) {
       return;
     }
 
     try {
-      if (state.isEcgGenerating) {
-        // Handle ECG generation mode
-      } else {
-        _sendBatchDataToJavaScript(data);
+      if (_webViewController == null) {
+        return;
+      }
+      try {
+        final js = '''
+        try {
+          if (typeof generateEcgImage === 'function') {
+            generateEcgImage('$data');
+          } else {
+            console.error('generateEcgImage function not found');
+          }
+        } catch (e) {
+          console.error('JS Error in generateEcgImage:', e);
+        }
+      ''';
+        _webViewController!.evaluateJavascript(source: js);
+      } catch (e) {
+        printLog(message: 'Error sending single data to JS: $e');
       }
     } catch (e) {
-      printLog(message: 'Error in _handleDataReceived: $e');
+      printLog(message: 'Error in _handleGenerationDataReceived: $e');
     }
-  }
-
-  void _handlePlottingDataReceived(List<String> batch) {
-    printLog(
-        message: 'Received plotting data batch with ${batch.length} items');
-    // Handle plotting data if needed
   }
 
   void _sendBatchDataToJavaScript(String jsonArrayString) {
@@ -229,12 +279,8 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   @override
   Future<void> close() {
     _shouldProcessData = false;
-
-    // Cancel subscriptions
     _connectionStatusSubscription.cancel();
     _dataSubscription.cancel();
-    _plottingDataSubscription.cancel();
-
     _cleanupOnDisconnection();
     return super.close();
   }

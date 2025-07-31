@@ -88,7 +88,10 @@ class EcgDeviceApi {
   virtual void IsDeviceConnected(std::function<void(ErrorOr<bool> reply)> result) = 0;
   virtual void StartConnectionMonitoring(std::function<void(std::optional<FlutterError> reply)> result) = 0;
   virtual void StopConnectionMonitoring(std::function<void(std::optional<FlutterError> reply)> result) = 0;
-  virtual void SetPlottingDataCallback(std::function<void(std::optional<FlutterError> reply)> result) = 0;
+  virtual void StartEcgGeneration(std::function<void(std::optional<FlutterError> reply)> result) = 0;
+  virtual void StopEcgGeneration(std::function<void(std::optional<FlutterError> reply)> result) = 0;
+  virtual void IsInGenerationMode(std::function<void(ErrorOr<bool> reply)> result) = 0;
+  virtual void GetCollectedSamplesCount(std::function<void(ErrorOr<int64_t> reply)> result) = 0;
 
   // The codec used by EcgDeviceApi.
   static const flutter::StandardMessageCodec& GetCodec();
@@ -121,10 +124,6 @@ class EcgDeviceStatusApi {
     std::function<void(const FlutterError&)>&& on_error);
   void OnDataReceived(
     const std::string& data,
-    std::function<void(void)>&& on_success,
-    std::function<void(const FlutterError&)>&& on_error);
-  void OnPlottingDataReceived(
-    const flutter::EncodableList& batch,
     std::function<void(void)>&& on_success,
     std::function<void(const FlutterError&)>&& on_error);
 

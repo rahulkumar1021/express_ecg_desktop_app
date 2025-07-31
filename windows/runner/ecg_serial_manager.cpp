@@ -10,17 +10,12 @@
 
 #pragma comment(lib, "setupapi.lib")
 
-ECGSerialPortManager::ECGSerialPortManager() : leadGenerator_()
-{
-    std::cout << "ECGSerialPortManager initialized" << std::endl;
-}
+ECGSerialPortManager::ECGSerialPortManager() : leadGenerator_() {}
 
 ECGSerialPortManager::~ECGSerialPortManager()
 {
     disconnect();
 }
-
-// Add these methods to your existing ECGSerialPortManager implementation
 
 void ECGSerialPortManager::setDataReceivedCallback(DataReceivedCallback cb)
 {
@@ -34,7 +29,6 @@ void ECGSerialPortManager::startConnectionMonitoring()
         return;
     }
 
-    std::cout << "Starting connection monitoring..." << std::endl;
     keepMonitoring_ = true;
 
     if (monitorThread_.joinable())
@@ -54,10 +48,61 @@ void ECGSerialPortManager::stopConnectionMonitoring()
     }
 }
 
+void ECGSerialPortManager::startEcgGeneration()
+{
+
+    // Clear any existing collected samples
+    {
+        std::lock_guard<std::mutex> lk(collectedSamplesMutex_);
+        collectedSamples_.clear();
+    }
+
+    isEcgGenerationMode_ = true;
+    lastGenerationSendTime_ = std::chrono::steady_clock::now();
+}
+
+void ECGSerialPortManager::stopEcgGeneration()
+{
+
+    isEcgGenerationMode_ = false;
+
+    // Clear collected samples
+    {
+        std::lock_guard<std::mutex> lk(collectedSamplesMutex_);
+        collectedSamples_.clear();
+    }
+}
+
+bool ECGSerialPortManager::isInGenerationMode() const
+{
+    return isEcgGenerationMode_.load();
+}
+
+size_t ECGSerialPortManager::getCollectedSamplesCount() const
+{
+    std::lock_guard<std::mutex> lk(collectedSamplesMutex_);
+    return collectedSamples_.size();
+}
+
+std::string ECGSerialPortManager::convertSampleToGenerationFormat(const std::vector<double> &sample)
+{
+    std::ostringstream oss;
+
+    for (size_t i = 0; i < sample.size(); ++i)
+    {
+        oss << sample[i];
+        if (i < sample.size() - 1)
+        {
+            oss << ",";
+        }
+    }
+
+    return oss.str(); // Return CSV string, not JSON array
+}
+
 void ECGSerialPortManager::connectionMonitorLoop()
 {
     bool lastConnectionState = connected_;
-    std::cout << "Connection monitoring loop started, initial state: " << lastConnectionState << std::endl;
 
     while (keepMonitoring_)
     {
@@ -65,7 +110,6 @@ void ECGSerialPortManager::connectionMonitorLoop()
 
         if (currentConnectionState != lastConnectionState)
         {
-            std::cout << "Connection state changed: " << lastConnectionState << " -> " << currentConnectionState << std::endl;
 
             if (connectionStatusCallback)
             {
@@ -85,18 +129,10 @@ void ECGSerialPortManager::setConnectionStatusCallback(ConnectionStatusCallback 
     connectionStatusCallback = connectionStatusCallback_; // Also set the public member
 }
 
-void ECGSerialPortManager::setPlottingDataCallback(PlottingDataCallback cb)
-{
-    plottingDataCallback_ = std::move(cb);
-    plottingDataCallback = plottingDataCallback_; // Also set the public member
-}
-
 bool ECGSerialPortManager::connect()
 {
     if (connected_)
         disconnect();
-
-    std::cout << "Starting connection..." << std::endl;
 
     std::string port = findPortByVendorId(1155);
     if (port.empty())
@@ -174,8 +210,6 @@ bool ECGSerialPortManager::connect()
     processThread_ = std::thread(&ECGSerialPortManager::processingLoop, this);
     batchThread_ = std::thread(&ECGSerialPortManager::batchSenderLoop, this);
 
-    std::cout << "Successfully connected and started all threads!" << std::endl;
-
     // Notify client
     if (connectionStatusCallback_)
     {
@@ -190,13 +224,17 @@ void ECGSerialPortManager::disconnect()
     if (!connected_)
         return;
 
-    std::cout << "Disconnecting from ECG device..." << std::endl;
+    // Stop ECG generation mode if active
+    if (isEcgGenerationMode_.load())
+    {
+        stopEcgGeneration();
+    }
 
     // Stop all threads
     keepReading_ = false;
     keepProcessing_ = false;
     keepSending_ = false;
-    keepMonitoring_ = false; // Add this line
+    keepMonitoring_ = false;
 
     // Notify condition variables to wake up waiting threads
     rawDataCondition_.notify_all();
@@ -209,7 +247,7 @@ void ECGSerialPortManager::disconnect()
     if (batchThread_.joinable())
         batchThread_.join();
     if (monitorThread_.joinable())
-        monitorThread_.join(); // Add this line
+        monitorThread_.join();
 
     // Close serial port
     if (hSerial_ != INVALID_HANDLE_VALUE)
@@ -226,6 +264,10 @@ void ECGSerialPortManager::disconnect()
     {
         std::lock_guard<std::mutex> lk2(procDataMutex_);
         processedDataLinkedList_.clear();
+    }
+    {
+        std::lock_guard<std::mutex> lk3(collectedSamplesMutex_);
+        collectedSamples_.clear();
     }
 
     // Clear internal buffers
@@ -258,8 +300,6 @@ void ECGSerialPortManager::readLoop()
     DWORD bytesRead;
     int consecutiveErrors = 0;
     const int maxConsecutiveErrors = 3;
-
-    std::cout << "Started reading from ECG device..." << std::endl;
 
     while (keepReading_ && connected_)
     {
@@ -300,7 +340,6 @@ void ECGSerialPortManager::readLoop()
             case ERROR_NOT_READY:
             case ERROR_ACCESS_DENIED:
             case ERROR_INVALID_HANDLE:
-                std::cout << "Device disconnected (error: " << error << ")" << std::endl;
                 connected_ = false;
                 if (connectionStatusCallback_)
                     connectionStatusCallback_(false);
@@ -335,8 +374,6 @@ void ECGSerialPortManager::readLoop()
 
         std::this_thread::sleep_for(std::chrono::microseconds(50));
     }
-
-    std::cout << "Read loop ended." << std::endl;
 }
 
 //----------------------------------------------------------------------
@@ -344,7 +381,6 @@ void ECGSerialPortManager::readLoop()
 //----------------------------------------------------------------------
 void ECGSerialPortManager::processingLoop()
 {
-    std::cout << "Processing loop started..." << std::endl;
     size_t totalProcessed = 0;
 
     while (keepProcessing_)
@@ -387,6 +423,21 @@ void ECGSerialPortManager::processingLoop()
 
                 if (!filteredData.empty())
                 {
+                    // Handle ECG generation mode
+                    if (isEcgGenerationMode_.load())
+                    {
+                        std::lock_guard<std::mutex> lk(collectedSamplesMutex_);
+                        if (collectedSamples_.size() < 5000)
+                        {
+                            collectedSamples_.push_back(filteredData);
+
+                            if (collectedSamples_.size() >= 5000)
+                            {
+                            }
+                        }
+                    }
+
+                    // Always add to processed data list (for both modes)
                     {
                         std::lock_guard<std::mutex> lk(procDataMutex_);
                         processedDataLinkedList_.push_back(std::move(filteredData));
@@ -401,6 +452,7 @@ void ECGSerialPortManager::processingLoop()
                             std::cout << "Trimmed processed data list to prevent memory overflow" << std::endl;
                         }
                     }
+
                     totalProcessed++;
                 }
             }
@@ -410,8 +462,6 @@ void ECGSerialPortManager::processingLoop()
             }
         }
     }
-
-    std::cout << "Processing loop ended. Total processed: " << totalProcessed << std::endl;
 }
 
 //----------------------------------------------------------------------
@@ -419,36 +469,97 @@ void ECGSerialPortManager::processingLoop()
 //----------------------------------------------------------------------
 void ECGSerialPortManager::batchSenderLoop()
 {
-    std::cout << "Batch sender loop started..." << std::endl;
-    size_t totalBatches = 0;
+    std::vector<std::vector<double>> generationBatch;
+    generationBatch.reserve(200); // Reserve space for exactly 200 samples
 
     while (keepSending_)
     {
-        std::this_thread::sleep_for(std::chrono::milliseconds(50));
+        std::this_thread::sleep_for(std::chrono::milliseconds(10)); // Much faster checking
 
         if (!keepSending_)
             break;
 
-        std::vector<std::vector<double>> batch;
+        bool isGenerationMode = isEcgGenerationMode_.load();
+
+        if (isGenerationMode)
         {
-            std::lock_guard<std::mutex> lk(procDataMutex_);
-            if (!processedDataLinkedList_.empty())
+            // Collect samples until we have exactly 200
             {
-                batch.assign(
-                    processedDataLinkedList_.begin(),
-                    processedDataLinkedList_.end());
-                processedDataLinkedList_.clear();
+                std::lock_guard<std::mutex> lk1(collectedSamplesMutex_);
+                std::lock_guard<std::mutex> lk2(procDataMutex_);
+
+                // Add new processed samples to generation batch
+                while (!processedDataLinkedList_.empty() && generationBatch.size() < 200)
+                {
+                    generationBatch.push_back(processedDataLinkedList_.front());
+                    processedDataLinkedList_.pop_front();
+
+                    // Also add to collected samples for the 5000 limit check
+                    if (collectedSamples_.size() < 5000)
+                    {
+                        collectedSamples_.push_back(generationBatch.back());
+                    }
+                }
+            }
+
+            // Send exactly when we have 200 samples (like Java)
+            if (generationBatch.size() == 200 && dataReceivedCallback)
+            {
+                std::string batchData = convertBatchToGenerationFormat(generationBatch);
+                dataReceivedCallback(batchData);
+
+                // Clear the batch (like Java's _listCollectingData.clear())
+                generationBatch.clear();
             }
         }
 
-        if (!batch.empty() && dataReceivedCallback)
+        // Handle normal mode batch sending
+        if (!isGenerationMode)
         {
-            // Convert batch to JSON array format
-            std::string jsonArrayString = convertBatchToJsonArray(batch);
-            totalBatches++;
-            dataReceivedCallback(jsonArrayString);
+            std::vector<std::vector<double>> batch;
+            {
+                std::lock_guard<std::mutex> lk(procDataMutex_);
+                if (!processedDataLinkedList_.empty())
+                {
+                    batch.assign(processedDataLinkedList_.begin(), processedDataLinkedList_.end());
+                    processedDataLinkedList_.clear();
+                }
+            }
+
+            if (!batch.empty() && dataReceivedCallback)
+            {
+                std::string jsonArrayString = convertBatchToJsonArray(batch);
+                dataReceivedCallback(jsonArrayString);
+            }
         }
     }
+}
+
+std::string ECGSerialPortManager::convertBatchToGenerationFormat(const std::vector<std::vector<double>> &batch)
+{
+    std::ostringstream jsonArray;
+    jsonArray << "[";
+
+    for (size_t i = 0; i < batch.size(); ++i)
+    {
+        const std::vector<double> &sample = batch[i];
+
+        jsonArray << "\"";
+        for (size_t j = 0; j < sample.size(); ++j)
+        {
+
+            jsonArray << sample[j];
+            if (j < sample.size() - 1)
+                jsonArray << ",";
+        }
+        jsonArray << "\"";
+
+        if (i < batch.size() - 1)
+            jsonArray << ",";
+    }
+
+    jsonArray << "]";
+    return jsonArray.str();
 }
 
 std::string ECGSerialPortManager::cleanRawData(const std::string &rawData)
@@ -695,55 +806,6 @@ std::vector<int> ECGSerialPortManager::stringToIntVector(const std::string &str)
 
     return result;
 }
-
-// std::vector<int> ECGSerialPortManager::stringToIntArray(const std::string &str)
-// {
-//     std::vector<int> result;
-
-//     if (str.empty() || str.length() > 1000)
-//     {
-//         return result;
-//     }
-
-//     std::istringstream iss(str);
-//     std::string token;
-
-//     while (std::getline(iss, token, ',') && result.size() < 20)
-//     {
-//         token.erase(std::remove_if(token.begin(), token.end(), ::isspace), token.end());
-
-//         if (!token.empty() && token.length() < 15)
-//         {
-//             try
-//             {
-//                 bool isValidNumber = true;
-//                 for (char c : token)
-//                 {
-//                     if (!std::isdigit(c) && c != '-' && c != '+')
-//                     {
-//                         isValidNumber = false;
-//                         break;
-//                     }
-//                 }
-
-//                 if (isValidNumber)
-//                 {
-//                     long long value = std::stoll(token);
-//                     if (value >= INT_MIN && value <= INT_MAX)
-//                     {
-//                         result.push_back(static_cast<int>(value));
-//                     }
-//                 }
-//             }
-//             catch (const std::exception &)
-//             {
-//                 continue;
-//             }
-//         }
-//     }
-
-//     return result;
-// }
 
 std::vector<std::string> ECGSerialPortManager::split(const std::string &str, char delimiter)
 {

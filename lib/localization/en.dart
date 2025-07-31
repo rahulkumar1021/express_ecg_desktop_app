@@ -13,13 +13,15 @@ class AppEnglishLocalization extends AppLocalization {
   String get cancelApiRequestError => 'Request to API server was cancelled';
 
   @override
-  String get connectionTimeoutApiRequestError => 'Connection timeout with API server';
+  String get connectionTimeoutApiRequestError =>
+      'Connection timeout with API server';
 
   @override
   String get invalidStatusApiRequestError => 'Received invalid status code %s';
 
   @override
-  String get receiveTimeoutApiRequestError => 'Receive timeout in connection with API server';
+  String get receiveTimeoutApiRequestError =>
+      'Receive timeout in connection with API server';
 
   @override
   String get somethingWentWrong => 'Something went wrong.';
@@ -82,7 +84,8 @@ class AppEnglishLocalization extends AppLocalization {
   String get selectDevice => 'Select Your Device';
 
   @override
-  String get pleaseCheckYourNetworkConnection => 'Please check your network Connection.';
+  String get pleaseCheckYourNetworkConnection =>
+      'Please check your network Connection.';
 
   @override
   String get sendTimeoutApiRequestError => 'Connection timeout with API server';
@@ -240,7 +243,8 @@ class AppEnglishLocalization extends AppLocalization {
   String get measurements => 'Measurements';
 
   @override
-  String get areYouSureYouWantRemovePatient => 'Are you sure you want to remove patient';
+  String get areYouSureYouWantRemovePatient =>
+      'Are you sure you want to remove patient';
 
   @override
   String get a4LetterHead => 'A4 Letter Head';
@@ -255,7 +259,8 @@ class AppEnglishLocalization extends AppLocalization {
   String get saveECG => 'Save ECG';
 
   @override
-  String get uploadingECGBottomSheetText => 'Please wait,\nECG is being generated';
+  String get uploadingECGBottomSheetText =>
+      'Please wait,\nECG is being generated';
 
   @override
   String get otherUsbDeviceConnectedMessage => 'USB Device Not Recognized';
@@ -270,7 +275,8 @@ class AppEnglishLocalization extends AppLocalization {
   String get reportedPatient => 'Reported Patients';
 
   @override
-  String get quickAndEasyPatientRegistration => 'Quick and easy patient registration';
+  String get quickAndEasyPatientRegistration =>
+      'Quick and easy patient registration';
 
   @override
   String get captureAndAnalyzeData => 'Capture and analyze ECG data';
@@ -307,4 +313,7 @@ class AppEnglishLocalization extends AppLocalization {
 
   @override
   String get noPatientDataFound => 'No patient data found';
+
+  @override
+  String get pleaseConnectDevice => 'Please connect the ECG Device';
 }

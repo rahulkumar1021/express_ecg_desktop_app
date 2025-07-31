@@ -23,13 +23,10 @@ namespace ecg_device
 
         // Set up callbacks from ECG manager to forward to Flutter
         setupEcgCallbacks();
-
-        std::cout << "[NATIVE API] Created with shared serial manager and global reference set" << std::endl;
     }
 
     NativeEcgDeviceApiImpl::~NativeEcgDeviceApiImpl()
     {
-        std::cout << "[NATIVE API] Destructor called" << std::endl;
 
         // Clear global reference
         g_ecgManager = nullptr;
@@ -40,14 +37,10 @@ namespace ecg_device
 
     void NativeEcgDeviceApiImpl::SetFlutterCallbacks(
         std::function<void(bool)> connectionCallback,
-        std::function<void(const std::string &)> dataCallback,
-        std::function<void(const std::vector<std::string> &)> plottingCallback)
+        std::function<void(const std::string &)> dataCallback)
     {
         flutterConnectionCallback = connectionCallback;
         flutterDataCallback = dataCallback;
-        flutterPlottingCallback = plottingCallback; // NEW
-
-        std::cout << "[NATIVE API] Flutter callbacks set" << std::endl;
     }
 
     void NativeEcgDeviceApiImpl::setupEcgCallbacks()
@@ -58,7 +51,6 @@ namespace ecg_device
         // Set up connection status callback
         serialConn->setConnectionStatusCallback([this](bool isConnected)
                                                 {
-            std::cout << "[NATIVE API] Connection status changed: " << isConnected << std::endl;
             if (flutterConnectionCallback) {
                 flutterConnectionCallback(isConnected);
             } });
@@ -69,29 +61,18 @@ namespace ecg_device
             if (flutterDataCallback) {
                 flutterDataCallback(data);
             } });
-
-        // NEW: Set up plotting data callback
-        serialConn->setPlottingDataCallback([this](const std::vector<std::string> &batch)
-                                            {
-            if (flutterPlottingCallback) {
-                flutterPlottingCallback(batch);
-            } });
-
-        std::cout << "[NATIVE API] ECG callbacks configured" << std::endl;
     }
 
     void NativeEcgDeviceApiImpl::SetUp(flutter::BinaryMessenger *binary_messenger,
                                        NativeEcgDeviceApiImpl *api)
     {
-        std::cout << "[NATIVE API] Setting up API with Flutter messenger" << std::endl;
         ecg_device_api::EcgDeviceApi::SetUp(binary_messenger, api);
     }
 
-    // UPDATED: Async method implementations
+    // Existing method implementations
     void NativeEcgDeviceApiImpl::ConnectToEcgDevice(
         std::function<void(ecg_device_api::ErrorOr<bool> reply)> result)
     {
-        std::cout << "[NATIVE API] ConnectToEcgDevice called" << std::endl;
 
         if (!serialConn)
         {
@@ -101,14 +82,12 @@ namespace ecg_device
         }
 
         bool connectResult = serialConn->connect();
-        std::cout << "[NATIVE API] Connect result: " << connectResult << std::endl;
         result(ecg_device_api::ErrorOr<bool>(connectResult));
     }
 
     void NativeEcgDeviceApiImpl::DisconnectFromEcgDevice(
         std::function<void(std::optional<ecg_device_api::FlutterError> reply)> result)
     {
-        std::cout << "[NATIVE API] DisconnectFromEcgDevice called" << std::endl;
 
         if (!serialConn)
         {
@@ -138,7 +117,6 @@ namespace ecg_device
     void NativeEcgDeviceApiImpl::StartConnectionMonitoring(
         std::function<void(std::optional<ecg_device_api::FlutterError> reply)> result)
     {
-        std::cout << "[NATIVE API] StartConnectionMonitoring called" << std::endl;
 
         if (!serialConn)
         {
@@ -154,8 +132,6 @@ namespace ecg_device
     void NativeEcgDeviceApiImpl::StopConnectionMonitoring(
         std::function<void(std::optional<ecg_device_api::FlutterError> reply)> result)
     {
-        std::cout << "[NATIVE API] StopConnectionMonitoring called" << std::endl;
-
         if (!serialConn)
         {
             std::cerr << "[NATIVE API] ERROR: serialConn is null!" << std::endl;
@@ -167,11 +143,9 @@ namespace ecg_device
         result(std::nullopt);
     }
 
-    // NEW: Implement the plotting data callback setup
-    void NativeEcgDeviceApiImpl::SetPlottingDataCallback(
+    void NativeEcgDeviceApiImpl::StartEcgGeneration(
         std::function<void(std::optional<ecg_device_api::FlutterError> reply)> result)
     {
-        std::cout << "[NATIVE API] SetPlottingDataCallback called" << std::endl;
 
         if (!serialConn)
         {
@@ -180,9 +154,82 @@ namespace ecg_device
             return;
         }
 
-        // The plotting callback is already set up in setupEcgCallbacks()
-        // This method just confirms it's ready
-        std::cout << "[NATIVE API] Plotting data callback is ready" << std::endl;
-        result(std::nullopt);
+        try
+        {
+            serialConn->startEcgGeneration();
+            result(std::nullopt);
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << "[NATIVE API] ERROR starting ECG generation: " << e.what() << std::endl;
+            result(ecg_device_api::FlutterError("START_GENERATION_ERROR", e.what()));
+        }
+    }
+
+    void NativeEcgDeviceApiImpl::StopEcgGeneration(
+        std::function<void(std::optional<ecg_device_api::FlutterError> reply)> result)
+    {
+
+        if (!serialConn)
+        {
+            std::cerr << "[NATIVE API] ERROR: serialConn is null!" << std::endl;
+            result(ecg_device_api::FlutterError("NULL_POINTER", "Serial connection is null"));
+            return;
+        }
+
+        try
+        {
+            serialConn->stopEcgGeneration();
+            result(std::nullopt);
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << "[NATIVE API] ERROR stopping ECG generation: " << e.what() << std::endl;
+            result(ecg_device_api::FlutterError("STOP_GENERATION_ERROR", e.what()));
+        }
+    }
+
+    void NativeEcgDeviceApiImpl::IsInGenerationMode(
+        std::function<void(ecg_device_api::ErrorOr<bool> reply)> result)
+    {
+        if (!serialConn)
+        {
+            std::cerr << "[NATIVE API] ERROR: serialConn is null!" << std::endl;
+            result(ecg_device_api::FlutterError("NULL_POINTER", "Serial connection is null"));
+            return;
+        }
+
+        try
+        {
+            bool isInGenMode = serialConn->isInGenerationMode();
+            result(ecg_device_api::ErrorOr<bool>(isInGenMode));
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << "[NATIVE API] ERROR checking generation mode: " << e.what() << std::endl;
+            result(ecg_device_api::FlutterError("GENERATION_MODE_CHECK_ERROR", e.what()));
+        }
+    }
+
+    void NativeEcgDeviceApiImpl::GetCollectedSamplesCount(
+        std::function<void(ecg_device_api::ErrorOr<int64_t> reply)> result)
+    {
+        if (!serialConn)
+        {
+            std::cerr << "[NATIVE API] ERROR: serialConn is null!" << std::endl;
+            result(ecg_device_api::FlutterError("NULL_POINTER", "Serial connection is null"));
+            return;
+        }
+
+        try
+        {
+            size_t count = serialConn->getCollectedSamplesCount();
+            result(ecg_device_api::ErrorOr<int64_t>(static_cast<int64_t>(count)));
+        }
+        catch (const std::exception &e)
+        {
+            std::cerr << "[NATIVE API] ERROR getting samples count: " << e.what() << std::endl;
+            result(ecg_device_api::FlutterError("SAMPLES_COUNT_ERROR", e.what()));
+        }
     }
 }

@@ -17,10 +17,8 @@ namespace ecg_device
         NativeEcgDeviceApiImpl(std::shared_ptr<ECGSerialPortManager> serial_manager);
         ~NativeEcgDeviceApiImpl();
 
-        // Getter for accessing the serial manager (if needed)
         ECGSerialPortManager *GetSerialConn() { return serialConn.get(); }
 
-        // UPDATED: Override methods with correct async signatures
         void ConnectToEcgDevice(
             std::function<void(ecg_device_api::ErrorOr<bool> reply)> result) override;
 
@@ -36,9 +34,17 @@ namespace ecg_device
         void StopConnectionMonitoring(
             std::function<void(std::optional<ecg_device_api::FlutterError> reply)> result) override;
 
-        // NEW: Add the new plotting data callback method
-        void SetPlottingDataCallback(
+        void StartEcgGeneration(
             std::function<void(std::optional<ecg_device_api::FlutterError> reply)> result) override;
+
+        void StopEcgGeneration(
+            std::function<void(std::optional<ecg_device_api::FlutterError> reply)> result) override;
+
+        void IsInGenerationMode(
+            std::function<void(ecg_device_api::ErrorOr<bool> reply)> result) override;
+
+        void GetCollectedSamplesCount(
+            std::function<void(ecg_device_api::ErrorOr<int64_t> reply)> result) override;
 
         // Static setup method for registering with Flutter
         static void SetUp(flutter::BinaryMessenger *binary_messenger, NativeEcgDeviceApiImpl *api);
@@ -46,8 +52,7 @@ namespace ecg_device
         // Method to set Flutter callbacks
         void SetFlutterCallbacks(
             std::function<void(bool)> connectionCallback,
-            std::function<void(const std::string &)> dataCallback,
-            std::function<void(const std::vector<std::string> &)> plottingCallback); // NEW: Add plotting callback
+            std::function<void(const std::string &)> dataCallback);
 
     private:
         LeadGenerater *leadGen;
@@ -56,11 +61,10 @@ namespace ecg_device
         // Flutter callbacks
         std::function<void(bool)> flutterConnectionCallback;
         std::function<void(const std::string &)> flutterDataCallback;
-        std::function<void(const std::vector<std::string> &)> flutterPlottingCallback; // NEW
 
         // Private method to setup ECG callbacks
         void setupEcgCallbacks();
     };
 }
 
-#endif // RUNNER_NATIVE_API_IMPL_H_
+#endif 

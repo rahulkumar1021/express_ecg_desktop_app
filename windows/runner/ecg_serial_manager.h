@@ -8,6 +8,7 @@
 #include <mutex>
 #include <condition_variable>
 #include <functional>
+#include <chrono>
 #include <windows.h>
 #include "LeadGenerater.h"
 
@@ -16,7 +17,6 @@ class ECGSerialPortManager
 public:
     using ConnectionStatusCallback = std::function<void(bool)>;
     using DataReceivedCallback = std::function<void(const std::string &)>;
-    using PlottingDataCallback = std::function<void(const std::vector<std::string> &)>;
 
     // Windows message constant for thread dispatch
     static const UINT WM_ECG_DATA = WM_USER + 100;
@@ -31,16 +31,20 @@ public:
     // Callback setters
     void setConnectionStatusCallback(ConnectionStatusCallback cb);
     void setDataReceivedCallback(DataReceivedCallback cb);
-    void setPlottingDataCallback(PlottingDataCallback cb);
 
     // Connection monitoring methods (for compatibility)
     void startConnectionMonitoring();
     void stopConnectionMonitoring();
 
+    // ECG Generation mode methods
+    void startEcgGeneration();
+    void stopEcgGeneration();
+    bool isInGenerationMode() const;
+    size_t getCollectedSamplesCount() const;
+
     // Public callback members (for external access)
     ConnectionStatusCallback connectionStatusCallback;
     DataReceivedCallback dataReceivedCallback;
-    PlottingDataCallback plottingDataCallback;
 
 private:
     // The three loops:
@@ -58,6 +62,8 @@ private:
     std::vector<std::string> split(const std::string &str, char delimiter);
     std::string convertBatchToJsonArray(const std::vector<std::vector<double>> &batch); // Updated
     std::string vectorToString(const std::vector<double> &vec);
+    std::string convertSampleToGenerationFormat(const std::vector<double> &sample); // New method
+    std::string convertBatchToGenerationFormat(const std::vector<std::vector<double>> &batch);
 
     // Serial handle & thread control
     HANDLE hSerial_{INVALID_HANDLE_VALUE};
@@ -86,7 +92,12 @@ private:
 
     // Private callback members (used internally)
     ConnectionStatusCallback connectionStatusCallback_;
-    PlottingDataCallback plottingDataCallback_;
+
+    // ECG Generation mode members
+    std::atomic<bool> isEcgGenerationMode_{false};
+    std::vector<std::vector<double>> collectedSamples_;
+    mutable std::mutex collectedSamplesMutex_; // Made mutable for const methods
+    std::chrono::steady_clock::time_point lastGenerationSendTime_;
 
     LeadGenerater leadGenerator_;
 };

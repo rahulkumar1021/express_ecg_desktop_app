@@ -12,4 +12,7 @@ class AppRoutes {
   static const String reportedPatientPDFListScreen =
       '/reportedPatientPDFListScreen';
   static const String selectDeviceScreen = '/selectDeviceScreen';
+  static const String uploadECG = '/uploadECG';
+
+
 }

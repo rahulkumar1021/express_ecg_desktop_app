@@ -201,7 +201,7 @@ function saveCanvas() {
     ctx.font = "35px Verdana";
     ctx.fillStyle = '#000';
     ctx.fillText("STD", 10 * printscal, py + 40);
-    ECGGeneratedGraph.postMessage(canvas.toDataURL());
+    window.flutter_inappwebview.callHandler('ECGGeneratedGraph', canvas.toDataURL());
 }
 function drowCanvasIm(_12LeadObject, contextObjectlistIm, i) {
     if (_12LeadObject != null) {
