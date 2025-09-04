@@ -14,13 +14,15 @@ import '../../core/utils/colors.dart';
 import '../../core/utils/dimens.dart';
 import '../../core/utils/routes.dart';
 import '../../localization/app_localization.dart';
+import '../../service/hive/model/patient_data_hive.dart';
 import '../common/app_loader.dart';
 import '../common/app_toast.dart';
 import '../full_screen_error/full_screen_error.dart';
 import '../save_ecg/save_ecg_screen.dart';
 
 class ECGCaptureScreen extends StatefulWidget {
-  const ECGCaptureScreen({super.key});
+  final PatientDataHive patientData;
+  const ECGCaptureScreen({super.key, required this.patientData});
 
   @override
   State<ECGCaptureScreen> createState() => _ECGCaptureScreenState();
@@ -61,7 +63,8 @@ class _ECGCaptureScreenState
         final data = screen.data as Uint8List;
         navigatorKey.currentContext?.push(
             settings: RouteSettings(name: screen.target),
-            builder: (context) => SaveEcgScreen(ecgImage: data));
+            builder: (context) =>
+                SaveEcgScreen(ecgImage: data, patientData: widget.patientData));
     }
   }
 
@@ -150,6 +153,8 @@ class _DeviceConnectionContent extends StatelessWidget {
                             : AppLocalization.currentLocalization()
                                 .connectDevice))),
               ),
+
+              const Gap(Dimens.spaceSmall),
               Visibility(
                 visible: bloc.state.isConnected || !bloc.state.isEcgGenerating,
                 child: ElevatedButton(
@@ -184,16 +189,22 @@ class _WebPlotting extends StatelessWidget {
   Widget build(BuildContext context) {
     return InAppWebView(
         initialSettings: InAppWebViewSettings(
-            javaScriptEnabled: true,
-            clearCache: true,
-            supportZoom: true,
-            disableHorizontalScroll: false,
-            disableVerticalScroll: false,
-            transparentBackground: true,
-            allowsInlineMediaPlayback: true,
-            mediaPlaybackRequiresUserGesture: false,
-            verticalScrollBarEnabled: false,
-            horizontalScrollBarEnabled: false),
+          javaScriptEnabled: true,
+          clearCache: true,
+          supportZoom: true,
+          disableHorizontalScroll: false,
+          disableVerticalScroll: false,
+          transparentBackground: false,
+          allowsInlineMediaPlayback: true,
+          mediaPlaybackRequiresUserGesture: false,
+          initialScale: 100,
+          useWideViewPort: true,
+          loadWithOverviewMode: false,
+          builtInZoomControls: false,
+          displayZoomControls: false,
+          verticalScrollBarEnabled: true,
+          horizontalScrollBarEnabled: true,
+        ),
         onWebViewCreated: (InAppWebViewController webViewController) =>
             bloc.add(SetWebViewControllerEvent(webViewController)));
   }

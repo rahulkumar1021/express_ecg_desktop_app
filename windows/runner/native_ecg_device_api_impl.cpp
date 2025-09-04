@@ -37,10 +37,13 @@ namespace ecg_device
 
     void NativeEcgDeviceApiImpl::SetFlutterCallbacks(
         std::function<void(bool)> connectionCallback,
-        std::function<void(const std::string &)> dataCallback)
+        std::function<void(const std::string &)> dataCallback,
+            std::function<void(const std::string &)>
+                hrMeasurementCallback)
     {
         flutterConnectionCallback = connectionCallback;
         flutterDataCallback = dataCallback;
+        flutterHrMeasurementCallback = hrMeasurementCallback;
     }
 
     void NativeEcgDeviceApiImpl::setupEcgCallbacks()
@@ -61,6 +64,12 @@ namespace ecg_device
             if (flutterDataCallback) {
                 flutterDataCallback(data);
             } });
+
+        serialConn->setHrMeasurementCallback([this](const std::string &hrData)
+                                             {
+        if (flutterHrMeasurementCallback) {
+            flutterHrMeasurementCallback(hrData);
+        } });
     }
 
     void NativeEcgDeviceApiImpl::SetUp(flutter::BinaryMessenger *binary_messenger,

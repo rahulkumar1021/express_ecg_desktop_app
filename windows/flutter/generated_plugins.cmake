@@ -6,7 +6,6 @@ list(APPEND FLUTTER_PLUGIN_LIST
   connectivity_plus
   flutter_base_architecture_plugin
   flutter_inappwebview_windows
-  flutter_libserialport
   flutter_secure_storage_windows
 )
 

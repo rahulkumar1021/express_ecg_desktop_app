@@ -34,6 +34,7 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   // Stream subscriptions
   late StreamSubscription<bool> _connectionStatusSubscription;
   late StreamSubscription<String> _dataSubscription;
+  
 
   bool _shouldProcessData = false;
 

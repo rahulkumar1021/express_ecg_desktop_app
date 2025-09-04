@@ -316,4 +316,43 @@ class AppEnglishLocalization extends AppLocalization {
 
   @override
   String get pleaseConnectDevice => 'Please connect the ECG Device';
+
+  @override
+  String get ecgGraph => 'ECG Graph';
+
+  @override
+  String get hr => 'HR (bpm)';
+
+  @override
+  String get rr => 'R-R (ms)';
+
+  @override
+  String get pr => 'PR (ms)';
+
+  @override
+  String get qrs => 'QRs (ms)';
+
+  @override
+  String get st => 'ST (ms)';
+
+  @override
+  String get qtc => 'QTc (ms)';
+
+  @override
+  String get qt => 'QT (ms)';
+
+  @override
+  String get t => 'T (deg)';
+
+  @override
+  String get p => 'P (deg)';
+
+  @override
+  String get qrsDeg => 'QRS (deg)';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get ecgSavedSuccessfully => 'ECG Saved Successfully';
 }

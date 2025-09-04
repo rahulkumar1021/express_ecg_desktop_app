@@ -105,9 +105,10 @@ class _RegisteredPatientScreenState
         _presentRemovePatientConfirmationDialog(
             offlinePatientData: offlinePatientData);
       case AppRoutes.selectDeviceScreen:
+        final data = screen.data as PatientDataHive;
         navigatorKey.currentContext?.push(
             settings: RouteSettings(name: screen.target),
-            builder: (context) => const ECGCaptureScreen());
+            builder: (context) => ECGCaptureScreen(patientData: data));
     }
   }
 

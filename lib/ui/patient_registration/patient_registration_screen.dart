@@ -24,10 +24,12 @@ class PatientRegistrationScreen extends StatefulWidget {
   const PatientRegistrationScreen({super.key});
 
   @override
-  State<PatientRegistrationScreen> createState() => _PatientRegistrationScreenState();
+  State<PatientRegistrationScreen> createState() =>
+      _PatientRegistrationScreenState();
 }
 
-class _PatientRegistrationScreenState extends BaseState<PatientRegistrationBloc, PatientRegistrationScreen> {
+class _PatientRegistrationScreenState
+    extends BaseState<PatientRegistrationBloc, PatientRegistrationScreen> {
   @override
   void initState() {
     super.initState();
@@ -56,7 +58,8 @@ class _PatientRegistrationScreenState extends BaseState<PatientRegistrationBloc,
           context: context,
           builder: (BuildContext context) => ConfirmationAlertDialog(
             message: message ?? '',
-            positiveButtonTitle: AppLocalization.currentLocalization().ok.toUpperCase(),
+            positiveButtonTitle:
+                AppLocalization.currentLocalization().ok.toUpperCase(),
           ),
         );
       default:
@@ -136,7 +139,9 @@ class _PatientDetailsView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _CommonRadioButtonsTitleView(titleText: AppLocalization.currentLocalization().selectTitle),
+                  _CommonRadioButtonsTitleView(
+                      titleText:
+                          AppLocalization.currentLocalization().selectTitle),
                   const Gap(Dimens.space4xSmall),
                   _TitleSection(bloc: bloc),
                   const Gap(Dimens.spaceXMedium),
@@ -150,7 +155,8 @@ class _PatientDetailsView extends StatelessWidget {
                   const Gap(Dimens.spaceXMedium),
                   _BirthDateViews(bloc: bloc),
                   const Gap(Dimens.spaceXMedium),
-                  _CommonRadioButtonsTitleView(titleText: AppLocalization.currentLocalization().gender),
+                  _CommonRadioButtonsTitleView(
+                      titleText: AppLocalization.currentLocalization().gender),
                   const Gap(Dimens.space4xSmall),
                   _GenderSection(bloc: bloc),
                   const Gap(Dimens.spaceXMedium),
@@ -180,8 +186,8 @@ class _CommonRadioButtonsTitleView extends StatelessWidget {
       children: [
         _HeadingTitleText(titleText: titleText),
         Text(' *',
-            style:
-                AppFontTextStyles.textStyleMedium().copyWith(color: AppColors.red, fontSize: Dimens.fontSizeFourteen))
+            style: AppFontTextStyles.textStyleMedium().copyWith(
+                color: AppColors.red, fontSize: Dimens.fontSizeFourteen))
       ],
     );
   }
@@ -196,7 +202,11 @@ class _BirthDateViews extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [_DobTextField(bloc: bloc), const Gap(Dimens.spaceXMedium), _AgeTextField(bloc: bloc)],
+      children: [
+        _DobTextField(bloc: bloc),
+        const Gap(Dimens.spaceXMedium),
+        _AgeTextField(bloc: bloc)
+      ],
     );
   }
 }
@@ -209,7 +219,8 @@ class _GenderSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppRadioButtons<GenderEnum>(
-        itemLabel: (GenderEnum radioButtonOptionModel) => radioButtonOptionModel.genderText,
+        itemLabel: (GenderEnum radioButtonOptionModel) =>
+            radioButtonOptionModel.genderText,
         options: GenderEnum.values,
         selectedValue: bloc.state.selectedGender ?? GenderEnum.male,
         onChanged: (value) => bloc.add(SelectGenderEvent(gender: value)));
@@ -224,7 +235,8 @@ class _TitleSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppRadioButtons<TitleEnum>(
-      itemLabel: (TitleEnum radioButtonOptionModel) => radioButtonOptionModel.titleText,
+      itemLabel: (TitleEnum radioButtonOptionModel) =>
+          radioButtonOptionModel.titleText,
       options: TitleEnum.values,
       selectedValue: bloc.state.selectedTitle ?? TitleEnum.mr,
       onChanged: (value) => bloc.add(SelectTitleEvent(title: value)),
@@ -310,31 +322,35 @@ class _DobTextField extends StatelessWidget {
     context.hideKeyboard();
     final selected = await showDatePicker(
         context: context,
-        initialEntryMode: DatePickerEntryMode.calendarOnly,
         initialDate: bloc.state.textControllerDateOfBirth!.text.isNotEmpty
-            ? DateFormat(DateConstants.commonDateFormat).parse(bloc.state.textControllerDateOfBirth!.text)
+            ? DateFormat(DateConstants.commonDateFormat)
+                .parse(bloc.state.textControllerDateOfBirth!.text)
             : DateTime.now(),
-        firstDate: DateTime(AppConstants.calenderViewStartYear),
+        firstDate: DateTime(1947),
         lastDate: DateTime.now());
     if (selected != null) {
       bloc.add(DateOfBirthChangedEvent(
-          dateOfBirth: AppDateUtils.dateToString(selected, dateFormat: DateConstants.commonDateFormat)));
+          dateOfBirth: AppDateUtils.dateToString(selected,
+              dateFormat: DateConstants.commonDateFormat)));
     }
   }
 }
 
 class _AgeTextField extends StatelessWidget {
   final PatientRegistrationBloc bloc;
-
   const _AgeTextField({required this.bloc});
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: _CommonTextField(
-        field: PatientRegistrationEventType.age,
-        bloc: bloc,
-        onTextChanged: (value) => bloc.add(AgeChangedEvent(age: value)),
+      child: AppTextField(
+        isMandatory: true,
+        maxLength: 3,
+        keyboardType: TextInputType.number,
+        labelText: AppLocalization.currentLocalization().age,
+        textInputAction: TextInputAction.next,
+        textEditingController: bloc.state.textControllerAge,
+        textChanged: (age) => bloc.add(AgeChangedEvent(age: age)),
       ),
     );
   }
@@ -377,7 +393,8 @@ class _NextButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppElevatedButton(
       onTap: onTap,
-      titleTextStyle: AppFontTextStyles.buttonTextStyle().copyWith(color: AppColors.white),
+      titleTextStyle:
+          AppFontTextStyles.buttonTextStyle().copyWith(color: AppColors.white),
       title: AppLocalization.currentLocalization().submit,
     );
   }
@@ -397,8 +414,9 @@ class _HeadingTitleText extends StatelessWidget {
       ),
       child: Text(
         titleText,
-        style: AppFontTextStyles.textStyleMedium()
-            .copyWith(fontSize: Dimens.fontSizeFourteen, color: AppColors.regularTextColor),
+        style: AppFontTextStyles.textStyleMedium().copyWith(
+            fontSize: Dimens.fontSizeFourteen,
+            color: AppColors.regularTextColor),
       ),
     );
   }
@@ -407,13 +425,8 @@ class _HeadingTitleText extends StatelessWidget {
 class _CommonTextField extends StatelessWidget {
   final PatientRegistrationEventType field;
   final PatientRegistrationBloc bloc;
-  final Function(String)? onTextChanged;
 
-  const _CommonTextField({
-    required this.field,
-    required this.bloc,
-    this.onTextChanged,
-  });
+  const _CommonTextField({required this.field, required this.bloc});
 
   @override
   Widget build(BuildContext context) {
@@ -425,10 +438,11 @@ class _CommonTextField extends StatelessWidget {
       labelText: field.titleText,
       maxLength: field.maxLength,
       maxLines: field == PatientRegistrationEventType.addressChanged ? 3 : 1,
-      textChanged: onTextChanged ??
-          (value) => bloc.add(CommonPatientRegistrationEvent(value: value, patientRegistrationEventType: field)),
-      textInputAction:
-          field == PatientRegistrationEventType.addressChanged ? TextInputAction.newline : TextInputAction.next,
+      textChanged: (value) => bloc.add(CommonPatientRegistrationEvent(
+          value: value, patientRegistrationEventType: field)),
+      textInputAction: field == PatientRegistrationEventType.addressChanged
+          ? TextInputAction.newline
+          : TextInputAction.next,
     );
   }
 }

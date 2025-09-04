@@ -99,25 +99,30 @@ class AppDateUtils {
     final currentDate = DateTime.now();
     DateTime dateOfBirth = stringToDate(
       dateOfBirthString,
-      dateFormat: DateConstants.dateFormatWithDash,
+      dateFormat: DateConstants.commonDateFormat,
     );
 
     int age = currentDate.year - dateOfBirth.year;
     int month = currentDate.month - dateOfBirth.month;
+    int days = currentDate.difference(dateOfBirth).inDays;
 
-    if (month < 0 || (month == 0 && currentDate.day < dateOfBirth.day)) {
+    if (month < 0) {
       age--;
-      month = 12 - dateOfBirth.month + currentDate.month;
+      month += 12;
     }
 
-    String ageValue;
-    if (age == 0) {
-      ageValue = '${month}M';
-    } else {
-      ageValue = '${age}Y ${month}M';
+    List<String> ageValue = [];
+    if (age > 0) {
+      ageValue.add('${age}y');
+    }
+    if (month > 0) {
+      ageValue.add('${month}m');
+    }
+    if (age == 0 && month == 0) {
+      ageValue.add('${days}d');
     }
 
-    return ageValue;
+    return ageValue.join(' ');
   }
 
   String calculateAgeWithDayFormat(String dateOfBirthStr) {

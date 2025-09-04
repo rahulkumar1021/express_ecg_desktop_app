@@ -17,6 +17,7 @@ class ECGSerialPortManager
 public:
     using ConnectionStatusCallback = std::function<void(bool)>;
     using DataReceivedCallback = std::function<void(const std::string &)>;
+    using HrMeasurementCallback = std::function<void(const std::string &)>; // MOVED HERE - BEFORE usage
 
     // Windows message constant for thread dispatch
     static const UINT WM_ECG_DATA = WM_USER + 100;
@@ -31,10 +32,14 @@ public:
     // Callback setters
     void setConnectionStatusCallback(ConnectionStatusCallback cb);
     void setDataReceivedCallback(DataReceivedCallback cb);
+    void setHrMeasurementCallback(HrMeasurementCallback cb); // NOW COMPILES
 
     // Connection monitoring methods (for compatibility)
     void startConnectionMonitoring();
     void stopConnectionMonitoring();
+
+    void calculateHrMeasurements();
+    void startHrCalculation();
 
     // ECG Generation mode methods
     void startEcgGeneration();
@@ -64,6 +69,15 @@ private:
     std::string vectorToString(const std::vector<double> &vec);
     std::string convertSampleToGenerationFormat(const std::vector<double> &sample); // New method
     std::string convertBatchToGenerationFormat(const std::vector<std::vector<double>> &batch);
+
+    // HR measurement related members
+    std::vector<std::vector<double>> unscaledSamples_; // For HR calculation (without scaling)
+    mutable std::mutex unscaledSamplesMutex_;
+    std::atomic<bool> isHrCalculationInProgress_{false};
+    std::thread hrCalculationThread_;
+
+    // Callback for HR measurement results
+    HrMeasurementCallback hrMeasurementCallback_;
 
     // Serial handle & thread control
     HANDLE hSerial_{INVALID_HANDLE_VALUE};

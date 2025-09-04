@@ -40,72 +40,74 @@ class ConfirmationAlertDialog extends StatelessWidget {
             backgroundColor: AppColors.white,
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(Dimens.radiusSmall)),
-            child: Padding(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: Dimens.spaceXMedium,
-                    vertical: Dimens.space3xMedium),
-                child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: <Widget>[
-                      if (image.isNotBlank)
-                        AppSvgIcon(image!,
-                            height: Dimens.button3xLarge,
-                            color: isWarningDialog
-                                ? AppColors.lightRed
-                                : AppColors.lightCyan),
-                      const Gap(Dimens.space2xSmall),
-                      Text(title ?? '',
-                          textAlign: TextAlign.center,
-                          style: AppFontTextStyles.textStyleBold()
-                              .copyWith(color: AppColors.regularTextColor),
-                          overflow: TextOverflow.visible),
-                      Visibility(
-                          visible: message.isNotBlank,
-                          child: Column(children: [
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: Dimens.spaceXMedium,
+                      vertical: Dimens.space3xMedium),
+                  child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        if (image.isNotBlank)
+                          AppSvgIcon(image!,
+                              height: Dimens.button3xLarge,
+                              color: isWarningDialog
+                                  ? AppColors.lightRed
+                                  : AppColors.lightCyan),
+                        const Gap(Dimens.space2xSmall),
+                        Text(title ?? '',
+                            textAlign: TextAlign.center,
+                            style: AppFontTextStyles.textStyleBold()
+                                .copyWith(color: AppColors.regularTextColor),
+                            overflow: TextOverflow.visible),
+                        Visibility(
+                            visible: message.isNotBlank,
+                            child: Column(children: [
+                              RichText(
+                                  textAlign: TextAlign.center,
+                                  text: TextSpan(
+                                      text: message,
+                                      style: AppFontTextStyles.textStyleBold()
+                                          .copyWith(
+                                              overflow: TextOverflow.visible,
+                                              fontSize: Dimens.fontSizeEighteen,
+                                              color: AppColors.regularTextColor),
+                                      children: <TextSpan>[
+                                        TextSpan(
+                                            text: richText,
+                                            style:
+                                                AppFontTextStyles.textStyleBold()
+                                                    .copyWith(
+                                                        overflow:
+                                                            TextOverflow.visible,
+                                                        color: AppColors
+                                                            .regularTextColor))
+                                      ]))
+                            ])),
+                        const Gap(Dimens.space3xMedium),
+                        Row(children: [
+                          if (negativeButtonTitle.isNotBlank)
+                            Expanded(
+                                child: _CommonNegativeButton(
+                                    title: negativeButtonTitle!,
+                                    onTap: onNegativeTap ?? () => context.pop(),
+                                    isWarningDialog: isWarningDialog)),
+                          if (negativeButtonTitle.isNotBlank)
                             const Gap(Dimens.spaceXMedium),
-                            RichText(
-                                textAlign: TextAlign.center,
-                                text: TextSpan(
-                                    text: message,
-                                    style: AppFontTextStyles.textStyleBold()
-                                        .copyWith(
-                                            overflow: TextOverflow.visible,
-                                            fontSize: Dimens.fontSizeEighteen,
-                                            color: AppColors.regularTextColor),
-                                    children: <TextSpan>[
-                                      TextSpan(
-                                          text: richText,
-                                          style:
-                                              AppFontTextStyles.textStyleBold()
-                                                  .copyWith(
-                                                      overflow:
-                                                          TextOverflow.visible,
-                                                      color: AppColors
-                                                          .regularTextColor))
-                                    ]))
-                          ])),
-                      const Gap(Dimens.spaceXMedium),
-                      Row(children: [
-                        if (negativeButtonTitle.isNotBlank)
                           Expanded(
-                              child: _CommonNegativeButton(
-                                  title: negativeButtonTitle!,
-                                  onTap: onNegativeTap ?? () => context.pop(),
-                                  isWarningDialog: isWarningDialog)),
-                        if (negativeButtonTitle.isNotBlank)
-                          const Gap(Dimens.spaceXMedium),
-                        Expanded(
-                            child: _CommonButton(
-                                title: positiveButtonTitle!,
-                                onTap: () {
-                                  context.pop();
-                                  onPositiveTap?.call();
-                                },
-                                isWarningDialog: isWarningDialog))
-                      ])
-                    ]))));
+                              child: _CommonButton(
+                                  title: positiveButtonTitle!,
+                                  onTap: () {
+                                    context.pop();
+                                    onPositiveTap?.call();
+                                  },
+                                  isWarningDialog: isWarningDialog))
+                        ])
+                      ])),
+            )));
   }
 }
 

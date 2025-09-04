@@ -41,4 +41,5 @@ abstract class EcgDeviceApi {
 abstract class EcgDeviceStatusApi {
   void onConnectionStatusChanged(bool isConnected);
   void onDataReceived(String data);
+  void onHrMeasurementReceived(String hrData);
 }

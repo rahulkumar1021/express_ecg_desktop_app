@@ -52,7 +52,8 @@ namespace ecg_device
         // Method to set Flutter callbacks
         void SetFlutterCallbacks(
             std::function<void(bool)> connectionCallback,
-            std::function<void(const std::string &)> dataCallback);
+            std::function<void(const std::string &)> dataCallback,
+            std::function<void(const std::string &)> hrMeasurementCallback);
 
     private:
         LeadGenerater *leadGen;
@@ -61,6 +62,7 @@ namespace ecg_device
         // Flutter callbacks
         std::function<void(bool)> flutterConnectionCallback;
         std::function<void(const std::string &)> flutterDataCallback;
+        std::function<void(const std::string &)> flutterHrMeasurementCallback;
 
         // Private method to setup ECG callbacks
         void setupEcgCallbacks();

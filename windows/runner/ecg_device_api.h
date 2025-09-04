@@ -126,6 +126,10 @@ class EcgDeviceStatusApi {
     const std::string& data,
     std::function<void(void)>&& on_success,
     std::function<void(const FlutterError&)>&& on_error);
+  void OnHrMeasurementReceived(
+    const std::string& hr_data,
+    std::function<void(void)>&& on_success,
+    std::function<void(const FlutterError&)>&& on_error);
 
  private:
   flutter::BinaryMessenger* binary_messenger_;

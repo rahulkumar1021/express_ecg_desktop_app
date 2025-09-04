@@ -201,4 +201,30 @@ abstract class AppLocalization extends BaseLocalization {
   String get noPatientDataFound;
 
   String get pleaseConnectDevice;
+
+  String get ecgGraph;
+
+  String get hr;
+
+  String get rr;
+
+  String get pr;
+
+  String get qrs;
+
+  String get qt;
+
+  String get qtc;
+
+  String get st;
+
+  String get t;
+
+  String get p;
+
+  String get qrsDeg;
+
+  String get cancel;
+
+  String get ecgSavedSuccessfully;
 }

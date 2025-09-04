@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
+import '../../core/utils/transition_duration.dart';
 import '../../pigeon/ecg_device_api.g.dart';
 
 class EcgDeviceService implements EcgDeviceStatusApi {
@@ -8,29 +10,25 @@ class EcgDeviceService implements EcgDeviceStatusApi {
   EcgDeviceService._internal();
 
   final EcgDeviceApi _ecgDeviceApi = EcgDeviceApi();
-
-  // Stream controllers for data
   final StreamController<bool> _connectionStatusController =
       StreamController<bool>.broadcast();
   final StreamController<String> _dataController =
       StreamController<String>.broadcast();
   final StreamController<List<String>> _plottingDataController =
       StreamController<List<String>>.broadcast();
-
-  // New stream controller for generation mode data
   final StreamController<String> _generationDataController =
       StreamController<String>.broadcast();
 
-  // Public streams
+  late Map<String, dynamic> _measurements;
+
   Stream<bool> get connectionStatusStream => _connectionStatusController.stream;
   Stream<String> get dataStream => _dataController.stream;
   Stream<List<String>> get plottingDataStream => _plottingDataController.stream;
   Stream<String> get generationDataStream => _generationDataController.stream;
+  Map<String, dynamic> get measurements => _measurements;
 
   bool _isInitialized = false;
   bool _isInGenerationMode = false;
-
-  // Getters for generation mode status
   bool get isInGenerationMode => _isInGenerationMode;
 
   Future<void> initialize() async {
@@ -44,8 +42,7 @@ class EcgDeviceService implements EcgDeviceStatusApi {
     try {
       final connected = await _ecgDeviceApi.connectToEcgDevice();
       if (connected) {
-  
-        await Future.delayed(const Duration(milliseconds: 500));
+        await Future.delayed(TransitionDuration.medium);
         await _ecgDeviceApi.startConnectionMonitoring();
       }
       return connected;
@@ -57,7 +54,6 @@ class EcgDeviceService implements EcgDeviceStatusApi {
 
   Future<void> disconnectFromDevice() async {
     try {
-      // Stop generation mode if active
       if (_isInGenerationMode) {
         await stopEcgGeneration();
       }
@@ -85,8 +81,6 @@ class EcgDeviceService implements EcgDeviceStatusApi {
     }
   }
 
-
-  // New methods for ECG generation mode
   Future<void> startEcgGeneration() async {
     try {
       _isInGenerationMode = true;
@@ -105,7 +99,6 @@ class EcgDeviceService implements EcgDeviceStatusApi {
       printLog(message: 'ECG generation mode stopped successfully');
     } catch (e) {
       printLog(message: 'ECG Device generation stop error: $e');
-      // Still set to false even if there's an error
       _isInGenerationMode = false;
       rethrow;
     }
@@ -131,7 +124,6 @@ class EcgDeviceService implements EcgDeviceStatusApi {
     }
   }
 
-  // Callback implementations
   @override
   void onConnectionStatusChanged(bool isConnected) {
     scheduleMicrotask(() {
@@ -146,7 +138,6 @@ class EcgDeviceService implements EcgDeviceStatusApi {
     });
   }
 
-
   void dispose() {
     _connectionStatusController.close();
     _dataController.close();
@@ -154,5 +145,23 @@ class EcgDeviceService implements EcgDeviceStatusApi {
     _generationDataController.close();
     _isInitialized = false;
     _isInGenerationMode = false;
+  }
+
+  @override
+  void onHrMeasurementReceived(String hrData) {
+    try {
+      _measurements = json.decode(hrData);
+    } catch (e) {
+      printLog(message: 'Error parsing HR measurement data: $e');
+
+      if (hrData.contains('"error"')) {
+        try {
+          final errorData = json.decode(hrData);
+          printLog(message: 'HR calculation error: ${errorData['error']}');
+        } catch (_) {
+          printLog(message: 'Failed to parse HR error data');
+        }
+      }
+    }
   }
 }

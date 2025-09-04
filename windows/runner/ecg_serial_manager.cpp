@@ -7,6 +7,8 @@
 #include <sstream>
 #include <algorithm>
 #include "EcgSample.h"
+#include "Qrs.h"
+#include "InterpretationResult.h"
 
 #pragma comment(lib, "setupapi.lib")
 
@@ -39,6 +41,23 @@ void ECGSerialPortManager::startConnectionMonitoring()
     monitorThread_ = std::thread(&ECGSerialPortManager::connectionMonitorLoop, this);
 }
 
+void ECGSerialPortManager::startHrCalculation()
+{
+    // Wait for any previous HR calculation thread to finish
+    if (hrCalculationThread_.joinable())
+    {
+        hrCalculationThread_.join();
+    }
+
+    // Start new HR calculation thread
+    hrCalculationThread_ = std::thread(&ECGSerialPortManager::calculateHrMeasurements, this);
+}
+
+void ECGSerialPortManager::setHrMeasurementCallback(HrMeasurementCallback cb)
+{
+    hrMeasurementCallback_ = std::move(cb);
+}
+
 void ECGSerialPortManager::stopConnectionMonitoring()
 {
     keepMonitoring_ = false;
@@ -53,23 +72,34 @@ void ECGSerialPortManager::startEcgGeneration()
 
     // Clear any existing collected samples
     {
-        std::lock_guard<std::mutex> lk(collectedSamplesMutex_);
+        std::lock_guard<std::mutex> lk1(collectedSamplesMutex_);
+        std::lock_guard<std::mutex> lk2(unscaledSamplesMutex_);
         collectedSamples_.clear();
+        unscaledSamples_.clear();
     }
 
     isEcgGenerationMode_ = true;
+    isHrCalculationInProgress_ = false;
     lastGenerationSendTime_ = std::chrono::steady_clock::now();
 }
 
 void ECGSerialPortManager::stopEcgGeneration()
 {
-
     isEcgGenerationMode_ = false;
+    isHrCalculationInProgress_ = false;
+
+    // Wait for HR calculation thread if running
+    if (hrCalculationThread_.joinable())
+    {
+        hrCalculationThread_.join();
+    }
 
     // Clear collected samples
     {
-        std::lock_guard<std::mutex> lk(collectedSamplesMutex_);
+        std::lock_guard<std::mutex> lk1(collectedSamplesMutex_);
+        std::lock_guard<std::mutex> lk2(unscaledSamplesMutex_);
         collectedSamples_.clear();
+        unscaledSamples_.clear();
     }
 }
 
@@ -235,6 +265,7 @@ void ECGSerialPortManager::disconnect()
     keepProcessing_ = false;
     keepSending_ = false;
     keepMonitoring_ = false;
+    isHrCalculationInProgress_ = false;
 
     // Notify condition variables to wake up waiting threads
     rawDataCondition_.notify_all();
@@ -248,6 +279,8 @@ void ECGSerialPortManager::disconnect()
         batchThread_.join();
     if (monitorThread_.joinable())
         monitorThread_.join();
+    if (hrCalculationThread_.joinable())
+        hrCalculationThread_.join();
 
     // Close serial port
     if (hSerial_ != INVALID_HANDLE_VALUE)
@@ -268,6 +301,10 @@ void ECGSerialPortManager::disconnect()
     {
         std::lock_guard<std::mutex> lk3(collectedSamplesMutex_);
         collectedSamples_.clear();
+    }
+    {
+        std::lock_guard<std::mutex> lk4(unscaledSamplesMutex_);
+        unscaledSamples_.clear();
     }
 
     // Clear internal buffers
@@ -419,42 +456,72 @@ void ECGSerialPortManager::processingLoop()
             try
             {
                 EcgSample rawSample(sample);
-                std::vector<double> filteredData = leadGenerator_.processLeadDataWithScaling(rawSample, true);
 
-                if (!filteredData.empty())
+                // Handle ECG generation mode - collect both scaled and unscaled data
+                if (isEcgGenerationMode_.load())
                 {
-                    // Handle ECG generation mode
-                    if (isEcgGenerationMode_.load())
+                    bool shouldStartHrCalculation = false;
+
+                    // Process unscaled data for HR calculation
+                    std::vector<double> unscaledData = leadGenerator_.processLeadDataWithScaling(rawSample, false);
+                    if (!unscaledData.empty())
+                    {
+                        std::lock_guard<std::mutex> lk(unscaledSamplesMutex_);
+                        if (unscaledSamples_.size() < 5000)
+                        {
+                            unscaledSamples_.push_back(unscaledData);
+
+                            // Check if we've reached 5000 samples for HR calculation
+                            if (unscaledSamples_.size() >= 5000 && !isHrCalculationInProgress_.load())
+                            {
+                                shouldStartHrCalculation = true;
+                                isHrCalculationInProgress_ = true;
+                            }
+                        }
+                    }
+
+                    // Start HR calculation in separate thread if needed
+                    if (shouldStartHrCalculation)
+                    {
+                        startHrCalculation();
+                    }
+
+                    // Process scaled data for real-time display (existing flow)
+                    std::vector<double> scaledData = leadGenerator_.processLeadDataWithScaling(rawSample, true);
+                    if (!scaledData.empty())
                     {
                         std::lock_guard<std::mutex> lk(collectedSamplesMutex_);
                         if (collectedSamples_.size() < 5000)
                         {
-                            collectedSamples_.push_back(filteredData);
-
-                            if (collectedSamples_.size() >= 5000)
-                            {
-                            }
+                            collectedSamples_.push_back(scaledData);
                         }
                     }
-
-                    // Always add to processed data list (for both modes)
-                    {
-                        std::lock_guard<std::mutex> lk(procDataMutex_);
-                        processedDataLinkedList_.push_back(std::move(filteredData));
-
-                        // Limit processed data list size
-                        if (processedDataLinkedList_.size() > 2000)
-                        {
-                            while (processedDataLinkedList_.size() > 1000)
-                            {
-                                processedDataLinkedList_.pop_front();
-                            }
-                            std::cout << "Trimmed processed data list to prevent memory overflow" << std::endl;
-                        }
-                    }
-
-                    totalProcessed++;
                 }
+                else
+                {
+                    // Normal mode - only scaled data
+                    std::vector<double> filteredData = leadGenerator_.processLeadDataWithScaling(rawSample, true);
+                    if (!filteredData.empty())
+                    {
+                        // Add to processed data list for normal mode
+                        {
+                            std::lock_guard<std::mutex> lk(procDataMutex_);
+                            processedDataLinkedList_.push_back(std::move(filteredData));
+
+                            // Limit processed data list size
+                            if (processedDataLinkedList_.size() > 2000)
+                            {
+                                while (processedDataLinkedList_.size() > 1000)
+                                {
+                                    processedDataLinkedList_.pop_front();
+                                }
+                                std::cout << "Trimmed processed data list to prevent memory overflow" << std::endl;
+                            }
+                        }
+                    }
+                }
+
+                totalProcessed++;
             }
             catch (const std::exception &e)
             {
@@ -464,6 +531,152 @@ void ECGSerialPortManager::processingLoop()
     }
 }
 
+void ECGSerialPortManager::calculateHrMeasurements()
+{
+    try
+    {
+        std::vector<std::vector<double>> localUnscaledSamples;
+
+        // Copy unscaled samples for processing
+        {
+            std::lock_guard<std::mutex> lk(unscaledSamplesMutex_);
+            if (unscaledSamples_.size() >= 5000)
+            {
+                localUnscaledSamples.assign(unscaledSamples_.begin(),
+                                            unscaledSamples_.begin() + 5000);
+            }
+            else
+            {
+                localUnscaledSamples = unscaledSamples_;
+            }
+        }
+
+        if (localUnscaledSamples.empty())
+        {
+            isHrCalculationInProgress_ = false;
+            return;
+        }
+
+        std::cout << "Starting HR calculation with " << localUnscaledSamples.size() << " samples" << std::endl;
+
+        // Convert to the format needed for QRS detection
+        // Create array of EcgsLeadData from the double samples
+        std::vector<EcgsLeadData> ecgLeadSamples;
+        ecgLeadSamples.reserve(localUnscaledSamples.size());
+
+        std::ostringstream ecgRawDataBuilder;
+
+        for (size_t index = 0; index < localUnscaledSamples.size(); index++)
+        {
+            const std::vector<double> &withoutScaleSamples = localUnscaledSamples[index];
+
+            // Convert double samples to int with scaling factor (equivalent to * 0.05 in Java)
+            std::vector<int> intSamples;
+            intSamples.reserve(withoutScaleSamples.size());
+
+            for (double sample : withoutScaleSamples)
+            {
+                intSamples.push_back(static_cast<int>(sample * 0.05));
+            }
+
+            // Create EcgsLeadData object from the int samples
+            // Assuming EcgsLeadData has a constructor that takes 12 int values
+            // You may need to adjust this based on your EcgsLeadData implementation
+            if (intSamples.size() >= 12)
+            {
+                EcgsLeadData leadData(
+                    intSamples[0], intSamples[1], intSamples[2], intSamples[3],
+                    intSamples[4], intSamples[5], intSamples[6], intSamples[7],
+                    intSamples[8], intSamples[9], intSamples[10], intSamples[11]);
+                ecgLeadSamples.push_back(leadData);
+            }
+            else
+            {
+                // Pad with zeros if we don't have enough samples
+                std::vector<int> paddedSamples = intSamples;
+                while (paddedSamples.size() < 12)
+                {
+                    paddedSamples.push_back(0);
+                }
+
+                EcgsLeadData leadData(
+                    paddedSamples[0], paddedSamples[1], paddedSamples[2], paddedSamples[3],
+                    paddedSamples[4], paddedSamples[5], paddedSamples[6], paddedSamples[7],
+                    paddedSamples[8], paddedSamples[9], paddedSamples[10], paddedSamples[11]);
+                ecgLeadSamples.push_back(leadData);
+            }
+
+            // // Build raw data string (comma-separated) for logging/debugging
+            // for (size_t i = 0; i < withoutScaleSamples.size(); ++i)
+            // {
+            //     ecgRawDataBuilder << withoutScaleSamples[i];
+            //     if (i < withoutScaleSamples.size() - 1)
+            //     {
+            //         ecgRawDataBuilder << ",";
+            //     }
+            // }
+            // ecgRawDataBuilder << "\n";
+        }
+
+        // Initialize QRS detection with the converted EcgsLeadData
+        QRS qrs;
+        qrs.init(ecgLeadSamples);
+
+        // Perform QRS detection and analysis
+        InterpretationResult results = qrs.findPositiveNegativeQrs();
+
+        // std::cout << "HR: " << results.getHr() << " bpm, "
+        //           << "PR: " << results.getPr() << " ms, "
+        //           << "ST: " << results.getSt() << " ms, "
+        //           << "RR: " << results.getRr() << " ms, "
+        //           << "QT: " << results.getQt() << " ms, "
+        //           << "QTc: " << results.getQtc() << " ms, "
+        //           << "QRS: " << results.getQrs() << " ms, "
+        //           << "P-axis: " << results.getPxis() << " deg, "
+        //           << "QRS-axis: " << results.getQxis() << " deg, "
+        //           << "T-axis: " << results.getTxis() << " deg"
+        //           << std::endl;
+
+        // Declare hrResult as a string stream for building the result
+        std::ostringstream jsonResult;
+        jsonResult << "{"
+                   << "\"hr\":" << results.getHr() << ","
+                   << "\"pr\":" << results.getPr() << ","
+                   << "\"st\":" << results.getSt() << ","
+                   << "\"rr\":" << results.getRr() << ","
+                   << "\"qt\":" << results.getQt() << ","
+                   << "\"qtc\":" << results.getQtc() << ","
+                   << "\"qrs\":" << results.getQrs() << ","
+                   << "\"pAxis\":" << results.getPxis() << ","
+                   << "\"qrsAxis\":" << results.getQxis() << ","
+                   << "\"tAxis\":" << results.getTxis()
+                   << "}";
+
+        // Call callback with JSON results if available
+        if (hrMeasurementCallback_)
+        {
+            std::cout << jsonResult.str()
+                      << std::endl;
+            hrMeasurementCallback_(jsonResult.str());
+        }
+
+        std::cout << "HR measurement calculation completed and sent to Dart" << std::endl;
+    }
+    catch (const std::exception &e)
+    {
+        std::cerr << "Error in HR calculation: " << e.what() << std::endl;
+
+        // Send error information to Dart
+        if (hrMeasurementCallback_)
+        {
+            std::ostringstream errorJson;
+            errorJson << "{\"error\":\"" << e.what() << "\",\"success\":false}";
+            hrMeasurementCallback_(errorJson.str());
+        }
+    }
+
+    isHrCalculationInProgress_ = false;
+}
 //----------------------------------------------------------------------
 // 3) BATCH SENDER — every 1 second drain processedDataLinkedList_ → Dart
 //----------------------------------------------------------------------
@@ -483,37 +696,41 @@ void ECGSerialPortManager::batchSenderLoop()
 
         if (isGenerationMode)
         {
-            // Collect samples until we have exactly 200
+            // Collect samples until we have exactly 200 (only from scaled data)
             {
                 std::lock_guard<std::mutex> lk1(collectedSamplesMutex_);
                 std::lock_guard<std::mutex> lk2(procDataMutex_);
 
                 // Add new processed samples to generation batch
-                while (!processedDataLinkedList_.empty() && generationBatch.size() < 200)
-                {
-                    generationBatch.push_back(processedDataLinkedList_.front());
-                    processedDataLinkedList_.pop_front();
+                // In generation mode, we get scaled data directly in processing loop
+                // and store it in collectedSamples_, so we use that for batch sending
+                size_t available = collectedSamples_.size();
+                size_t needed = 200 - generationBatch.size();
+                size_t toTake = std::min(available, needed);
 
-                    // Also add to collected samples for the 5000 limit check
-                    if (collectedSamples_.size() < 5000)
-                    {
-                        collectedSamples_.push_back(generationBatch.back());
-                    }
+                if (toTake > 0)
+                {
+                    // Take samples from the beginning of collectedSamples_
+                    auto it_start = collectedSamples_.begin();
+                    auto it_end = it_start + toTake;
+
+                    generationBatch.insert(generationBatch.end(), it_start, it_end);
+                    collectedSamples_.erase(it_start, it_end);
                 }
             }
 
-            // Send exactly when we have 200 samples (like Java)
+            // Send exactly when we have 200 samples
             if (generationBatch.size() == 200 && dataReceivedCallback)
             {
                 std::string batchData = convertBatchToGenerationFormat(generationBatch);
                 dataReceivedCallback(batchData);
 
-                // Clear the batch (like Java's _listCollectingData.clear())
+                // Clear the batch
                 generationBatch.clear();
             }
         }
 
-        // Handle normal mode batch sending
+        // Handle normal mode batch sending (unchanged)
         if (!isGenerationMode)
         {
             std::vector<std::vector<double>> batch;

@@ -1,7 +1,7 @@
 // ignore_for_file: constant_identifier_names
 
+import 'package:flutter_base_architecture_plugin/core/event_bus.dart';
 import 'package:flutter_base_architecture_plugin/imports/api_imports.dart';
-import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/localization_imports.dart';
 import 'package:flutter_base_architecture_plugin/inject/base_injector.dart';

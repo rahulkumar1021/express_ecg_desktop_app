@@ -11,7 +11,8 @@ import '../../service/hive/hive_service.dart';
 import '../../service/hive/model/patient_data_hive.dart';
 import 'patient_registration_contract.dart';
 
-class PatientRegistrationBloc extends BaseBloc<PatientRegistrationEvent, PatientRegistrationData> {
+class PatientRegistrationBloc
+    extends BaseBloc<PatientRegistrationEvent, PatientRegistrationData> {
   PatientRegistrationBloc(this._hiveService) : super(initState) {
     on<InitPatientRegistrationEvent>(_initPatientRegistrationEvent);
     on<SelectTitleEvent>(_selectTitleEvent);
@@ -23,87 +24,102 @@ class PatientRegistrationBloc extends BaseBloc<PatientRegistrationEvent, Patient
     on<UpdatePatientRegistrationState>((event, emit) => emit(event.state));
   }
 
-  static PatientRegistrationData get initState => (PatientRegistrationDataBuilder()
-        ..state = ScreenState.content
-        ..textControllerDateOfBirth = TextEditingController()
-        ..textControllerAge = TextEditingController()
-        ..patientData = PatientDataHive()
-        ..errorMessage = '')
-      .build();
+  static PatientRegistrationData get initState =>
+      (PatientRegistrationDataBuilder()
+            ..state = ScreenState.content
+            ..textControllerDateOfBirth = TextEditingController()
+            ..textControllerAge = TextEditingController()
+            ..patientData = PatientDataHive()
+            ..errorMessage = '')
+          .build();
 
   final HiveService _hiveService;
 
-  void _initPatientRegistrationEvent(_, __) => add(UpdatePatientRegistrationState(state.rebuild((u) => u
-    ..selectedGender = GenderEnum.male
-    ..patientData?.genderId = GenderEnum.male.genderId
-    ..patientData?.genderName = GenderEnum.male.genderText
-    ..patientData?.salutationId = TitleEnum.mr.titleId
-    ..patientData?.reportedPatient = false
-    ..patientData?.salutationName = TitleEnum.mr.titleText
-    ..selectedTitle = TitleEnum.mr)));
+  void _initPatientRegistrationEvent(_, __) =>
+      add(UpdatePatientRegistrationState(state.rebuild((u) => u
+        ..selectedGender = GenderEnum.male
+        ..patientData?.genderId = GenderEnum.male.genderId
+        ..patientData?.genderName = GenderEnum.male.genderText
+        ..patientData?.salutationId = TitleEnum.mr.titleId
+        ..patientData?.reportedPatient = false
+        ..patientData?.salutationName = TitleEnum.mr.titleText
+        ..selectedTitle = TitleEnum.mr)));
 
   bool _isValidString() {
     int age = int.tryParse(state.textControllerAge!.text) ?? 0;
     if (state.patientData.salutationId.isBlank) {
       dispatchViewEvent(DisplayMessage(
-          type: DisplayMessageType.toast, message: AppLocalization.currentLocalization().titleEmptyToast));
+          type: DisplayMessageType.toast,
+          message: AppLocalization.currentLocalization().titleEmptyToast));
       return false;
     }
     if (state.patientData.fName.isBlank) {
       dispatchViewEvent(DisplayMessage(
-          type: DisplayMessageType.toast, message: AppLocalization.currentLocalization().firstNameEmptyToast));
+          type: DisplayMessageType.toast,
+          message: AppLocalization.currentLocalization().firstNameEmptyToast));
       return false;
     }
     if (state.patientData.lName.isBlank) {
       dispatchViewEvent(DisplayMessage(
-          type: DisplayMessageType.toast, message: AppLocalization.currentLocalization().lastNameEmptyToast));
+          type: DisplayMessageType.toast,
+          message: AppLocalization.currentLocalization().lastNameEmptyToast));
       return false;
     }
     if (state.patientData.mobileNumber.isBlank) {
       dispatchViewEvent(DisplayMessage(
-          type: DisplayMessageType.toast, message: AppLocalization.currentLocalization().mobileNoEmptyToast));
+          type: DisplayMessageType.toast,
+          message: AppLocalization.currentLocalization().mobileNoEmptyToast));
       return false;
     }
-    if (state.patientData.mobileNumber?.length != AppConstants.mobileNumberLength) {
+    if (state.patientData.mobileNumber?.length !=
+        AppConstants.mobileNumberLength) {
       dispatchViewEvent(DisplayMessage(
-          type: DisplayMessageType.toast, message: AppLocalization.currentLocalization().mobileNoValidToast));
+          type: DisplayMessageType.toast,
+          message: AppLocalization.currentLocalization().mobileNoValidToast));
       return false;
     }
     if (state.textControllerDateOfBirth!.text.isBlank) {
-      dispatchViewEvent(
-          DisplayMessage(type: DisplayMessageType.toast, message: AppLocalization.currentLocalization().dobEmptyToast));
+      dispatchViewEvent(DisplayMessage(
+          type: DisplayMessageType.toast,
+          message: AppLocalization.currentLocalization().dobEmptyToast));
       return false;
     }
     if (state.textControllerAge!.text.isBlank) {
-      dispatchViewEvent(
-          DisplayMessage(type: DisplayMessageType.toast, message: AppLocalization.currentLocalization().ageEmptyToast));
+      dispatchViewEvent(DisplayMessage(
+          type: DisplayMessageType.toast,
+          message: AppLocalization.currentLocalization().ageEmptyToast));
       return false;
     }
     if (age > AppConstants.ageLimit) {
       dispatchViewEvent(DisplayMessage(
-          type: DisplayMessageType.toast, message: AppLocalization.currentLocalization().invalidAgeToast));
+          type: DisplayMessageType.toast,
+          message: AppLocalization.currentLocalization().invalidAgeToast));
       return false;
     }
     if (state.patientData.genderId.isBlank) {
       dispatchViewEvent(DisplayMessage(
-          type: DisplayMessageType.toast, message: AppLocalization.currentLocalization().genderEmptyToast));
+          type: DisplayMessageType.toast,
+          message: AppLocalization.currentLocalization().genderEmptyToast));
       return false;
     }
 
     if (state.patientData.city.isBlank) {
       dispatchViewEvent(DisplayMessage(
-          type: DisplayMessageType.toast, message: AppLocalization.currentLocalization().emptyCityToast));
+          type: DisplayMessageType.toast,
+          message: AppLocalization.currentLocalization().emptyCityToast));
       return false;
     }
     if (state.patientData.address.isBlank) {
       dispatchViewEvent(DisplayMessage(
-          type: DisplayMessageType.toast, message: AppLocalization.currentLocalization().addressEmptyToast));
+          type: DisplayMessageType.toast,
+          message: AppLocalization.currentLocalization().addressEmptyToast));
       return false;
     }
     return true;
   }
 
-  void _commonPatientRegistrationEvent(CommonPatientRegistrationEvent event, __) =>
+  void _commonPatientRegistrationEvent(
+          CommonPatientRegistrationEvent event, __) =>
       add(UpdatePatientRegistrationState(state.rebuild((u) {
         switch (event.patientRegistrationEventType) {
           case PatientRegistrationEventType.firstNameChanged:
@@ -124,22 +140,25 @@ class PatientRegistrationBloc extends BaseBloc<PatientRegistrationEvent, Patient
         return u;
       })));
 
-  void _selectTitleEvent(SelectTitleEvent event, __) => add(UpdatePatientRegistrationState(state.rebuild((u) => u
-    ..patientData?.salutationId = event.title.titleId
-    ..patientData?.reportedPatient = false
-    ..patientData?.salutationName = event.title.titleText
-    ..selectedTitle = event.title)));
+  void _selectTitleEvent(SelectTitleEvent event, __) =>
+      add(UpdatePatientRegistrationState(state.rebuild((u) => u
+        ..patientData?.salutationId = event.title.titleId
+        ..patientData?.reportedPatient = false
+        ..patientData?.salutationName = event.title.titleText
+        ..selectedTitle = event.title)));
 
-  void _selectGenderEvent(SelectGenderEvent event, __) => add(UpdatePatientRegistrationState(state.rebuild((u) => u
-    ..selectedGender = event.gender
-    ..patientData?.genderId = event.gender.genderId
-    ..patientData?.genderName = event.gender.genderText)));
+  void _selectGenderEvent(SelectGenderEvent event, __) =>
+      add(UpdatePatientRegistrationState(state.rebuild((u) => u
+        ..selectedGender = event.gender
+        ..patientData?.genderId = event.gender.genderId
+        ..patientData?.genderName = event.gender.genderText)));
 
   void _dateOfBirthChangeEvent(DateOfBirthChangedEvent event, __) {
     String calculatedAge = AppDateUtils.calculateAge(event.dateOfBirth);
     if (calculatedAge.isEmpty) {
       dispatchViewEvent(DisplayMessage(
-          type: DisplayMessageType.toast, message: AppLocalization.currentLocalization().invalidDobToast));
+          type: DisplayMessageType.toast,
+          message: AppLocalization.currentLocalization().invalidDobToast));
       add(UpdatePatientRegistrationState(state.rebuild((u) => u
         ..patientData?.age = ''
         ..patientData?.dob = ''
@@ -154,7 +173,7 @@ class PatientRegistrationBloc extends BaseBloc<PatientRegistrationEvent, Patient
     }
   }
 
-  void _ageChangedEvent(AgeChangedEvent event, __) {
+  void _ageChangedEvent(AgeChangedEvent event, _) {
     if (event.age.isEmpty) {
       add(UpdatePatientRegistrationState(
         state.rebuild((u) => u
@@ -165,7 +184,11 @@ class PatientRegistrationBloc extends BaseBloc<PatientRegistrationEvent, Patient
     } else {
       int parsedAge = int.parse(event.age);
       DateTime currentDate = DateTime.now();
-      DateTime dob = currentDate.subtract(Duration(days: parsedAge * AppConstants.totalDays));
+      DateTime dob = DateTime(
+        currentDate.year - parsedAge,
+        currentDate.month,
+        currentDate.day,
+      );
       String birthdate = DateFormat(DateConstants.commonDateFormat).format(dob);
       add(UpdatePatientRegistrationState(
         state.rebuild((u) => u
@@ -183,7 +206,8 @@ class PatientRegistrationBloc extends BaseBloc<PatientRegistrationEvent, Patient
       dispatchViewEvent(NavigateScreen(AppRoutes.homeScreen));
       dispatchViewEvent(DisplayMessage(
           type: DisplayMessageType.toast,
-          message: AppLocalization.currentLocalization().submitPatientDataSuccessFully));
+          message: AppLocalization.currentLocalization()
+              .submitPatientDataSuccessFully));
     }
   }
 }
