@@ -1,0 +1,63 @@
+import 'dart:io';
+
+import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
+
+import '../../localization/app_localization.dart';
+import '../../service/download_report/download_report.dart';
+import 'pdf_viewer_contract.dart';
+
+class PDFViewerBloc extends BaseBloc<PDFViewerEvent, PDFViewerData> {
+  PDFViewerBloc(this._downloadFileService) : super(initState) {
+    on<InitPDFViewerEvent>(_initPDFViewerEvent);
+    on<DownloadButtonTapEvent>(_downloadButtonTapEvent);
+    on<OpenReportEvent>(_openReportEvent);
+    on<UpdatePDFViewerState>((event, emit) => emit(event.state));
+  }
+
+  final DownloadFileService _downloadFileService;
+
+  static PDFViewerData get initState => (PDFViewerDataBuilder()
+        ..state = ScreenState.loading
+        ..fileName = ''
+        ..errorMessage = '')
+      .build();
+
+  void _initPDFViewerEvent(InitPDFViewerEvent event, __) {
+    add(UpdatePDFViewerState(state.rebuild((u) => u
+      ..fileName = event.fileName
+      ..file = event.file)));
+    add(OpenReportEvent());
+  }
+
+  void _downloadButtonTapEvent(_, __) async {
+    final file = await _downloadFileService.downloadFileToDownloads(
+      sourceFile: state.file!,
+      fileName: '${state.fileName}.pdf',
+    );
+    (file == null)
+        ? add(UpdatePDFViewerState(state.rebuild((u) => u
+          ..state = ScreenState.error
+          ..errorMessage =
+              AppLocalization.currentLocalization().noPatientDataFound)))
+        : add(UpdatePDFViewerState(state.rebuild((u) => u
+          ..file = file
+          ..state = ScreenState.content)));
+    dispatchViewEvent(DisplayMessage(
+        message: AppLocalization.currentLocalization()
+            .reportDownloadedInDownloadsFolder,
+        type: DisplayMessageType.toast));
+  }
+
+  void _openReportEvent(_, __) async {
+    File? file = await _downloadFileService.downloadFile(
+        sourceFile: state.file!, fileName: '${state.fileName}.pdf');
+    (file == null)
+        ? add(UpdatePDFViewerState(state.rebuild((u) => u
+          ..state = ScreenState.error
+          ..errorMessage =
+              AppLocalization.currentLocalization().noPatientDataFound)))
+        : add(UpdatePDFViewerState(state.rebuild((u) => u
+          ..file = file
+          ..state = ScreenState.content)));
+  }
+}

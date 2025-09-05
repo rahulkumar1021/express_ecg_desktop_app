@@ -310,6 +310,8 @@ class _DobTextField extends StatelessWidget {
     return Expanded(
       child: AppTextField(
         isMandatory: true,
+        enabled: false,
+        filled: true,
         labelText: AppLocalization.currentLocalization().dob,
         textInputAction: TextInputAction.next,
         textEditingController: bloc.state.textControllerDateOfBirth,
@@ -338,6 +340,7 @@ class _DobTextField extends StatelessWidget {
 
 class _AgeTextField extends StatelessWidget {
   final PatientRegistrationBloc bloc;
+
   const _AgeTextField({required this.bloc});
 
   @override

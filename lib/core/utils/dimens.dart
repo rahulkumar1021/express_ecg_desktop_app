@@ -178,3 +178,39 @@ class Dimens {
   static const double containerHeight = 60;
   static const double containerWidth = 90;
 }
+abstract class DimensPdf {
+  static const double fifty = 50;
+  static const double fiftyFour = 54;
+  static const double fiftyFive = 55;
+  static const double fiftySix = 56;
+  static const double thirty = 30;
+  static const double fiftyTwo = 52;
+  static const double eighty = 80;
+  static const double forty = 40;
+  static const double eight = 8;
+  static const double nine = 9;
+  static const double three = 3;
+  static const double one = 1;
+  static const double five = 5;
+  static const double fortyFour = 44;
+  static const double fifteen = 15;
+  static const double ecgImageHeight = 345;
+  static const double listViewHeight = 315;
+  static const double sixty = 60;
+  static const double seventy = 70;
+  static const double oneFifty = 150;
+  static const double ten = 10;
+  static const double three65 = 365;
+  static const double eightyThree = 83;
+  static const double seven = 7;
+  static const double oneTwenty = 120;
+  static const double hundred = 100;
+  static const double oneTen = 110;
+  static const double oneSixteen = 116;
+  static const double twoTen = 210;
+  static const double eighteen = 18;
+  static const double nineteen = 19;
+  static const double twenty = 20;
+  static const double twentyTwo = 22;
+  static const double threeSixtyNine = 369;
+}

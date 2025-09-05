@@ -355,4 +355,14 @@ class AppEnglishLocalization extends AppLocalization {
 
   @override
   String get ecgSavedSuccessfully => 'ECG Saved Successfully';
+
+  @override
+  String get reportedOn => 'Reported on: ';
+
+  @override
+  String get vitalEase => 'Vital Ease';
+
+  @override
+  String get reportDownloadedInDownloadsFolder =>
+      'Report Downloaded in Downloads Folder';
 }

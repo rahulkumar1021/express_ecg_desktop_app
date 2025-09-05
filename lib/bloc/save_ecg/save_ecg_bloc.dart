@@ -49,6 +49,7 @@ class SaveEcgBloc extends BaseBloc<SaveEcgEvent, SaveEcgData> {
       ..pxis = state.ecgMeasurements.pAxis.toString()
       ..qxis = state.ecgMeasurements.qrsAxis.toString()
       ..txis = state.ecgMeasurements.tAxis.toString()
+      ..dateTime = DateTime.now()
       ..reportedPatient = true
       ..ecgImage = state.ecgImge;
     userData.save();

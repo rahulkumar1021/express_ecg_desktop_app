@@ -19,6 +19,7 @@ import '../common/svg_icon.dart';
 import '../full_screen_error/full_screen_error.dart';
 import '../patient_registration/patient_registration_screen.dart';
 import '../registered_patient/registered_patient_screen.dart';
+import '../reported_patient/reported_patient_screen.dart';
 import '../webview/webview_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -71,7 +72,7 @@ class _HomeScreenState extends BaseState<HomeBloc, HomeScreen> {
         _navigateScreen(
             target: screen.target, screenName: const RegisteredPatientScreen());
       case AppRoutes.patientsReportsScreen:
-        _navigateScreen(target: screen.target, screenName: const SizedBox());
+        _navigateScreen(target: screen.target, screenName: const ReportedPatientScreen());
     }
   }
 

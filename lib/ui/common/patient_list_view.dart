@@ -78,21 +78,6 @@ class PatientDetailContainer extends StatelessWidget {
             isRegisteredPatient: isRegisteredPatient,
           ),
         ),
-        Visibility(
-          visible: !isRegisteredPatient,
-          child: Positioned(
-            top: -14,
-            right: -14,
-            child: IconButton(
-              splashColor: AppColors.transparent,
-              icon: const Icon(
-                Icons.cancel_outlined,
-                color: AppColors.primaryBlue1,
-              ),
-              onPressed: () => onRemovePatient(offlinePatientData),
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -130,7 +115,7 @@ class ContainerTopView extends StatelessWidget {
                       width: Dimens.padding4xMedium,
                       height: Dimens.padding4xMedium,
                     ),
-                    const Gap(Dimens.space3xSmall),
+                    const Gap(Dimens.spaceSmall),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -155,10 +140,10 @@ class ContainerTopView extends StatelessWidget {
                   ],
                 ),
               ),
-              const VerticalDivider(
+              isRegisteredPatient? const VerticalDivider(
                 color: AppColors.dividerColor,
                 thickness: Dimens.dividerThicknessXSmall,
-              ),
+              ):const SizedBox(),
               isRegisteredPatient
                   ? IconButton(
                       icon: const Icon(

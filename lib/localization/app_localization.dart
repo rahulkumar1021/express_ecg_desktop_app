@@ -227,4 +227,10 @@ abstract class AppLocalization extends BaseLocalization {
   String get cancel;
 
   String get ecgSavedSuccessfully;
+
+  String get reportedOn;
+
+  String get vitalEase;
+
+  String get reportDownloadedInDownloadsFolder;
 }

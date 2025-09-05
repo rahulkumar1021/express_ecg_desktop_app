@@ -13,10 +13,13 @@ import '../bloc/full_screen_error/full_screen_error_bloc.dart';
 import '../bloc/home/home_bloc.dart';
 import '../bloc/main_app/main_app_bloc.dart';
 import '../bloc/patient_registration/patient_registration_bloc.dart';
+import '../bloc/pdf_viewer/pdf_viewer_bloc.dart';
 import '../bloc/registered_patient/registered_patient_bloc.dart';
+import '../bloc/reported_patient/reported_patient_bloc.dart';
 import '../bloc/save_ecg/save_ecg_bloc.dart';
 import '../core/cache/preference_store.dart';
 import '../localization/en.dart';
+import '../service/download_report/download_report.dart';
 import '../service/ecg_device/ecg_device_service.dart';
 import '../service/ecg_image/ecg_image_service.dart';
 import '../service/hive/hive_service.dart';
@@ -81,6 +84,7 @@ abstract class Injector extends BaseInjector {
   @Register.singleton(HiveService)
   @Register.singleton(EcgDeviceService)
   @Register.singleton(GraphHelperService)
+  @Register.singleton(DownloadFileService)
 
   /// Register Bloc dependencies
   @Register.factory(MainAppBloc)
@@ -90,5 +94,7 @@ abstract class Injector extends BaseInjector {
   @Register.factory(PatientRegistrationBloc)
   @Register.factory(RegisteredPatientBloc)
   @Register.factory(SaveEcgBloc)
+  @Register.factory(ReportedPatientBloc)
+  @Register.factory(PDFViewerBloc)
   void _registerBlocProviders();
 }
