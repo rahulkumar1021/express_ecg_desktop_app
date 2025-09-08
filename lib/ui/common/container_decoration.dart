@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../core/utils/colors.dart';
-import '../../core/utils/dimens.dart';
 
 class ContainerDecoration extends BoxDecoration {
   final double radius;
@@ -18,13 +17,5 @@ class ContainerDecoration extends BoxDecoration {
           borderRadius: BorderRadius.circular(radius),
           color: backgroundColor,
           border: Border.all(width: borderWidth, color: borderColor),
-          boxShadow: [
-            const BoxShadow(
-                color: AppColors.boxShadowColor,
-                blurRadius: Dimens.spaceMin,
-                blurStyle: BlurStyle.outer,
-                spreadRadius: 0,
-                offset: Offset(0, 0)),
-          ],
         );
 }

@@ -10,6 +10,7 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
   final TextStyle? titleStyle;
   final Color? backgroundColor;
   final IconThemeData? iconThemeData;
+  final Widget? leading;
 
   const CommonAppBar(
       {this.title,
@@ -19,7 +20,8 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
       this.titleStyle,
       this.backgroundColor,
       this.iconThemeData,
-      super.key});
+      super.key,
+      this.leading});
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +37,7 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
           )),
       iconTheme:
           iconThemeData ?? IconThemeData(color: AppColors.regularTextColor),
-      leading: hideLeading ? const SizedBox() : null,
+      leading: leading ?? (hideLeading ? const SizedBox() : null),
       actions: actions,
     );
   }

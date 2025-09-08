@@ -18,6 +18,7 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
     on<InitECGCaptureEvent>(_initECGCaptureEvent);
     on<SetWebViewControllerEvent>(_setWebViewControllerEvent);
     on<SetupWebViewControllerEvent>(_setupWebViewControllerEvent);
+    on<RetryEvent>(_retryEvent);
     on<UpdateECGCaptureState>((event, emit) => emit(event.state));
     on<ConnectToPort>(_connectToPort);
     on<GenerateEcgEvent>(_generateECGEvent);
@@ -34,7 +35,6 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   // Stream subscriptions
   late StreamSubscription<bool> _connectionStatusSubscription;
   late StreamSubscription<String> _dataSubscription;
-  
 
   bool _shouldProcessData = false;
 
@@ -92,6 +92,15 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
     }
   }
 
+  void _retryEvent(_, __) {
+    add(UpdateECGCaptureState(state.rebuild((u) => u
+      ..state = ScreenState.content
+      ..isConnected = false
+      ..isConnecting = false
+      ..isEcgGenerating = false)));
+    add(SetWebViewControllerEvent(_webViewController));
+  }
+
   void _setWebViewControllerEvent(SetWebViewControllerEvent event, __) {
     _webViewController = event.webViewController;
     add(SetupWebViewControllerEvent());
@@ -126,7 +135,8 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
 
     final base64Message = args[0];
 
-    final imageWithGraph = await _graphHelperService.base64ToImage(base64Message);
+    final imageWithGraph =
+        await _graphHelperService.base64ToImage(base64Message);
     Uint8List ecgImageBytes = _convertBase64Image(imageWithGraph);
 
     add(UpdateECGCaptureState(

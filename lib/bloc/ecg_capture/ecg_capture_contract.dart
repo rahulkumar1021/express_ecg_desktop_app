@@ -40,6 +40,7 @@ class UpdateECGCaptureState extends ECGCaptureEvent {
 class ConnectToPort extends ECGCaptureEvent {}
 
 class DisconnectPort extends ECGCaptureEvent {}
+class RetryEvent extends ECGCaptureEvent {}
 
 class OnConnectionStatusChanged extends ECGCaptureEvent {
   final bool isConnected;

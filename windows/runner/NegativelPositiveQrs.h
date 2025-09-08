@@ -1,4 +1,5 @@
-#pragma once
+#ifndef NEGATIVELPOSITIVE_QRS_H
+#define NEGATIVELPOSITIVE_QRS_H
 
 class NegativelPositiveQrs
 {
@@ -7,31 +8,14 @@ private:
     float p;
 
 public:
-    // Constructor
     NegativelPositiveQrs(float lNegativeQrs, float lPositiveQrs)
         : n(lNegativeQrs), p(lPositiveQrs) {}
 
-    // Getter for n
-    float getN() const
-    {
-        return n;
-    }
+    float getN() const { return n; }
+    void setN(float n1) { this->n = n1; }
 
-    // Setter for n
-    void setN(float value)
-    {
-        n = value;
-    }
-
-    // Getter for p
-    float getP() const
-    {
-        return p;
-    }
-
-    // Setter for p
-    void setP(float value)
-    {
-        p = value;
-    }
+    float getP() const { return p; }
+    void setP(float p1) { this->p = p1; }
 };
+
+#endif // NEGATIVELPOSITIVE_QRS_H

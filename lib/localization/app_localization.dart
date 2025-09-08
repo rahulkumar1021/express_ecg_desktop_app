@@ -235,4 +235,6 @@ abstract class AppLocalization extends BaseLocalization {
   String get reportDownloadedInDownloadsFolder;
 
   String get download;
+  
+  String get generatingECG;
 }

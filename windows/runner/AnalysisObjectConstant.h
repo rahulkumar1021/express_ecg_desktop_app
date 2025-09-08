@@ -1,59 +1,59 @@
-#pragma once
+#ifndef ANALYSIS_OBJECT_CONSTANT_H
+#define ANALYSIS_OBJECT_CONSTANT_H
 
-// Equivalent of the Java 'AnalysisObjectConstant' class in C++
-struct AnalysisObjectConstant
+class AnalysisObjectConstant
 {
-    static constexpr int TOTAL_LEADS = 12;
-    static constexpr int POINT_Q = 1;
-    static constexpr int POINT_J = 3;
-    static constexpr int TEAK_PER_SECOND = 240;
-    static constexpr int NAMSIZ = 64;
-    static constexpr int TRACEWID = 2400;
-    static constexpr int MAXTRACE = 12;
-
+public:
+    static const int TOTAL_LEADS = 12;
+    static const int POINT_Q = 1;
+    static const int POINT_J = 3;
+    static const int TEAK_PER_SECOND = 240;
+    static const int NAMSIZ = 64;
+    static const int TRACEWID = 2400;
+    static const int MAXTRACE = 12;
     // FOR INTERPRETATION
-    static constexpr int MAXSEP = 26;
-    static constexpr int MAXRINT = 47;
-    static constexpr int TUP = 0;
-    static constexpr int TINV = 1;
-    static constexpr int TBI = 2;
-    static constexpr int PUP = 0;
-    static constexpr int PINV = 1;
-    static constexpr int PBI = 2;
-    static constexpr int QRSWID = 10;     // 5
-    static constexpr int QRSWIDMAX = 50;  // 25
-    static constexpr int QRSTHRESH = 100; // old 100
-    static constexpr int SLOPENIL = 30;   // old 20, incremented for noisy waveform
-    static constexpr int PSLOPE = 20;
-    static constexpr int PSTICK = 8;
-    static constexpr int PWIDMIN = 14;
-    static constexpr int PWIDMAX = 40;
-    static constexpr int PHITMIN = 40;
-    static constexpr int TSTICK = 12; // initial 24 to 12 (see comment)
-    static constexpr int TSLOPDIV = 5;
-    static constexpr int TSLOPMIN = 25;
-    static constexpr int TSLOPMAX = 65;
-    static constexpr int TSTICKL = 12;
-    static constexpr int TSEARCHL = 20;
-    static constexpr int TSEARCHR = 120;
-    static constexpr int TWIDMIN = 28;
-    static constexpr int TWIDMAX = 100;
-    static constexpr int THITMIN = 40;
-    static constexpr int TICKPERSEC = 240;
-    static constexpr int PSTICKL = 8;
-
-    static constexpr int QON = 1;
-    static constexpr int Q = 2;
-    static constexpr int R = 3;
-    static constexpr int S = 4;
-    static constexpr int R_ = 5;
-    static constexpr int S_ = 6;
-    static constexpr int J = 7;
-    static constexpr int ST = 8;
-    static constexpr int PON = 9;
-    static constexpr int PPEAK = 10;
-    static constexpr int PEND = 11;
-    static constexpr int TEND = 12;
-
-    static constexpr int NORMAL_QRS_WIDTH = 29;
+    static const int MAXSEP = 26;
+    static const int MAXRINT = 47;
+    static const int TUP = 0;
+    static const int TINV = 1;
+    static const int TBI = 2;
+    static const int PUP = 0;
+    static const int PINV = 1;
+    static const int PBI = 2;
+    static const int QRSWID = 10;
+    static const int QRSWIDMAX = 50;
+    static const int QRSTHRESH = 100;
+    static const int SLOPENIL = 30;
+    static const int PSLOPE = 20;
+    static const int PSTICK = 8;
+    static const int PWIDMIN = 14;
+    static const int PWIDMAX = 40;
+    static const int PHITMIN = 40;
+    static const int TSTICK = 12;
+    static const int TSLOPDIV = 5;
+    static const int TSLOPMIN = 25;
+    static const int TSLOPMAX = 65;
+    static const int TSTICKL = 12;
+    static const int TSEARCHL = 20;
+    static const int TSEARCHR = 120;
+    static const int TWIDMIN = 28;
+    static const int TWIDMAX = 100;
+    static const int THITMIN = 40;
+    static const int TICKPERSEC = 240;
+    static const int PSTICKL = 8;
+    static const int QON = 1;
+    static const int Q = 2;
+    static const int R = 3;
+    static const int S = 4;
+    static const int R_ = 5;
+    static const int S_ = 6;
+    static const int J = 7;
+    static const int ST = 8;
+    static const int PON = 9;
+    static const int PPEAK = 10;
+    static const int PEND = 11;
+    static const int TEND = 12;
+    static const int NORMAL_QRS_WIDTH = 29;
 };
+
+#endif // ANALYSIS_OBJECT_CONSTANT_H

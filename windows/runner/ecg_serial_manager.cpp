@@ -487,9 +487,17 @@ void ECGSerialPortManager::processingLoop()
                     }
 
                     // Process scaled data for real-time display (existing flow)
-                    std::vector<double> scaledData = leadGenerator_.processLeadDataWithScaling(rawSample, true);
-                    if (!scaledData.empty())
+                    if (!unscaledData.empty())
                     {
+                        // Apply scaling to unscaled data
+                        std::vector<double> scaledData;
+                        scaledData.reserve(unscaledData.size());
+
+                        for (const double &value : unscaledData)
+                        {
+                            scaledData.push_back(leadGenerator_.scale(value));
+                        }
+
                         std::lock_guard<std::mutex> lk(collectedSamplesMutex_);
                         if (collectedSamples_.size() < 5000)
                         {
@@ -535,121 +543,43 @@ void ECGSerialPortManager::calculateHrMeasurements()
 {
     try
     {
-        std::vector<std::vector<double>> localUnscaledSamples;
+        QRS qrs;
+        std::vector<EcgsLeadData> ecgLeadSamples(unscaledSamples_.size());
+        // std::ostringstream ecgRawDataBuilder;
 
-        // Copy unscaled samples for processing
+        for (size_t index = 0; index < unscaledSamples_.size(); ++index)
         {
-            std::lock_guard<std::mutex> lk(unscaledSamplesMutex_);
-            if (unscaledSamples_.size() >= 5000)
+            const auto &withoutScaleSamples = unscaledSamples_[index];
+            std::array<int, 12> scaledSamples;
+            for (int i = 0; i < 12; ++i)
             {
-                localUnscaledSamples.assign(unscaledSamples_.begin(),
-                                            unscaledSamples_.begin() + 5000);
+                scaledSamples[i] = static_cast<int>(withoutScaleSamples[i] * 0.05);
             }
-            else
-            {
-                localUnscaledSamples = unscaledSamples_;
-            }
-        }
-
-        if (localUnscaledSamples.empty())
-        {
-            isHrCalculationInProgress_ = false;
-            return;
-        }
-
-        std::cout << "Starting HR calculation with " << localUnscaledSamples.size() << " samples" << std::endl;
-
-        // Convert to the format needed for QRS detection
-        // Create array of EcgsLeadData from the double samples
-        std::vector<EcgsLeadData> ecgLeadSamples;
-        ecgLeadSamples.reserve(localUnscaledSamples.size());
-
-        std::ostringstream ecgRawDataBuilder;
-
-        for (size_t index = 0; index < localUnscaledSamples.size(); index++)
-        {
-            const std::vector<double> &withoutScaleSamples = localUnscaledSamples[index];
-
-            // Convert double samples to int with scaling factor (equivalent to * 0.05 in Java)
-            std::vector<int> intSamples;
-            intSamples.reserve(withoutScaleSamples.size());
-
-            for (double sample : withoutScaleSamples)
-            {
-                intSamples.push_back(static_cast<int>(sample * 0.05));
-            }
-
-            // Create EcgsLeadData object from the int samples
-            // Assuming EcgsLeadData has a constructor that takes 12 int values
-            // You may need to adjust this based on your EcgsLeadData implementation
-            if (intSamples.size() >= 12)
-            {
-                EcgsLeadData leadData(
-                    intSamples[0], intSamples[1], intSamples[2], intSamples[3],
-                    intSamples[4], intSamples[5], intSamples[6], intSamples[7],
-                    intSamples[8], intSamples[9], intSamples[10], intSamples[11]);
-                ecgLeadSamples.push_back(leadData);
-            }
-            else
-            {
-                // Pad with zeros if we don't have enough samples
-                std::vector<int> paddedSamples = intSamples;
-                while (paddedSamples.size() < 12)
-                {
-                    paddedSamples.push_back(0);
-                }
-
-                EcgsLeadData leadData(
-                    paddedSamples[0], paddedSamples[1], paddedSamples[2], paddedSamples[3],
-                    paddedSamples[4], paddedSamples[5], paddedSamples[6], paddedSamples[7],
-                    paddedSamples[8], paddedSamples[9], paddedSamples[10], paddedSamples[11]);
-                ecgLeadSamples.push_back(leadData);
-            }
-
-            // // Build raw data string (comma-separated) for logging/debugging
-            // for (size_t i = 0; i < withoutScaleSamples.size(); ++i)
+            ecgLeadSamples[index] = EcgsLeadData(scaledSamples);
+            // Build raw data string if needed
+            // for (double val : withoutScaleSamples)
             // {
-            //     ecgRawDataBuilder << withoutScaleSamples[i];
-            //     if (i < withoutScaleSamples.size() - 1)
-            //     {
-            //         ecgRawDataBuilder << ",";
-            //     }
+            //     ecgRawDataBuilder << val << ",";
             // }
             // ecgRawDataBuilder << "\n";
         }
 
-        // Initialize QRS detection with the converted EcgsLeadData
-        QRS qrs;
-        qrs.init(ecgLeadSamples);
+        std::cout << "\n=== Starting QRS Analysis ===" << std::endl;
+        std::cout << "Processing " << unscaledSamples_.size() << " ECG lead samples..." << std::endl;
 
-        // Perform QRS detection and analysis
-        InterpretationResult results = qrs.findPositiveNegativeQrs();
-
-        // std::cout << "HR: " << results.getHr() << " bpm, "
-        //           << "PR: " << results.getPr() << " ms, "
-        //           << "ST: " << results.getSt() << " ms, "
-        //           << "RR: " << results.getRr() << " ms, "
-        //           << "QT: " << results.getQt() << " ms, "
-        //           << "QTc: " << results.getQtc() << " ms, "
-        //           << "QRS: " << results.getQrs() << " ms, "
-        //           << "P-axis: " << results.getPxis() << " deg, "
-        //           << "QRS-axis: " << results.getQxis() << " deg, "
-        //           << "T-axis: " << results.getTxis() << " deg"
-        //           << std::endl;
-
-        // Declare hrResult as a string stream for building the result
+        InterpretationResult results = qrs.findInterpretationResult(ecgLeadSamples);
         std::ostringstream jsonResult;
         jsonResult << "{"
-                   << "\"hr\":" << results.getHr() << ","
+                   << "\"hr\":" << results.getHeartRate() << ","
                    << "\"pr\":" << results.getPr() << ","
                    << "\"st\":" << results.getSt() << ","
                    << "\"rr\":" << results.getRr() << ","
                    << "\"qt\":" << results.getQt() << ","
                    << "\"qtc\":" << results.getQtc() << ","
                    << "\"qrs\":" << results.getQrs() << ","
-                   << "\"pAxis\":" << results.getPxis() << ","
-                   << "\"qrsAxis\":" << results.getQxis() << ","
-                   << "\"tAxis\":" << results.getTxis()
+                   << "\"pAxis\":" << results.getPaxis() << ","
+                   << "\"qrsAxis\":" << results.getQaxis() << ","
+                   << "\"tAxis\":" << results.getTaxis()
                    << "}";
 
         // Call callback with JSON results if available

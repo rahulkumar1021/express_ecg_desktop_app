@@ -18,7 +18,6 @@ add_executable(${BINARY_NAME} WIN32
   "LeadGenerater.cpp"
   "ecg_serial_manager.cpp"
   "EcgSample.cpp"
-  "Qrs.cpp"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
 )
 

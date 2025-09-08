@@ -11,11 +11,10 @@ public:
     ~LeadGenerater() = default;
 
     std::vector<double> processLeadDataWithScaling(EcgSample &sampleData, bool withScale);
-
-private:
     double scale(double val);
 
-    int dividparam;
+private:
+       int dividparam;
     int minusparam;
     int addparam;
     EcgParameters ecgp;

@@ -368,4 +368,7 @@ class AppEnglishLocalization extends AppLocalization {
 
   @override
   String get download => 'Download';
+
+  @override
+  String get generatingECG => 'Generating ECG...';
 }

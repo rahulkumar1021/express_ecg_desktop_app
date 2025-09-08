@@ -57,14 +57,17 @@ class _ECGCaptureScreenState
     }
   }
 
-  void _buildHandleActionEvent(NavigateScreen screen) {
+  void _buildHandleActionEvent(NavigateScreen screen) async {
     switch (screen.target) {
       case AppRoutes.uploadECG:
         final data = screen.data as Uint8List;
-        navigatorKey.currentContext?.push(
+        final result = await navigatorKey.currentContext?.push(
             settings: RouteSettings(name: screen.target),
             builder: (context) =>
                 SaveEcgScreen(ecgImage: data, patientData: widget.patientData));
+        if (result != null && result == true) {
+          bloc.add(RetryEvent());
+        }
     }
   }
 
@@ -138,25 +141,18 @@ class _DeviceConnectionContent extends StatelessWidget {
           Row(
             children: [
               Visibility(
-                visible: !bloc.state.isEcgGenerating,
-                child: ElevatedButton(
-                    onPressed: () => bloc.state.isConnecting
-                        ? null
-                        : (bloc.state.isConnected
-                            ? bloc.add(DisconnectPort())
-                            : bloc.add(ConnectToPort())),
-                    child: Text(bloc.state.isConnecting
-                        ? AppLocalization.currentLocalization().connecting
-                        : (bloc.state.isConnected
-                            ? AppLocalization.currentLocalization()
-                                .disconnectDevice
-                            : AppLocalization.currentLocalization()
-                                .connectDevice))),
-              ),
-
+                  visible: !bloc.state.isConnected,
+                  child: ElevatedButton(
+                      onPressed: () => bloc.state.isConnecting
+                          ? null
+                          : bloc.add(ConnectToPort()),
+                      child: Text(bloc.state.isConnecting
+                          ? AppLocalization.currentLocalization().connecting
+                          : AppLocalization.currentLocalization()
+                              .connectDevice))),
               const Gap(Dimens.spaceSmall),
               Visibility(
-                visible: bloc.state.isConnected || !bloc.state.isEcgGenerating,
+                visible: bloc.state.isConnected && !bloc.state.isEcgGenerating,
                 child: ElevatedButton(
                   onPressed: () => bloc.add(GenerateEcgEvent()),
                   child:
@@ -167,7 +163,7 @@ class _DeviceConnectionContent extends StatelessWidget {
           ),
           const Gap(Dimens.space3xMedium),
           Text(
-            'Status: ${bloc.state.isConnected ? AppLocalization.currentLocalization().connected : AppLocalization.currentLocalization().disconnected}',
+            'Status: ${bloc.state.isEcgGenerating?AppLocalization.currentLocalization().generatingECG:bloc.state.isConnected ? AppLocalization.currentLocalization().connected : AppLocalization.currentLocalization().disconnected}',
             style: TextStyle(
               fontSize: Dimens.fontSizeSixteen,
               fontWeight: FontWeight.bold,
