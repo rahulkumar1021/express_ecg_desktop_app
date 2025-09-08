@@ -7,7 +7,9 @@ import 'package:flutter_base_architecture_plugin/imports/extension_imports.dart'
 import 'package:gap/gap.dart';
 import '../../bloc/pdf_viewer/pdf_viewer_bloc.dart';
 import '../../bloc/pdf_viewer/pdf_viewer_contract.dart';
+import '../../core/utils/transition_duration.dart';
 import '../../core/utils/utils_import.dart';
+import '../../localization/app_localization.dart';
 import '../common/app_loader.dart';
 import '../common/app_toast.dart';
 import '../common/common_app_bar.dart';
@@ -45,7 +47,8 @@ class _PDFViewerScreenState extends BaseState<PDFViewerBloc, PDFViewerScreen> {
     final type = displayMessage.type;
     switch (type) {
       case DisplayMessageType.toast:
-        context.showToast(AppToast(message: message ?? ''));
+        context.showToast(AppToast(message: message ?? ''),
+            duration: TransitionDuration.superSlow);
       default:
         break;
     }
@@ -64,13 +67,19 @@ class _PDFViewerScreenState extends BaseState<PDFViewerBloc, PDFViewerScreen> {
                   actions: [
                     Visibility(
                       visible: bloc.state.file != null,
-                      child: IconButton(
-                        icon: const Icon(Icons.download,
-                            color: AppColors.primaryBlue1),
+                      child: ElevatedButton(
                         onPressed: () => bloc.add(DownloadButtonTapEvent()),
+                        child: Row(
+                          children: [
+                            Text(
+                                AppLocalization.currentLocalization().download),
+                            const Gap(Dimens.space2xSmall),
+                            const Icon(Icons.download)
+                          ],
+                        ),
                       ),
                     ),
-                    const Gap(Dimens.space4xSmall)
+                    const Gap(Dimens.space3xMedium)
                   ],
                 ),
                 body: SafeArea(child: _MainContent(bloc: bloc)))));

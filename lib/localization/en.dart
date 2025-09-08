@@ -365,4 +365,7 @@ class AppEnglishLocalization extends AppLocalization {
   @override
   String get reportDownloadedInDownloadsFolder =>
       'Report Downloaded in Downloads Folder';
+
+  @override
+  String get download => 'Download';
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/utils/colors.dart';
 import '../../core/utils/dimens.dart';
+import '../../core/utils/styles.dart';
 import '../../localization/app_localization.dart';
 import 'app_text_field.dart';
 import 'container_decoration.dart';
@@ -22,7 +23,7 @@ class SearchPatientView extends StatelessWidget {
       height: Dimens.buttonXLarge,
       child: AppTextField(
         borderColor: AppColors.primaryBlue1,
-        borderRadius: Dimens.radiusXMedium,
+        borderRadius: Dimens.radiusXMedium,hintTextStyle: AppFontTextStyles.textStyleSmall().copyWith(color: AppColors.hintTextColor),
         hintText: AppLocalization.currentLocalization().searchPatient,
         prefix: const Icon(Icons.search, color: AppColors.primaryBlue1),
         textChanged: (text) => textChanged(text),

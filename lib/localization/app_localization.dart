@@ -233,4 +233,6 @@ abstract class AppLocalization extends BaseLocalization {
   String get vitalEase;
 
   String get reportDownloadedInDownloadsFolder;
+
+  String get download;
 }

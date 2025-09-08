@@ -309,9 +309,8 @@ class _DobTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: AppTextField(
+        readOnly: true,
         isMandatory: true,
-        enabled: false,
-        filled: true,
         labelText: AppLocalization.currentLocalization().dob,
         textInputAction: TextInputAction.next,
         textEditingController: bloc.state.textControllerDateOfBirth,
@@ -348,8 +347,8 @@ class _AgeTextField extends StatelessWidget {
     return Expanded(
       child: AppTextField(
         isMandatory: true,
+        inputFormatters: PatientRegistrationEventType.age.inputFormatters,
         maxLength: 3,
-        keyboardType: TextInputType.number,
         labelText: AppLocalization.currentLocalization().age,
         textInputAction: TextInputAction.next,
         textEditingController: bloc.state.textControllerAge,

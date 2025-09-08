@@ -154,6 +154,7 @@ class Dimens {
   static const double visualDensitySmall = -4;
   static const double visualDensityMedium = -2;
   // bottomSheet height
+  static const double bottomSheet2XSmall = 0.20;
   static const double bottomSheetXSmall = 0.30;
   static const double bottomSheetSmall = 0.40;
   static const double bottomSheetMedium = 0.55;
@@ -196,7 +197,7 @@ abstract class DimensPdf {
   static const double fifteen = 15;
   static const double ecgImageHeight = 345;
   static const double listViewHeight = 315;
-  static const double sixty = 60;
+  static const double sixty = 62;
   static const double seventy = 70;
   static const double oneFifty = 150;
   static const double ten = 10;

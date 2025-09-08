@@ -66,7 +66,7 @@ class PatientDetailContainer extends StatelessWidget {
     return Stack(
       children: [
         Container(
-          width: Dimension(context).percentWidth(Dimens.bottomSheetXSmall),
+          width: Dimension(context).percentWidth(Dimens.bottomSheet2XSmall),
           margin: const EdgeInsets.all(Dimens.space2xSmall),
           decoration: ContainerDecoration(
               radius: Dimens.radiusXSmall,
@@ -126,6 +126,8 @@ class ContainerTopView extends StatelessWidget {
                             style: AppFontTextStyles.textStyleMedium().copyWith(
                                 fontSize: Dimens.fontSizeSixteen,
                                 overflow: TextOverflow.visible),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                           ),
                           Text(
                             '${offlinePatientData.genderName} | ${offlinePatientData.age}',
@@ -133,6 +135,8 @@ class ContainerTopView extends StatelessWidget {
                                 fontSize: Dimens.fontSizeTwelve,
                                 color: AppColors.registeredPatientTextColor,
                                 overflow: TextOverflow.visible),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
@@ -140,10 +144,12 @@ class ContainerTopView extends StatelessWidget {
                   ],
                 ),
               ),
-              isRegisteredPatient? const VerticalDivider(
-                color: AppColors.dividerColor,
-                thickness: Dimens.dividerThicknessXSmall,
-              ):const SizedBox(),
+              isRegisteredPatient
+                  ? const VerticalDivider(
+                      color: AppColors.dividerColor,
+                      thickness: Dimens.dividerThicknessXSmall,
+                    )
+                  : const SizedBox(),
               isRegisteredPatient
                   ? IconButton(
                       icon: const Icon(

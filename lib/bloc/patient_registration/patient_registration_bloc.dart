@@ -190,13 +190,21 @@ class PatientRegistrationBloc
         currentDate.day,
       );
       String birthdate = DateFormat(DateConstants.commonDateFormat).format(dob);
+      int cursorPosition = state.textControllerAge?.selection.baseOffset ?? 0;
+      String trimmedAge = event.age.trim();
       add(UpdatePatientRegistrationState(
         state.rebuild((u) => u
           ..patientData?.dob = birthdate.trim()
-          ..patientData?.age = '${event.age.trim()}y'
-          ..textControllerAge?.text = event.age.trim()
+          ..patientData?.age = '${trimmedAge}y'
+          ..textControllerAge?.text = trimmedAge
           ..textControllerDateOfBirth?.text = birthdate.trim()),
       ));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (state.textControllerAge != null) {
+          int newPosition = cursorPosition.clamp(0, trimmedAge.length);
+          state.textControllerAge!.selection = TextSelection.collapsed(offset: newPosition);
+        }
+      });
     }
   }
 

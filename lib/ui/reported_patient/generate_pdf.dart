@@ -125,15 +125,14 @@ ${AppLocalization.currentLocalization().reportedOn} ${DateFormat(DateConstants.s
                     value1: patientData.rr ?? '-',
                     value2: patientData.qrs ?? '-',
                     value3: patientData.txis ?? '-'),
-                pw.SizedBox(height: DimensPdf.fiftyFour),
+                pw.SizedBox(height: DimensPdf.sixty),
                 pw.Container(
                     width: double.infinity,
                     padding: const pw.EdgeInsets.only(left: DimensPdf.three65),
                     child: pw.Column(
                         crossAxisAlignment: pw.CrossAxisAlignment.start,
                         children: [
-                          pw.Text(
-                              AppLocalization.currentLocalization().vitalEase,
+                          pw.Text('',
                               style: const pw.TextStyle(
                                   fontSize: DimensPdf.seven)),
                           pw.SizedBox(height: DimensPdf.one),

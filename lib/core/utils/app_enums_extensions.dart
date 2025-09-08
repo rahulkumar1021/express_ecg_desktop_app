@@ -119,10 +119,14 @@ extension PatientRegistrationFieldsExtension on PatientRegistrationEventType {
 
   int? get maxLength {
     switch (this) {
-      case PatientRegistrationEventType.age:
-        return 3;
+      case PatientRegistrationEventType.firstNameChanged:
+      case PatientRegistrationEventType.middleNameChanged:
+      case PatientRegistrationEventType.lastNameChanged:
+        return 15;
       case PatientRegistrationEventType.mobileNumberChanged:
         return 10;
+      case PatientRegistrationEventType.cityChanged:
+        return 25;
       case PatientRegistrationEventType.addressChanged:
         return 150;
       default:
