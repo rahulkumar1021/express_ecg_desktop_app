@@ -20,9 +20,9 @@ class Images {
       '${_directory}homescreen_patientscontainer_dark.svg';
 
   static const homePageSlider1 =
-      '${_directory}tele_radiology_solutions_banner.png';
+      '${_directory}tele_radiology_solutions_banner.svg';
   static const homePageSlider2 =
-      '${_directory}tele_pathology_solutions_banner.png';
+      '${_directory}tele_pathology_solutions_banner.svg';
   static const lightSupportTechnicalIcon =
       '${_directory}support_technical_icon_light.svg';
   static const darkSupportTechnicalIcon =

@@ -33,7 +33,7 @@ Future<File> generatePDF({required PatientDataHive patientData}) async {
                 DimensPdf.eighty, DimensPdf.fifty, DimensPdf.forty),
             child: pw.Column(
               children: [
-                pw.SizedBox(height: DimensPdf.ten),
+                pw.SizedBox(height: DimensPdf.five),
                 pw.Container(
                     child: pw.Row(children: [
                   pw.SizedBox(width: DimensPdf.fortyFour),
@@ -64,7 +64,7 @@ ${AppLocalization.currentLocalization().reportedOn} ${DateFormat(DateConstants.s
                             style: const pw.TextStyle(
                                 fontSize: Dimens.fontSizeEight,
                                 color: textColor)),
-                        pw.SizedBox(height: DimensPdf.eight),
+                        pw.SizedBox(height: DimensPdf.six),
                         pw.SizedBox(
                           child: pw.Text(
                               address.length > DimensPdf.forty
@@ -80,11 +80,12 @@ ${AppLocalization.currentLocalization().reportedOn} ${DateFormat(DateConstants.s
                         )
                       ]),
                 ])),
-                pw.SizedBox(height: DimensPdf.fiftyFive),
-                _commonRow(
-                    value1: patientData.spo2 ?? '-',
-                    value2: patientData.pulse ?? '-',
-                    value3: patientData.hr ?? '-'),
+                pw.SizedBox(height: DimensPdf.twentyTwo),
+                pw.Container(
+                    width: double.infinity,
+                    padding: const pw.EdgeInsets.only(left: DimensPdf.four00),
+                    child: pw.Text(patientData.hr ?? '-',
+                        style: valueTextStyle)),
                 pw.SizedBox(height: DimensPdf.fifteen),
                 patientData.ecgImage != null && patientData.ecgImage!.isNotEmpty
                     ? pw.Container(
@@ -105,12 +106,7 @@ ${AppLocalization.currentLocalization().reportedOn} ${DateFormat(DateConstants.s
                         padding: const pw.EdgeInsets.symmetric(
                             horizontal: DimensPdf.eight),
                       ),
-                pw.SizedBox(height: DimensPdf.fiftyTwo),
-                _commonRow(
-                    value1: patientData.systolic ?? '-',
-                    value2: patientData.diastolic ?? '-',
-                    value3: patientData.temperature ?? '-'),
-                pw.SizedBox(height: DimensPdf.fiftyFive),
+                pw.SizedBox(height: DimensPdf.fiftyEight),
                 _commonRow(
                     value1: patientData.pr ?? '-',
                     value2: patientData.qt ?? '-',
@@ -120,29 +116,21 @@ ${AppLocalization.currentLocalization().reportedOn} ${DateFormat(DateConstants.s
                     value1: patientData.st ?? '-',
                     value2: patientData.qtc ?? '-',
                     value3: patientData.qrs ?? '-'),
-                pw.SizedBox(height: DimensPdf.eighteen),
+                pw.SizedBox(height: DimensPdf.twenty),
                 _commonRow(
                     value1: patientData.rr ?? '-',
                     value2: patientData.qrs ?? '-',
                     value3: patientData.txis ?? '-'),
-                pw.SizedBox(height: DimensPdf.sixty),
+                pw.SizedBox(height: DimensPdf.oneTwentyTwo),
                 pw.Container(
                     width: double.infinity,
-                    padding: const pw.EdgeInsets.only(left: DimensPdf.three65),
-                    child: pw.Column(
-                        crossAxisAlignment: pw.CrossAxisAlignment.start,
-                        children: [
-                          pw.Text('',
-                              style: const pw.TextStyle(
-                                  fontSize: DimensPdf.seven)),
-                          pw.SizedBox(height: DimensPdf.one),
-                          pw.Text(
-                              DateFormat(DateConstants.submitVitals)
-                                  .format(DateTime.now())
-                                  .toString(),
-                              style:
-                                  const pw.TextStyle(fontSize: DimensPdf.seven))
-                        ]))
+                    padding: const pw.EdgeInsets.only(left: DimensPdf.three55),
+                    child: pw.Text(
+                        DateFormat(DateConstants.submitVitals)
+                            .format(DateTime.now())
+                            .toString(),
+                        style:
+                        const pw.TextStyle(fontSize: DimensPdf.seven)))
               ],
             ),
           )),

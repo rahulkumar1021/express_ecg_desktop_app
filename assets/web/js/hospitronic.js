@@ -30,7 +30,7 @@ function setbackGround() {
     ctx.font = "35px Verdana";
     ctx.fillStyle = '#000';
     ctx.fillText("Setting :- 25mm/Sec  10mm/mv.", 20, 1680);
-    ctx.fillText("Device :- Medicodb Hospitronic V2.0.5 (M).", 1300, 1680);
+    ctx.fillText("Device :- Medicodb Hospitronic V2.0.5", 1300, 1680);
 }
 
 function _initImage() {

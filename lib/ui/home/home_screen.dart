@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/extension_imports.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:gap/gap.dart';
 import 'package:loop_page_view/loop_page_view.dart';
 
@@ -276,7 +277,7 @@ class _SliderItem extends StatelessWidget {
       onTap: () => onTap(sliderItem),
       child: ClipRRect(
           borderRadius: BorderRadius.circular(Dimens.radiusXMedium),
-          child: Image.asset(sliderItem.imagePath, fit: BoxFit.cover)),
+          child: SvgPicture.asset(sliderItem.imagePath, fit: BoxFit.fitWidth)),
     );
   }
 }
