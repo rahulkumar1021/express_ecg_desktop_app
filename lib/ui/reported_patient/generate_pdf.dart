@@ -67,7 +67,7 @@ ${AppLocalization.currentLocalization().reportedOn} ${DateFormat(DateConstants.s
                         pw.SizedBox(height: DimensPdf.six),
                         pw.SizedBox(
                           child: pw.Text(
-                              address.length > DimensPdf.forty
+                              address.length > DimensPdf.fifty
                                   ? address.replaceRange(
                                       AppConstants.addressLength,
                                       address.length,
@@ -115,7 +115,7 @@ ${AppLocalization.currentLocalization().reportedOn} ${DateFormat(DateConstants.s
                 _commonRow(
                     value1: patientData.st ?? '-',
                     value2: patientData.qtc ?? '-',
-                    value3: patientData.qrs ?? '-'),
+                    value3: patientData.qxis ?? '-'),
                 pw.SizedBox(height: DimensPdf.twenty),
                 _commonRow(
                     value1: patientData.rr ?? '-',

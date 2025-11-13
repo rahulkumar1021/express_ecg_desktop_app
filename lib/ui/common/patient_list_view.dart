@@ -26,7 +26,7 @@ class PatientListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(Dimens.space2xSmall),
+      padding: const EdgeInsets.symmetric(vertical:Dimens.space2xSmall),
       child: SingleChildScrollView(
         child: Wrap(
           direction: Axis.horizontal,
@@ -67,7 +67,7 @@ class PatientDetailContainer extends StatelessWidget {
       children: [
         Container(
           width: Dimension(context).percentWidth(Dimens.bottomSheet2XSmall),
-          margin: const EdgeInsets.all(Dimens.space2xSmall),
+          margin: const EdgeInsets.all(Dimens.space3xSmall),
           decoration: ContainerDecoration(
               radius: Dimens.radiusXSmall,
               borderColor: AppColors.registeredPatientContainerColor),
@@ -122,11 +122,21 @@ class ContainerTopView extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            '${offlinePatientData.fName} ${offlinePatientData.lName}',
-                            style: AppFontTextStyles.textStyleMedium().copyWith(
+                            '${offlinePatientData.fName ?? ''}${(offlinePatientData.mName != null && offlinePatientData.mName!.isNotEmpty) ? ' ${offlinePatientData.mName}' : ''} ${offlinePatientData.lName ?? ''}',
+                            style: AppFontTextStyles.textStyleBold().copyWith(
                                 fontSize: Dimens.fontSizeSixteen,
                                 overflow: TextOverflow.visible),
                             maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            offlinePatientData.mobileNumber ?? '',
+                            style: AppFontTextStyles.textStyleMedium().copyWith(
+                                fontSize: Dimens.fontSizeFourteen,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.registeredPatientTextColor,
+                                overflow: TextOverflow.visible),
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                           Text(

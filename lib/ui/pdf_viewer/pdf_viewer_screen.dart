@@ -65,19 +65,38 @@ class _PDFViewerScreenState extends BaseState<PDFViewerBloc, PDFViewerScreen> {
                   title: bloc.state.fileName,
                   hideLeading: false,
                   actions: [
-                    Visibility(
-                      visible: bloc.state.file != null,
-                      child: ElevatedButton(
-                        onPressed: () => bloc.add(DownloadButtonTapEvent()),
-                        child: Row(
-                          children: [
-                            Text(
-                                AppLocalization.currentLocalization().download),
-                            const Gap(Dimens.space2xSmall),
-                            const Icon(Icons.download)
-                          ],
+                    Row(
+                      children: [
+                        Visibility(
+                          visible: bloc.state.file != null,
+                          child: ElevatedButton(
+                            onPressed: () => bloc.add(PrintButtonTapEvent()),
+                            child: Row(
+                              children: [
+                                Text(
+                                    AppLocalization.currentLocalization().print),
+                                const Gap(Dimens.space2xSmall),
+                                const Icon(Icons.print)
+                              ],
+                            ),
+                          ),
                         ),
-                      ),
+                        const Gap(Dimens.spaceXSmall),
+                        Visibility(
+                          visible: bloc.state.file != null,
+                          child: ElevatedButton(
+                            onPressed: () => bloc.add(DownloadButtonTapEvent()),
+                            child: Row(
+                              children: [
+                                Text(
+                                    AppLocalization.currentLocalization().download),
+                                const Gap(Dimens.space2xSmall),
+                                const Icon(Icons.download)
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const Gap(Dimens.space3xMedium)
                   ],

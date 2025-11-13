@@ -20,6 +20,16 @@ abstract class ReportedPatientData
 
   List<PatientDataHive> get reportedPatientList;
 
+  DateTime? get startDate;
+
+  String? get startDateString;
+
+  DateTime? get endDate;
+
+  String? get endDateString;
+
+  bool? get isStartDate;
+
   String? get errorMessage;
 }
 
@@ -31,6 +41,20 @@ class OnPatientTapEvent extends ReportedPatientEvent {
   final PatientDataHive reportedPatientData;
 
   OnPatientTapEvent({required this.reportedPatientData});
+}
+
+class PageRefreshEvent extends ReportedPatientEvent {}
+
+class DateChangedEvent extends ReportedPatientEvent {
+  final DateTime startDate;
+  final DateTime endDate;
+
+  DateChangedEvent({required this.startDate, required this.endDate});
+}
+class DateTapEvent extends ReportedPatientEvent {
+  final bool isStartDate;
+
+  DateTapEvent({required this.isStartDate});
 }
 
 class SearchTextChangesEvent extends ReportedPatientEvent {

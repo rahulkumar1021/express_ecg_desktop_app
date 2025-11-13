@@ -19,7 +19,7 @@ class SearchPatientView extends StatelessWidget {
   Widget build(context) {
     return Container(
       decoration: ContainerDecoration(radius: Dimens.radiusXMedium),
-      width: Dimens.containerSmall,
+      width: Dimens.containerXMedium,
       height: Dimens.buttonXLarge,
       child: AppTextField(
         borderColor: AppColors.primaryBlue1,

@@ -14,7 +14,7 @@ dependencies:
   flutter_base_architecture_plugin:
     git:
       url: https://github.com/Artem-Health-Tech-Pvt-Ltd/flutter_base_architecture_plugin.git
-      ref: add_platforms
+      ref: main
 
   cupertino_icons: ^1.0.8
   gap: 3.0.1
@@ -30,9 +30,8 @@ dependencies:
   hive: 2.2.3
   hive_flutter: 1.1.0
   pdf: 3.10.8
+  printing: 5.14.2
   syncfusion_flutter_pdfviewer: 30.2.7
-
-
 
 dev_dependencies:
   flutter_test:
