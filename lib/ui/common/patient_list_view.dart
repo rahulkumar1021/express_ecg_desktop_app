@@ -66,7 +66,7 @@ class PatientDetailContainer extends StatelessWidget {
     return Stack(
       children: [
         Container(
-          width: Dimension(context).percentWidth(Dimens.bottomSheet2XSmall),
+          width: Dimension(context).percentWidth(0.18),
           margin: const EdgeInsets.all(Dimens.space3xSmall),
           decoration: ContainerDecoration(
               radius: Dimens.radiusXSmall,
@@ -139,14 +139,28 @@ class ContainerTopView extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          Text(
-                            '${offlinePatientData.genderName} | ${offlinePatientData.age}',
-                            style: AppFontTextStyles.textStyleMedium().copyWith(
-                                fontSize: Dimens.fontSizeTwelve,
-                                color: AppColors.registeredPatientTextColor,
-                                overflow: TextOverflow.visible),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                '${offlinePatientData.genderName} | ${offlinePatientData.age}',
+                                style: AppFontTextStyles.textStyleMedium().copyWith(
+                                    fontSize: Dimens.fontSizeTwelve,
+                                    color: AppColors.registeredPatientTextColor,
+                                    overflow: TextOverflow.visible),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                  AppDateUtils.dateToString(offlinePatientData.dateTime ?? DateTime.now()),
+                                style: AppFontTextStyles.textStyleMedium().copyWith(
+                                    fontSize: Dimens.fontSizeTwelve,
+                                    color: AppColors.registeredPatientTextColor,
+                                    overflow: TextOverflow.visible),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
                           ),
                         ],
                       ),

@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/extension_imports.dart';
-import '../common/buttons/elevated_button.dart';
-import '../common/common_app_bar.dart';
-import '../home/home_screen.dart';
 import 'package:gap/gap.dart';
 
 import '../../bloc/patient_registration/patient_registration_bloc.dart';
@@ -17,8 +15,11 @@ import '../common/app_loader.dart';
 import '../common/app_radio_items.dart';
 import '../common/app_text_field.dart';
 import '../common/app_toast.dart';
+import '../common/buttons/elevated_button.dart';
+import '../common/common_app_bar.dart';
 import '../common/confirmation_alert_dialog.dart';
 import '../full_screen_error/full_screen_error.dart';
+import '../home/home_screen.dart';
 
 class PatientRegistrationScreen extends StatefulWidget {
   const PatientRegistrationScreen({super.key});
@@ -432,19 +433,55 @@ class _CommonTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    List<TextInputFormatter>? formatters = field.inputFormatters;
+
+    if (field == PatientRegistrationEventType.firstNameChanged ||
+        field == PatientRegistrationEventType.middleNameChanged ||
+        field == PatientRegistrationEventType.lastNameChanged ||
+        field == PatientRegistrationEventType.cityChanged) {
+      formatters = [
+        ...?field.inputFormatters,
+        _NameFormatter(),
+      ];
+    }
+
     return AppTextField(
       isMandatory: field.isMandatory,
       textCapitalization: TextCapitalization.words,
       keyboardType: field.keyboardType,
-      inputFormatters: field.inputFormatters,
+      inputFormatters: formatters,
       labelText: field.titleText,
       maxLength: field.maxLength,
       maxLines: field == PatientRegistrationEventType.addressChanged ? 3 : 1,
       textChanged: (value) => bloc.add(CommonPatientRegistrationEvent(
-          value: value, patientRegistrationEventType: field)),
+        value: value,
+        patientRegistrationEventType: field,
+      )),
       textInputAction: field == PatientRegistrationEventType.addressChanged
           ? TextInputAction.newline
           : TextInputAction.next,
+    );
+  }
+}
+
+class _NameFormatter extends TextInputFormatter {
+  final RegExp _allowed = RegExp(r'[A-Za-z]');
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    String filtered = newValue.text;
+    filtered = filtered.split('').where((c) => _allowed.hasMatch(c)).join('');
+    if (filtered.isNotEmpty) {
+      filtered = filtered.substring(0, 1).toUpperCase() +
+          (filtered.length > 1 ? filtered.substring(1).toLowerCase() : '');
+    }
+
+    return TextEditingValue(
+      text: filtered,
+      selection: TextSelection.collapsed(offset: filtered.length),
     );
   }
 }
