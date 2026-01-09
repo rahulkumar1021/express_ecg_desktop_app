@@ -50,6 +50,10 @@ abstract class AppLocalization extends BaseLocalization {
 
   String get ok;
 
+  String get signUpScreen;
+
+  String get signUp;
+
   String get retry;
 
   String get exitConformation;
@@ -235,8 +239,18 @@ abstract class AppLocalization extends BaseLocalization {
   String get reportDownloadedInDownloadsFolder;
 
   String get download;
-  
+
   String get generatingECG;
 
   String get print;
+
+  String get signUpSuccessToast;
+
+  String get userAlreadyExistsToast;
+
+  String get somethingWentWrongToast;
+
+  String get invalidCredentialsToast;
+
+  String get areYouSureYouWantToLogOut;
 }

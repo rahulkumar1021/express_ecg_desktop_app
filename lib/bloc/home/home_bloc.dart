@@ -1,18 +1,24 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:loop_page_view/loop_page_view.dart';
+import 'package:flutter_base_architecture_plugin/core/event_bus.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
+import 'package:loop_page_view/loop_page_view.dart';
+import '../../core/event_bus.dart';
+import '../../core/utils/enum.dart';
+import '../../core/utils/images.dart';
+import '../../core/utils/routes.dart';
 import '../../core/utils/transition_duration.dart';
-import '../../core/utils/utils_import.dart';
 import 'home_contract.dart';
 
 class HomeBloc extends BaseBloc<HomeEvent, HomeData> {
-  HomeBloc() : super(initState) {
+  HomeBloc(this._eventBus) : super(initState) {
     on<InitHomeEvent>(_initHomeTabScreenEvent);
     on<TimerStartEvent>(_timerStartEvent);
     on<ImageTappedEvent>(_imageTappedEvent);
     on<CurrentIndexEvent>(_currentIndexEvent);
+    on<LogoutConfirmationEvent>(_logoutConfirmationEvent);
+    on<LogoutEvent>(_logoutEvent);
     on<HomeContainerTapEvent>(_homeContainerTapEvent);
     on<RegisterPatientTapEvent>(_registerPatientTapEvent);
     on<DisposeEvent>(_disposeEvent);
@@ -31,6 +37,8 @@ class HomeBloc extends BaseBloc<HomeEvent, HomeData> {
         )
         ..errorMessage = '')
       .build();
+
+  final EventBus _eventBus;
 
   final sliderItems = [
     SliderItem(index: 0, imagePath: Images.homePageSlider1),
@@ -75,6 +83,11 @@ class HomeBloc extends BaseBloc<HomeEvent, HomeData> {
     });
     return timer;
   }
+
+  void _logoutConfirmationEvent(_, __) =>
+      dispatchViewEvent(NavigateScreen(AppRoutes.logoutConfirmationDialog));
+
+  void _logoutEvent(_, __) => _eventBus.sendEvent(SignOutBusEvent());
 
   void _imageTappedEvent(_, __) => dispatchViewEvent(NavigateScreen(AppRoutes.poweredBy));
 

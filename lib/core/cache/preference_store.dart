@@ -5,10 +5,19 @@ import '../utils/enum.dart';
 
 class PreferenceStore {
   late SharedPreferences _sharedPreferences;
+  static const String _IS_LOGGED_IN = 'is_logged_in';
+  static const String _USER_EMAIL = 'user_email';
+  static const String _USER_PASSWORD = 'user_password';
 
   PreferenceStore();
 
   Future<void> init() async => _sharedPreferences = await SharedPreferences.getInstance();
+
+  Future<bool> reset() async {
+    await _sharedPreferences.clear();
+    _sharedPreferences = await SharedPreferences.getInstance();
+    return true;
+  }
 
   Future<void> resetValue() async {
     for (int index = 0; index < SharedPreferenceStore.values.length; index++) {
@@ -16,30 +25,56 @@ class PreferenceStore {
     }
   }
 
-  Future<bool> setValue(SharedPreferenceStore value, dynamic data) async {
+  Future<bool> setValue(
+      {required SharedPreferenceStore value, required dynamic data}) async {
     switch (value.getRuntimeType) {
-      case const (String):
-        await _sharedPreferences.setString(value.name, data as String);
       case const (bool):
-        await _sharedPreferences.setBool(value.name, data as bool);
-      case const (int):
-        await _sharedPreferences.setInt(value.name, data as int);
-      case const (double):
-        await _sharedPreferences.setDouble(value.name, data as double);
+        return await _sharedPreferences.setBool(
+            value.preferenceKey, data as bool);
+      case const (String):
+        return await _sharedPreferences.setString(
+            value.preferenceKey, data as String);
     }
-    return true;
+    return false;
   }
 
-  dynamic getValue(SharedPreferenceStore value) {
+  dynamic getValue({required SharedPreferenceStore value}) {
     switch (value.getRuntimeType) {
-      case const (String):
-        return _sharedPreferences.getString(value.name);
       case const (bool):
-        return _sharedPreferences.getBool(value.name);
-      case const (int):
-        return _sharedPreferences.getInt(value.name);
-      case const (double):
-        return _sharedPreferences.getDouble(value.name);
+        return _sharedPreferences.getBool(value.preferenceKey) ?? false;
+      case const (String):
+        return _sharedPreferences.getString(value.preferenceKey) ?? '';
     }
+  }
+
+  Future<bool> setIsLoggedIn(bool isLoggedIn) async {
+    final result = await _sharedPreferences.setBool(_IS_LOGGED_IN, isLoggedIn);
+    await _sharedPreferences.reload();
+    return result;
+  }
+
+  bool get isLoggedIn {
+    return _sharedPreferences.getBool(_IS_LOGGED_IN) ?? false;
+  }
+
+  // Store user credentials
+  Future<bool> setUserEmail(String email) async {
+    final result = await _sharedPreferences.setString(_USER_EMAIL, email);
+    await _sharedPreferences.reload();
+    return result;
+  }
+
+  String get userEmail {
+    return _sharedPreferences.getString(_USER_EMAIL) ?? '';
+  }
+
+  Future<bool> setUserPassword(String password) async {
+    final result = await _sharedPreferences.setString(_USER_PASSWORD, password);
+    await _sharedPreferences.reload();
+    return result;
+  }
+
+  String get userPassword {
+    return _sharedPreferences.getString(_USER_PASSWORD) ?? '';
   }
 }

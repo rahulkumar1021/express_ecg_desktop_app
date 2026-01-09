@@ -16,6 +16,7 @@ import '../common/app_inkwell.dart';
 import '../common/app_loader.dart';
 import '../common/app_toast.dart';
 import '../common/common_app_bar.dart';
+import '../common/confirmation_alert_dialog.dart';
 import '../common/svg_icon.dart';
 import '../full_screen_error/full_screen_error.dart';
 import '../patient_registration/patient_registration_screen.dart';
@@ -74,7 +75,22 @@ class _HomeScreenState extends BaseState<HomeBloc, HomeScreen> {
             target: screen.target, screenName: const RegisteredPatientScreen());
       case AppRoutes.patientsReportsScreen:
         _navigateScreen(target: screen.target, screenName: const ReportedPatientScreen());
+      case AppRoutes.logoutConfirmationDialog:
+        _presentSignOutConfirmationDialog();
     }
+  }
+
+  Future<void> _presentSignOutConfirmationDialog() async {
+    await showDialog(
+      context: context,
+      builder: (BuildContext context) => ConfirmationAlertDialog(
+        message:
+        AppLocalization.currentLocalization().areYouSureYouWantToLogOut,
+        positiveButtonTitle: AppLocalization.currentLocalization().yes,
+        negativeButtonTitle: AppLocalization.currentLocalization().no,
+        onPositiveTap: () => bloc.add(LogoutEvent()),
+      ),
+    );
   }
 
   void _navigateScreen({required screenName, required String target}) async {
@@ -95,11 +111,19 @@ class _HomeScreenState extends BaseState<HomeBloc, HomeScreen> {
     return Scaffold(
       backgroundColor: AppColors.greyShade,
       appBar: CommonAppBar(
-          backgroundColor: AppColors.primaryBlue1,
-          title: AppLocalization.currentLocalization().expressECG,
-          titleStyle: AppFontTextStyles.appbarTextStyle()
-              .copyWith(color: AppColors.white),
-          hideLeading: true),
+        backgroundColor: AppColors.primaryBlue1,
+        title: AppLocalization.currentLocalization().expressECG,
+        titleStyle: AppFontTextStyles.appbarTextStyle()
+            .copyWith(color: AppColors.white),
+        hideLeading: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout, color: Colors.white),
+            onPressed: () =>
+              bloc.add(LogoutConfirmationEvent()),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: BlocProvider<HomeBloc>(
             create: (_) => bloc,

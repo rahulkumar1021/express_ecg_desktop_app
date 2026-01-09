@@ -31,6 +31,8 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   final EcgDeviceService _ecgDeviceService;
   final GraphHelperService _graphHelperService;
   InAppWebViewController? _webViewController;
+  final List<String> _generatedSampleBuffer = [];
+  final int _maxGeneratedSamples = 5000;
 
   // Stream subscriptions
   late StreamSubscription<bool> _connectionStatusSubscription;
@@ -145,13 +147,40 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
     // _uploadECGService.image = ecgImageBytes;
     // _uploadECGService.measurementsModel = state.measurementsModel;
     add(DisconnectPort());
-    dispatchViewEvent(NavigateScreen(AppRoutes.uploadECG, data: ecgImageBytes));
+    dispatchViewEvent(NavigateScreen(AppRoutes.uploadECG,   data: {
+      'image': ecgImageBytes,
+      'rawEcg': _generatedSampleBuffer,
+    },));
   }
 
   Uint8List _convertBase64Image(String base64String) =>
       base64.decode(base64String.replaceAll(RegExps.ecgImageConvert, ''));
 
+  void _send5000SamplesToJS() {
+    if (_webViewController == null) return;
+
+    try {
+      final jsonData = json.encode(_generatedSampleBuffer);
+
+      final js = '''
+      try {
+        if (typeof generateEcgImage === 'function') {
+          generateEcgImage('$jsonData');
+        }
+      } catch (e) {
+        console.error('ECG JS Error', e);
+      }
+    ''';
+
+      _webViewController!.evaluateJavascript(source: js);
+    } catch (e) {
+      printLog(message: 'Error sending 5000 samples to JS: $e');
+    }
+  }
+
   void _generateECGEvent(_, __) async {
+    _generatedSampleBuffer.clear();   // ✅ clear old samples
+
     add(UpdateECGCaptureState(state.rebuild((updates) => updates
       ..state = ScreenState.loading
       ..isEcgGenerating = true)));
@@ -254,6 +283,24 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
         }
       ''';
         _webViewController!.evaluateJavascript(source: js);
+        final List<dynamic> batch = json.decode(data);
+
+        for (var sample in batch) {
+          if (_generatedSampleBuffer.length < _maxGeneratedSamples) {
+            _generatedSampleBuffer.add(sample.toString());
+          }
+        }
+
+        // ✅ when we reach 5000 samples
+        if (_generatedSampleBuffer.length >= _maxGeneratedSamples) {
+          printLog(message: '✅ 5000 ECG samples collected');
+
+          // stop further collection
+          _shouldProcessData = false;
+
+          // Pass data to JS or next screen
+          _send5000SamplesToJS();
+        }
       } catch (e) {
         printLog(message: 'Error sending single data to JS: $e');
       }

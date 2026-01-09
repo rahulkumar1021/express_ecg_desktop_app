@@ -7,16 +7,17 @@ import 'package:flutter_base_architecture_plugin/imports/localization_imports.da
 import 'package:flutter_base_architecture_plugin/inject/base_injector.dart';
 
 import '../api/api_names.dart';
-import '../api/user/user_api.dart';
 import '../bloc/ecg_capture/ecg_capture_bloc.dart';
 import '../bloc/full_screen_error/full_screen_error_bloc.dart';
 import '../bloc/home/home_bloc.dart';
+import '../bloc/login/login_bloc.dart';
 import '../bloc/main_app/main_app_bloc.dart';
 import '../bloc/patient_registration/patient_registration_bloc.dart';
 import '../bloc/pdf_viewer/pdf_viewer_bloc.dart';
 import '../bloc/registered_patient/registered_patient_bloc.dart';
 import '../bloc/reported_patient/reported_patient_bloc.dart';
 import '../bloc/save_ecg/save_ecg_bloc.dart';
+import '../bloc/signup/signup_bloc.dart';
 import '../core/cache/preference_store.dart';
 import '../localization/en.dart';
 import '../service/download_report/download_report.dart';
@@ -55,7 +56,6 @@ abstract class Injector extends BaseInjector {
   void _configure() {
     // Configure modules here
     _registerConstants();
-    _registerApis();
     _registerServices();
     _registerCache();
     _registerMiscModules();
@@ -73,10 +73,6 @@ abstract class Injector extends BaseInjector {
   /// Register Misc
   void _registerMiscModules();
 
-  /// Register Apis
-  @Register.singleton(UserApi)
-  void _registerApis();
-
   void _registerServices();
 
   @Register.singleton(UserService)
@@ -87,6 +83,8 @@ abstract class Injector extends BaseInjector {
   @Register.singleton(DownloadFileService)
 
   /// Register Bloc dependencies
+  @Register.factory(LoginBloc)
+  @Register.factory(SignUpBloc)
   @Register.factory(MainAppBloc)
   @Register.factory(FullScreenErrorBloc)
   @Register.factory(HomeBloc)

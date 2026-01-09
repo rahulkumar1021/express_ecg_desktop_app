@@ -23,6 +23,8 @@ abstract class SaveEcgData implements Built<SaveEcgData, SaveEcgDataBuilder> {
   PatientDataHive get patientData;
 
   String? get errorMessage;
+
+  List<String> get rawEcg;
 }
 
 abstract class SaveEcgEvent {}
@@ -30,8 +32,9 @@ abstract class SaveEcgEvent {}
 class InitSaveEcgEvent extends SaveEcgEvent {
   final Uint8List ecgImage;
   final PatientDataHive patientData;
+  final List<String> rawEcg;
 
-  InitSaveEcgEvent({required this.patientData, required this.ecgImage});
+  InitSaveEcgEvent({required this.patientData, required this.ecgImage,required this.rawEcg});
 }
 
 class SaveEcgTapEvent extends SaveEcgEvent {}

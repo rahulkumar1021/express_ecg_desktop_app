@@ -1,4 +1,3 @@
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
@@ -60,11 +59,13 @@ class _ECGCaptureScreenState
   void _buildHandleActionEvent(NavigateScreen screen) async {
     switch (screen.target) {
       case AppRoutes.uploadECG:
-        final data = screen.data as Uint8List;
+        final data = screen.data as Map;
+        final  imageData = data['image'];
+        final  rawData = data['rawEcg'];
         final result = await navigatorKey.currentContext?.push(
             settings: RouteSettings(name: screen.target),
             builder: (context) =>
-                SaveEcgScreen(ecgImage: data, patientData: widget.patientData));
+                SaveEcgScreen(ecgImage: imageData, patientData: widget.patientData, rawEcg: rawData));
         if (result != null && result == true) {
           bloc.add(RetryEvent());
         }

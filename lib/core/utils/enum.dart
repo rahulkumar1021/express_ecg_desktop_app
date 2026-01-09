@@ -2,8 +2,6 @@
 
 enum TextFieldSuffixIconType { cancel, showObscureText, hideObscureText }
 
-enum SharedPreferenceStore { IS_USER_LOGIN_STATUS, USER_INFO, CARE_PROVIDER }
-
 enum HomeScreenContainer { captureECG, patients }
 
 enum SupportButton { technicalSupport, customerSupport }
@@ -26,3 +24,7 @@ enum PatientRegistrationEventType {
   addressChanged,
   mobileNumberChanged,
 }
+
+enum LoginTextFieldEnum { email, password }
+
+enum SharedPreferenceStore { IS_USER_LOGGED_IN, USER_DETAILS}

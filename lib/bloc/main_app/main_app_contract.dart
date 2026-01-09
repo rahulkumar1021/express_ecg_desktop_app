@@ -12,6 +12,8 @@ abstract class MainAppData implements Built<MainAppData, MainAppDataBuilder> {
   ScreenState get state;
 
   String? get errorMessage;
+
+  bool? get isLoggedIn;
 }
 
 abstract class MainAppEvent {}

@@ -27,6 +27,7 @@ class SaveEcgBloc extends BaseBloc<SaveEcgEvent, SaveEcgData> {
   static SaveEcgData get initState => (SaveEcgDataBuilder()
         ..state = ScreenState.loading
         ..ecgImge = Uint8List(0)
+        ..rawEcg = []
         ..ecgMeasurements = const EcgMeasurements()
         ..patientData = PatientDataHive()
         ..errorMessage = '')
@@ -36,6 +37,7 @@ class SaveEcgBloc extends BaseBloc<SaveEcgEvent, SaveEcgData> {
       add(UpdateSaveEcgState(state.rebuild((u) => u
         ..ecgImge = event.ecgImage
         ..state = ScreenState.content
+        ..rawEcg = event.rawEcg
         ..patientData = event.patientData
         ..ecgMeasurements =
             EcgMeasurements.fromMap(_ecgDeviceService.measurements))));
@@ -105,7 +107,14 @@ class SaveEcgBloc extends BaseBloc<SaveEcgEvent, SaveEcgData> {
       final textContent = _createMeasurementsText(userData);
       final textFile = File(path.join(patientFolder.path, '${baseFileName}_MS.txt'));
       await textFile.writeAsString(textContent);
-
+      final integerValues = state.rawEcg.map((line) {
+        return line.split(',').map((value) {
+          return double.parse(value.trim()).toInt().toString();
+        }).join(',');
+      }).toList();
+      final rawFile =
+      File(path.join(patientFolder.path, '${baseFileName}_RAW_ECG.txt'));
+      await rawFile.writeAsString(integerValues.join('\n'));
       debugPrint('Files saved to: ${patientFolder.path}');
     } catch (e) {
       debugPrint('Error saving files: $e');

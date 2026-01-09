@@ -374,4 +374,25 @@ class AppEnglishLocalization extends AppLocalization {
 
   @override
   String get print => 'Print';
+
+  @override
+  String get signUp => 'Sign Up';
+
+  @override
+  String get signUpScreen => 'Sign Up Screen';
+
+  @override
+  String get signUpSuccessToast => 'Sign up successful!';
+
+  @override
+  String get userAlreadyExistsToast => 'User already exists with this email';
+
+  @override
+  String get somethingWentWrongToast => 'Something went wrong. Please try again.';
+
+  @override
+  String get invalidCredentialsToast => 'Invalid email or password. Please try again.';
+
+  @override
+  String get areYouSureYouWantToLogOut => 'Are you sure you want to logout?';
 }

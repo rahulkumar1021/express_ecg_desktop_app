@@ -1,43 +1,45 @@
 import 'dart:async';
-import 'dart:convert';
 
 import '../../../../core/cache/preference_store.dart';
 import '../../api/model/login_model.dart';
-import '../../core/utils/enum.dart';
 
 class UserService {
   UserService(this._preferenceStore);
 
   final PreferenceStore _preferenceStore;
 
-  UserData? _currentUserData;
-  Future<void> init() async {
-    _currentUserData =
-        _preferenceStore.getValue(SharedPreferenceStore.USER_INFO);
-  }
+  UserModel? _currentUserData;
+
+  Future<void> init() async {}
 
   Future<bool> signOut() async {
-    if (_currentUserData == null) {
-      return false;
-    }
+    // Only clear isLoggedIn flag, keep credentials stored
+    await _preferenceStore.setIsLoggedIn(false);
     _currentUserData = null;
     return true;
   }
 
-  Future<bool> setUserLoggedIn() async => await _preferenceStore.setValue(
-      SharedPreferenceStore.IS_USER_LOGIN_STATUS, true);
+  Future<bool> setIsLoggedIn(bool isLoggedIn) async =>
+      _preferenceStore.setIsLoggedIn(isLoggedIn);
 
-  Future<void> saveUserDetails(UserData loginRes) async =>
-      await _preferenceStore.setValue(
-          SharedPreferenceStore.USER_INFO, jsonEncode(loginRes.toJson()));
+  bool get isLoggedIn => _preferenceStore.isLoggedIn;
 
-  bool get isLoggedIn =>
-      _preferenceStore.getValue(SharedPreferenceStore.IS_USER_LOGIN_STATUS) ??
-      false;
+  // Get stored email
+  String get storedEmail => _preferenceStore.userEmail;
 
-  UserData get userInfo {
-    var jsonString = _preferenceStore.getValue(SharedPreferenceStore.USER_INFO);
-    final Map<String, dynamic> jsonMap = jsonDecode(jsonString);
-    return UserData.fromJson(jsonMap);
+  // Get stored password
+  String get storedPassword => _preferenceStore.userPassword;
+
+  // Save credentials
+  Future<void> saveCredentials(String email, String password) async {
+    await _preferenceStore.setUserEmail(email);
+    await _preferenceStore.setUserPassword(password);
+  }
+
+  // Clear all data including credentials
+  Future<bool> clearAllData() async {
+    await _preferenceStore.reset();
+    _currentUserData = null;
+    return true;
   }
 }

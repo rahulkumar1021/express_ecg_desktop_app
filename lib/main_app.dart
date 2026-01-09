@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_base_architecture_plugin/extension/navigation_extensions.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/utils_imports.dart';
-import 'ui/home/home_screen.dart';
 
 import 'bloc/main_app/main_app_bloc.dart';
 import 'bloc/main_app/main_app_contract.dart';
@@ -10,6 +10,8 @@ import 'core/constants.dart';
 import 'core/utils/utils_import.dart';
 import 'ui/common/app_loader.dart';
 import 'ui/full_screen_error/full_screen_error.dart';
+import 'ui/home/home_screen.dart';
+import 'ui/login/login_screen.dart';
 
 class EntryPoint extends StatefulWidget {
   const EntryPoint({super.key});
@@ -18,7 +20,8 @@ class EntryPoint extends StatefulWidget {
   State<EntryPoint> createState() => _EntryPointState();
 }
 
-class _EntryPointState extends BaseState<MainAppBloc, EntryPoint> with WidgetsBindingObserver {
+class _EntryPointState extends BaseState<MainAppBloc, EntryPoint>
+    with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
@@ -48,10 +51,12 @@ class _EntryPointState extends BaseState<MainAppBloc, EntryPoint> with WidgetsBi
         child: BlocBuilder<MainAppBloc, MainAppData>(
             builder: (_, __) => MaterialApp(
                 navigatorKey: navigatorKey,
-                theme: ThemeData(appBarTheme: AppBarTheme(color: AppColors.backgroundColor)),
+                theme: ThemeData(
+                    appBarTheme: AppBarTheme(color: AppColors.backgroundColor)),
                 home: _MainContent(bloc: bloc),
                 debugShowCheckedModeBanner: false,
-                supportedLocales: AppConstants.localizationList.toLocaleList())));
+                supportedLocales:
+                    AppConstants.localizationList.toLocaleList())));
   }
 
   @override
@@ -59,6 +64,19 @@ class _EntryPointState extends BaseState<MainAppBloc, EntryPoint> with WidgetsBi
     switch (event.runtimeType) {
       case const (ChangeTheme):
         _forceRebuildWidgets();
+      case const (NavigateScreen):
+        buildHandleActionEvent(event as NavigateScreen);
+    }
+  }
+
+  Future<void> buildHandleActionEvent(NavigateScreen screen) async {
+    switch (screen.target) {
+      case AppRoutes.loginScreen:
+        navigatorKey.currentContext?.pushAndRemoveUntil(
+            settings: RouteSettings(
+              name: screen.target,
+            ),
+            builder: (context) => const LoginScreen());
     }
   }
 
@@ -100,7 +118,9 @@ class _MainContent extends StatelessWidget {
       case ScreenState.loading:
         return const AppLoader();
       case ScreenState.content:
-        return const HomeScreen();
+        return bloc.state.isLoggedIn == true
+            ? const HomeScreen()
+            : const LoginScreen();
       default:
         return FullScreenError(onRetryTap: () => bloc.add(InitEvent()));
     }

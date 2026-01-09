@@ -1,8 +1,12 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_base_architecture_plugin/imports/extension_imports.dart';
-
-import '../../core/utils/utils_import.dart';
+import 'package:flutter_base_architecture_plugin/extension/string_extensions.dart';
+import '../../core/utils/app_enums_extensions.dart';
+import '../../core/utils/colors.dart';
+import '../../core/utils/dimens.dart';
+import '../../core/utils/enum.dart';
+import '../../core/utils/styles.dart';
 import 'app_loader.dart';
 import 'svg_icon.dart';
 
@@ -43,43 +47,42 @@ class AppTextField extends StatefulWidget {
   final double? suffixIconHeight;
   final Function()? onTapOutside;
 
-  const AppTextField(
-      {super.key,
-      this.textEditingController,
-      this.hintText,
-      this.textInputAction = TextInputAction.done,
-      this.keyboardType = TextInputType.text,
-      this.textCapitalization = TextCapitalization.none,
-      this.textChanged,
-      this.onSubmitted,
-      this.enabled = true,
-      this.readOnly = false,
-      this.obscureText = false,
-      this.isMandatory = false,
-      this.hasBorder = true,
-      this.borderColor = AppColors.borderColor,
-      this.cursorColor = AppColors.primaryBlue1,
-      this.borderWidth = Dimens.borderWidthSmall,
-      this.borderRadius = Dimens.radius2xSmall,
-      this.backgroundColor,
-      this.suffixIconType,
-      this.onSuffixIconTap,
-      this.onFocusEvent,
-      this.autoFocus = false,
-      this.focusNode,
-      this.prefix,
-      this.onTap,
-      this.enableSuggestions = true,
-      this.isLoading = false,
-      this.maxLines = 1,
-      this.maxLength,
-      this.inputFormatters,
-      this.filled = false,
-      this.hintTextStyle,
-      this.errorText,
-      this.labelText,
-      this.onTapOutside,
-      this.suffixIconHeight = Dimens.iconSmall});
+  const AppTextField({super.key,
+    this.textEditingController,
+    this.hintText,
+    this.textInputAction = TextInputAction.done,
+    this.keyboardType = TextInputType.text,
+    this.textCapitalization = TextCapitalization.none,
+    this.textChanged,
+    this.onSubmitted,
+    this.enabled = true,
+    this.readOnly = false,
+    this.obscureText = false,
+    this.isMandatory = false,
+    this.hasBorder = true,
+    this.borderColor = AppColors.borderColor,
+    this.cursorColor = AppColors.primaryBlue1,
+    this.borderWidth = Dimens.borderWidthSmall,
+    this.borderRadius = Dimens.radiusSmall,
+    this.backgroundColor,
+    this.suffixIconType,
+    this.onSuffixIconTap,
+    this.onFocusEvent,
+    this.autoFocus = false,
+    this.focusNode,
+    this.prefix,
+    this.onTap,
+    this.enableSuggestions = true,
+    this.isLoading = false,
+    this.maxLines = 1,
+    this.maxLength,
+    this.inputFormatters,
+    this.filled = false,
+    this.hintTextStyle,
+    this.errorText,
+    this.labelText,
+    this.onTapOutside,
+    this.suffixIconHeight = Dimens.iconSmall});
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -98,7 +101,8 @@ class _AppTextFieldState extends State<AppTextField> {
     super.initState();
     _obscureText = widget.obscureText;
     _suffixIconType = widget.suffixIconType;
-    _textEditingController = widget.textEditingController ?? TextEditingController();
+    _textEditingController =
+        widget.textEditingController ?? TextEditingController();
     _focusNode = widget.focusNode ?? FocusNode();
     _focusNode.addListener(_onFocusEvent);
     if (widget.autoFocus) _focusNode.requestFocus();
@@ -111,95 +115,101 @@ class _AppTextFieldState extends State<AppTextField> {
     }
   }
 
-  OutlineInputBorder _textFieldBorder() => OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(widget.borderRadius)),
-      borderSide: BorderSide(
-          color: widget.errorText != null && widget.errorText!.isNotBlank ? AppColors.red : widget.borderColor,
-          width: widget.hasBorder ? widget.borderWidth : 0.0));
+  OutlineInputBorder _textFieldBorder() =>
+      OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(widget.borderRadius)),
+          borderSide: BorderSide(
+              color: widget.errorText != null && widget.errorText!.isNotBlank
+                  ? AppColors.red
+                  : widget.borderColor,
+              width: widget.hasBorder ? widget.borderWidth : 0.0));
 
-  OutlineInputBorder _focusedBorder() => OutlineInputBorder(
-      borderRadius: BorderRadius.all(Radius.circular(widget.borderRadius)),
-      borderSide: BorderSide(color: AppColors.primaryBlue1, width: widget.hasBorder ? widget.borderWidth : 1.0));
+  OutlineInputBorder _focusedBorder() =>
+      OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(widget.borderRadius)),
+          borderSide: BorderSide(
+              color: AppColors.hintTextColor,
+              width: widget.hasBorder ? widget.borderWidth : 1.0));
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextField(
-          inputFormatters: widget.inputFormatters,
-          controller: _textEditingController,
-          onTap: widget.onTap,
-          textInputAction: widget.textInputAction,
-          keyboardType: widget.keyboardType,
-          cursorColor: widget.cursorColor,
-          cursorErrorColor: AppColors.regularTextColor,
-          style: AppFontTextStyles.textStyleMedium(),
-          enabled: widget.enabled,
-          textCapitalization: widget.textCapitalization,
-          textAlign: TextAlign.left,
-          autocorrect: widget.enableSuggestions,
-          enableSuggestions: widget.enableSuggestions,
-          obscureText: _obscureText,
-          maxLines: widget.maxLines,
-          textAlignVertical: TextAlignVertical.center,
-          maxLength: widget.maxLength,
-          onTapOutside: (_) {
-            if (widget.onTapOutside != null) {
-              widget.onTapOutside!();
-            }
-          },
-          onSubmitted: widget.onSubmitted,
-          readOnly: widget.readOnly,
-          keyboardAppearance: Brightness.dark,
-          decoration: InputDecoration(
-              label: widget.labelText != null && widget.labelText!.isNotBlank
-                  ? Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _LabelText(
-                          labelText: widget.labelText!,
-                          isError: widget.errorText != null && widget.errorText!.isNotBlank,
-                          isFocused: _focusNode.hasFocus,
-                        ),
-                        if (widget.isMandatory)
-                          Text(' *', style: AppFontTextStyles.buttonTextStyle().copyWith(color: AppColors.red))
-                      ],
-                    )
-                  : null,
-              error: widget.errorText != null && widget.errorText!.isNotBlank
-                  ? _ErrorText(errorText: widget.errorText!)
-                  : null,
-              isDense: true,
-              prefixIcon: widget.prefix,
-              fillColor: widget.backgroundColor,
-              filled: widget.filled,
-              focusedBorder: _focusedBorder(),
-              border: _textFieldBorder(),
-              enabledBorder: _textFieldBorder(),
-              errorBorder: _textFieldBorder(),
-              focusedErrorBorder: _textFieldBorder(),
-              disabledBorder: _textFieldBorder(),
-              hintText: widget.hintText,
-              hintStyle:
-                  widget.hintTextStyle ?? AppFontTextStyles.textStyleMedium().copyWith(color: AppColors.textFieldColor),
-              suffixIcon: widget.suffixIconType != null && _textEditingController.text.isNotEmpty
-                  ? _SuffixIcon(
-                      isLoading: widget.isLoading,
-                      type: _suffixIconType!,
-                      onTap: _onSuffixIconTap,
-                      height: widget.suffixIconHeight,
-                    )
-                  : null),
-          onChanged: (query) {
-            if (widget.textChanged != null) {
-              widget.textChanged!(query);
-            }
-            setState(() {});
-          },
-          focusNode: _focusNode,
-        ),
-      ],
+    return TextField(
+      inputFormatters: widget.inputFormatters,
+      controller: _textEditingController,
+      onTap: widget.onTap,
+      textInputAction: widget.textInputAction,
+      keyboardType: widget.keyboardType,
+      cursorColor: widget.cursorColor,
+      cursorErrorColor: AppColors.regularTextColor,
+      style: AppFontTextStyles.textStyleMedium(),
+      enabled: widget.enabled,
+      textCapitalization: widget.textCapitalization,
+      textAlign: TextAlign.left,
+      autocorrect: widget.enableSuggestions,
+      enableSuggestions: widget.enableSuggestions,
+      obscureText: _obscureText,
+      maxLines: widget.maxLines,
+      textAlignVertical: TextAlignVertical.center,
+      maxLength: widget.maxLength,
+      onTapOutside: (_) {
+        if (widget.onTapOutside != null) {
+          widget.onTapOutside!();
+        }
+      },
+      onSubmitted: widget.onSubmitted,
+      readOnly: widget.readOnly,
+      keyboardAppearance: Brightness.dark,
+      decoration: InputDecoration(
+          label: widget.labelText != null && widget.labelText!.isNotBlank
+              ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _LabelText(
+                labelText: widget.labelText!,
+                isError: widget.errorText != null &&
+                    widget.errorText!.isNotBlank,
+                isFocused: _focusNode.hasFocus,
+              ),
+              if (widget.isMandatory)
+                Text(' *',
+                    style: AppFontTextStyles.buttonTextStyle()
+                        .copyWith(color: AppColors.red))
+            ],
+          )
+              : null,
+          error: widget.errorText != null && widget.errorText!.isNotBlank
+              ? _ErrorText(errorText: widget.errorText!)
+              : null,
+          isDense: false,
+          prefixIcon: widget.prefix,
+          fillColor: widget.backgroundColor,
+          filled: widget.filled,
+          focusedBorder: _focusedBorder(),
+          border: _textFieldBorder(),
+          enabledBorder: _textFieldBorder(),
+          errorBorder: _textFieldBorder(),
+          focusedErrorBorder: _textFieldBorder(),
+          disabledBorder: _textFieldBorder(),
+          hintText: widget.hintText,
+          hintStyle: widget.hintTextStyle ??
+              AppFontTextStyles.textStyleMedium().copyWith(
+                  color: AppColors.textFieldColor, fontWeight: FontWeight.w400),
+          suffixIcon: widget.suffixIconType != null &&
+              _textEditingController.text.isNotEmpty
+              ? _SuffixIcon(
+            isLoading: widget.isLoading,
+            type: _suffixIconType!,
+            onTap: _onSuffixIconTap,
+            height: widget.suffixIconHeight,
+          )
+              : null),
+      onChanged: (query) {
+        if (widget.textChanged != null) {
+          widget.textChanged!(query);
+        }
+        setState(() {});
+      },
+      focusNode: _focusNode,
     );
   }
 
@@ -251,18 +261,23 @@ class _LabelText extends StatelessWidget {
   final bool isError;
   final bool isFocused;
 
-  const _LabelText({required this.labelText, required this.isError, required this.isFocused});
+  const _LabelText({required this.labelText,
+    required this.isError,
+    required this.isFocused});
 
   @override
   Widget build(BuildContext context) {
     return Text(
       labelText,
       style: AppFontTextStyles.textStyleMedium().copyWith(
+          fontWeight: FontWeight.w500,
+          fontSize: Dimens.fontSizeFourteen,
+          letterSpacing: 0.8,
           color: isError
               ? AppColors.red
               : isFocused
-                  ? AppColors.primaryBlue1
-                  : AppColors.hintTextColor),
+              ? AppColors.primaryBlue1
+              : AppColors.hintTextColor),
     );
   }
 }
@@ -275,7 +290,8 @@ class _ErrorText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(errorText,
-        style: AppFontTextStyles.textStyleMedium().copyWith(color: AppColors.red, fontSize: Dimens.fontSizeTwelve));
+        style: AppFontTextStyles.textStyleMedium()
+            .copyWith(color: AppColors.red, fontSize: Dimens.fontSizeTwelve));
   }
 }
 
@@ -296,14 +312,15 @@ class _SuffixIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return isLoading
         ? Container(
-            padding: const EdgeInsets.all(Dimens.paddingXMedium),
-            alignment: Alignment.center,
-            width: Dimens.iconXSmall,
-            height: Dimens.iconXSmall,
-            child: const AppLoader())
+        padding: const EdgeInsets.all(Dimens.paddingXMedium),
+        alignment: Alignment.center,
+        width: Dimens.iconXSmall,
+        height: Dimens.iconXSmall,
+        child: const AppLoader())
         : IconButton(
-            iconSize: Dimens.iconSmall,
-            icon: AppSvgIcon(type.imageIcon, height: height, color: AppColors.secondaryGrey3),
-            onPressed: onTap as void Function()?);
+        iconSize: Dimens.iconSmall,
+        icon: AppSvgIcon(type.imageIcon,
+            height: height, color: AppColors.secondaryGrey3),
+        onPressed: onTap as void Function()?);
   }
 }

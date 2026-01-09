@@ -9,10 +9,9 @@ extension SharedPreferenceStoreExtractor on SharedPreferenceStore {
 
   Type get getRuntimeType {
     switch (this) {
-      case SharedPreferenceStore.IS_USER_LOGIN_STATUS:
+      case SharedPreferenceStore.IS_USER_LOGGED_IN:
         return bool;
-      case SharedPreferenceStore.USER_INFO:
-      case SharedPreferenceStore.CARE_PROVIDER:
+      case SharedPreferenceStore.USER_DETAILS:
         return String;
     }
   }
@@ -32,6 +31,19 @@ extension ImageIcon on TextFieldSuffixIconType {
 
   String get imageIcon => _imageIcon(this);
 }
+
+
+extension LoginTextFieldEnumExtention on LoginTextFieldEnum {
+  String get title {
+    switch (this) {
+      case LoginTextFieldEnum.email:
+        return 'Email';
+      case LoginTextFieldEnum.password:
+        return 'Password';
+    }
+  }
+}
+
 
 extension HomeScreenContainerExtension on HomeScreenContainer {
   String get homeContainerTitleText {

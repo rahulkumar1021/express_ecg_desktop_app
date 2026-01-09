@@ -35,7 +35,7 @@ class ConfirmationAlertDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BackdropFilter(
-        filter: AppImageFilters.blurLow,
+        filter: AppImageFilters.blur_low,
         child: Dialog(
             backgroundColor: AppColors.white,
             shape: RoundedRectangleBorder(

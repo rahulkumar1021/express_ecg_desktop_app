@@ -28,9 +28,10 @@ import '../home/home_screen.dart';
 class SaveEcgScreen extends StatefulWidget {
   final Uint8List ecgImage;
   final PatientDataHive patientData;
+  final List<String> rawEcg;
 
   const SaveEcgScreen(
-      {super.key, required this.ecgImage, required this.patientData});
+      {super.key, required this.ecgImage, required this.patientData, required this.rawEcg});
 
   @override
   State<SaveEcgScreen> createState() => _SaveEcgScreenState();
@@ -41,7 +42,7 @@ class _SaveEcgScreenState extends BaseState<SaveEcgBloc, SaveEcgScreen> {
   void initState() {
     super.initState();
     bloc.add(InitSaveEcgEvent(
-        ecgImage: widget.ecgImage, patientData: widget.patientData));
+        ecgImage: widget.ecgImage, patientData: widget.patientData, rawEcg: widget.rawEcg));
   }
 
   @override
