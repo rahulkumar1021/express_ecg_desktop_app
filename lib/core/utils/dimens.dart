@@ -141,11 +141,11 @@ class Dimens {
   static const double container3xSmall = 50;
   static const double container2xSmall = 100;
   static const double containerXSmall = 150;
-  static const double containerSmall = 200;
+  static const double containerSmall = 180;
   static const double containerMedium = 250;
   static const double containerXMedium = 300;
   static const double container2xMedium = 350;
-  static const double containerLarge = 400;
+  static const double containerLarge = 385;
   static const double containerXLarge = 450;
   static const double container2xLarge = 500;
   //containerWidth
@@ -178,6 +178,7 @@ class Dimens {
   //container height
   static const double containerHeight = 60;
   static const double containerWidth = 90;
+  static const double containerSmallWidth = 85;
 }
 abstract class DimensPdf {
   static const double fifty = 50;

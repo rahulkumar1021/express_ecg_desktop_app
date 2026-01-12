@@ -46,6 +46,7 @@ class Images {
       '${_directory}repute_diagnostics_pdf_background.jpg';
   static const pdfBackgroundFirstPage = '${_directory}pdf_background_first_page.jpg';
   static const cancel = '${_directory}cancel_icon.svg';
+  static const ecgImage = '${_directory}ecg_image.png';
 }
 
 class AppWebUrl {

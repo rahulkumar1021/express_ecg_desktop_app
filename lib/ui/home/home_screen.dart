@@ -2,14 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/extension_imports.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:gap/gap.dart';
-import 'package:loop_page_view/loop_page_view.dart';
 
 import '../../bloc/home/home_bloc.dart';
 import '../../bloc/home/home_contract.dart';
 import '../../core/constants.dart';
-import '../../core/utils/transition_duration.dart';
 import '../../core/utils/utils_import.dart';
 import '../../localization/app_localization.dart';
 import '../common/app_inkwell.dart';
@@ -74,7 +71,8 @@ class _HomeScreenState extends BaseState<HomeBloc, HomeScreen> {
         _navigateScreen(
             target: screen.target, screenName: const RegisteredPatientScreen());
       case AppRoutes.patientsReportsScreen:
-        _navigateScreen(target: screen.target, screenName: const ReportedPatientScreen());
+        _navigateScreen(
+            target: screen.target, screenName: const ReportedPatientScreen());
       case AppRoutes.logoutConfirmationDialog:
         _presentSignOutConfirmationDialog();
     }
@@ -93,18 +91,10 @@ class _HomeScreenState extends BaseState<HomeBloc, HomeScreen> {
     );
   }
 
-  void _navigateScreen({required screenName, required String target}) async {
-    bloc.add(TimerDisposeEvent());
-    await navigatorKey.currentContext?.push(
-        settings: RouteSettings(name: target),
-        builder: (context) => screenName);
-    bloc.add(TimerStartEvent());
-  }
-
-  void dependOnInheritedWidgetOfExactType() {
-    bloc.add(DisposeEvent());
-    super.dispose();
-  }
+  void _navigateScreen({required screenName, required String target}) async =>
+      navigatorKey.currentContext?.push(
+          settings: RouteSettings(name: target),
+          builder: (context) => screenName);
 
   @override
   Widget build(BuildContext context) {
@@ -119,8 +109,7 @@ class _HomeScreenState extends BaseState<HomeBloc, HomeScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.logout, color: Colors.white),
-            onPressed: () =>
-              bloc.add(LogoutConfirmationEvent()),
+            onPressed: () => bloc.add(LogoutConfirmationEvent()),
           ),
         ],
       ),
@@ -160,175 +149,52 @@ class _DesktopHomeContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
     return Container(
-      color: AppColors.backgroundColor,
-      child: SingleChildScrollView(
-        child: Container(
-          constraints:
-              BoxConstraints(minHeight: screenHeight - Dimens.container2xSmall),
-          child: Column(
-            children: [
-              Padding(
-                padding: EdgeInsets.symmetric(
-                    horizontal: screenWidth * 0.01,
-                    vertical: Dimens.spaceLarge),
-                child: Column(
-                  children: [
-                    _HeroSection(bloc: bloc),
-                    const Gap(Dimens.button2xLarge),
-                    _ActionCardsSection(bloc: bloc),
-                    const Gap(Dimens.button2xLarge),
-                    _SupportSection(bloc: bloc)
-                  ],
-                ),
-              )
-            ],
-          ),
+      color: AppColors.greyShade,
+      child: Padding(
+        padding: const EdgeInsets.all(Dimens.spaceLarge),
+        child: Column(
+          children: [
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: _HomeImageItem(bloc: bloc),
+                  ),
+                  const Gap(Dimens.spaceLarge),
+                  Expanded(
+                    flex: 1,
+                    child: _ActionCardsSection(bloc: bloc),
+                  ),
+                ],
+              ),
+            ),
+            const Gap(Dimens.spaceLarge),
+            _SupportSection(bloc: bloc),
+          ],
         ),
       ),
     );
   }
 }
 
-class _HeroSection extends StatelessWidget {
+class _HomeImageItem extends StatelessWidget {
   final HomeBloc bloc;
 
-  const _HeroSection({required this.bloc});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(flex: 3, child: _DesktopImageSlider(bloc: bloc)),
-        const Gap(Dimens.space4xLarge),
-        Expanded(
-          flex: 2,
-          child: _GradientCard(
-            height: Dimens.containerLarge,
-            gradient: [
-              AppColors.registerPatientContainerColor,
-              AppColors.registerPatientContainerColor.withValues(alpha: 0.8),
-            ],
-            onTap: () => bloc.add(RegisterPatientTapEvent()),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const _CircularIconButton(
-                    icon: Images.rightArrow,
-                    iconColor: AppColors.primaryBlue2,
-                    backgroundColor: AppColors.white),
-                const Gap(Dimens.spaceLarge),
-                Text(
-                    AppLocalization.currentLocalization()
-                        .registerYourPatientHere,
-                    textAlign: TextAlign.center,
-                    style: AppFontTextStyles.textStyleBold().copyWith(
-                        fontSize: Dimens.fontSizeTwenty,
-                        color: AppColors.homeScreenText,
-                        height: 1.4)),
-                const Gap(Dimens.radiusXMedium),
-                Text(
-                  AppLocalization.currentLocalization()
-                      .quickAndEasyPatientRegistration,
-                  textAlign: TextAlign.center,
-                  style: AppFontTextStyles.textStyleMedium().copyWith(
-                      fontSize: Dimens.fontSizeFourteen,
-                      color: AppColors.homeScreenText.withValues(alpha: 0.8)),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _DesktopImageSlider extends StatelessWidget {
-  final HomeBloc bloc;
-
-  const _DesktopImageSlider({required this.bloc});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _ShadowContainer(
-          height: Dimens.containerLarge,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(Dimens.radiusXMedium),
-            child: LoopPageView.builder(
-              controller: bloc.state.scrollController,
-              itemCount: bloc.sliderItems.length,
-              allowImplicitScrolling: true,
-              reverse: false,
-              itemBuilder: (context, index) => _SliderItem(
-                  sliderItem: bloc.sliderItems[index],
-                  onTap: (sliderItem) =>
-                      bloc.add(ImageTappedEvent(sliderItem: sliderItem))),
-              onPageChanged: (index) =>
-                  bloc.add(CurrentIndexEvent(index: index)),
-            ),
-          ),
-        ),
-        const Gap(Dimens.radiusXMedium),
-        Center(
-            child: _DotsIndicator(
-                items: bloc.sliderItems,
-                currentIndex: bloc.state.currentIndex)),
-      ],
-    );
-  }
-}
-
-class _SliderItem extends StatelessWidget {
-  final SliderItem sliderItem;
-  final Function(SliderItem) onTap;
-
-  const _SliderItem({
-    required this.sliderItem,
-    required this.onTap,
-  });
+  const _HomeImageItem({required this.bloc});
 
   @override
   Widget build(BuildContext context) {
     return AppInkWell(
-      onTap: () => onTap(sliderItem),
+      onTap: () => bloc.add(ImageTappedEvent()),
       child: ClipRRect(
-          borderRadius: BorderRadius.circular(Dimens.radiusXMedium),
-          child: SvgPicture.asset(sliderItem.imagePath, fit: BoxFit.fitWidth)),
-    );
-  }
-}
-
-class _DotsIndicator extends StatelessWidget {
-  final List<SliderItem> items;
-  final int currentIndex;
-
-  const _DotsIndicator({required this.items, required this.currentIndex});
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(
-        items.length,
-        (index) => AnimatedContainer(
-            duration: TransitionDuration.deBounceTimer,
-            margin: const EdgeInsets.symmetric(horizontal: Dimens.space4xSmall),
-            width:
-                index == currentIndex ? Dimens.spaceLarge : Dimens.space2xSmall,
-            height: Dimens.space2xSmall,
-            decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(Dimens.space4xSmall),
-                color: index == currentIndex
-                    ? AppColors.primaryBlue1
-                    : AppColors.secondaryGrey3)),
+        borderRadius: BorderRadius.circular(Dimens.radiusXMedium),
+        child: Image.asset(
+          Images.ecgImage,
+          fit: BoxFit.fitWidth,
+        ),
       ),
     );
   }
@@ -341,31 +207,43 @@ class _ActionCardsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
       children: [
         Expanded(
           child: _ActionCard(
-              title: HomeScreenContainer.captureECG.homeContainerTitleText,
-              subtitle:
-                  AppLocalization.currentLocalization().captureAndAnalyzeData,
-              icon: Images.lightCaptureECGContainer,
-              gradient: [
-                AppColors.orange,
-                AppColors.orange.withValues(alpha: 0.8)
-              ],
-              onTap: () => bloc.add(HomeContainerTapEvent(
-                  homeScreenContainerOption: HomeScreenContainer.captureECG))),
+            title: HomeScreenContainer.registration.homeContainerTitleText,
+            subtitle: AppLocalization.currentLocalization()
+                .quickAndEasyPatientRegistration,
+            icon: Images.rightArrow,
+            gradient: [AppColors.primaryBlue2, AppColors.primaryBlue1],
+            onTap: () => bloc.add(HomeContainerTapEvent(
+                homeScreenContainerOption: HomeScreenContainer.registration)),
+          ),
         ),
         const Gap(Dimens.spaceLarge),
         Expanded(
           child: _ActionCard(
-              title: HomeScreenContainer.patients.homeContainerTitleText,
-              subtitle:
-                  AppLocalization.currentLocalization().viewPatientReports,
-              icon: Images.lightPatientsContainer,
-              gradient: [AppColors.primaryBlue2, AppColors.primaryBlue1],
-              onTap: () => bloc.add(HomeContainerTapEvent(
-                  homeScreenContainerOption: HomeScreenContainer.patients))),
+            title: HomeScreenContainer.captureECG.homeContainerTitleText,
+            subtitle: AppLocalization.currentLocalization().captureAndAnalyzeData,
+            icon: Images.lightCaptureECGContainer,
+            gradient: [
+              AppColors.orange,
+              AppColors.orange.withValues(alpha: 0.8)
+            ],
+            onTap: () => bloc.add(HomeContainerTapEvent(
+                homeScreenContainerOption: HomeScreenContainer.captureECG)),
+          ),
+        ),
+        const Gap(Dimens.spaceLarge),
+        Expanded(
+          child: _ActionCard(
+            title: HomeScreenContainer.patients.homeContainerTitleText,
+            subtitle: AppLocalization.currentLocalization().viewPatientReports,
+            icon: Images.lightPatientsContainer,
+            gradient: [AppColors.primaryBlue2, AppColors.primaryBlue1],
+            onTap: () => bloc.add(HomeContainerTapEvent(
+                homeScreenContainerOption: HomeScreenContainer.patients)),
+          ),
         ),
       ],
     );
@@ -390,7 +268,6 @@ class _ActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _GradientCard(
-      height: Dimens.containerSmall,
       gradient: gradient,
       onTap: onTap,
       shadowColor: gradient.first.withValues(alpha: 0.3),
@@ -407,10 +284,12 @@ class _ActionCard extends StatelessWidget {
                 fontSize: Dimens.fontSizeEighteen, color: AppColors.white),
           ),
           const Gap(Dimens.space2xSmall),
-          Text(subtitle,
-              textAlign: TextAlign.center,
-              style: AppFontTextStyles.textStyleMedium()
-                  .copyWith(color: AppColors.white)),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: AppFontTextStyles.textStyleMedium()
+                .copyWith(color: AppColors.white),
+          ),
         ],
       ),
     );
@@ -426,7 +305,7 @@ class _SupportSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.textFieldColor,
+        color: AppColors.grey,
         borderRadius: BorderRadius.circular(Dimens.radiusXMedium),
         boxShadow: [
           BoxShadow(
@@ -443,7 +322,7 @@ class _SupportSection extends StatelessWidget {
               Expanded(
                 child: _SupportButton(
                     title:
-                        '${SupportButton.technicalSupport.supportButtonText} : ${AppConstants.technicalSupportNumber}',
+                    '${SupportButton.technicalSupport.supportButtonText} : ${AppConstants.technicalSupportNumber}',
                     color: AppColors.primaryBlue2,
                     borderRadius: const BorderRadius.only(
                         bottomLeft: Radius.circular(Dimens.radiusXMedium))),
@@ -451,7 +330,7 @@ class _SupportSection extends StatelessWidget {
               Expanded(
                 child: _SupportButton(
                     title:
-                        '${SupportButton.customerSupport.supportButtonText} : ${AppConstants.customerSupportNumber}',
+                    '${SupportButton.customerSupport.supportButtonText} : ${AppConstants.customerSupportNumber}',
                     color: AppColors.primaryBlue1,
                     borderRadius: const BorderRadius.only(
                         bottomRight: Radius.circular(Dimens.radiusXMedium))),
@@ -536,14 +415,12 @@ class _SupportButton extends StatelessWidget {
 }
 
 class _GradientCard extends StatelessWidget {
-  final double height;
   final List<Color> gradient;
   final VoidCallback onTap;
   final Widget child;
   final Color? shadowColor;
 
   const _GradientCard({
-    required this.height,
     required this.gradient,
     required this.onTap,
     required this.child,
@@ -555,7 +432,7 @@ class _GradientCard extends StatelessWidget {
     return AppInkWell(
       onTap: onTap,
       child: Container(
-        height: height,
+        width: double.maxFinite,
         decoration: BoxDecoration(
           gradient: LinearGradient(
               colors: gradient,
@@ -572,67 +449,6 @@ class _GradientCard extends StatelessWidget {
         ),
         child: Padding(
             padding: const EdgeInsets.all(Dimens.space4xLarge), child: child),
-      ),
-    );
-  }
-}
-
-class _ShadowContainer extends StatelessWidget {
-  final double height;
-  final Widget child;
-
-  const _ShadowContainer({
-    required this.height,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(Dimens.radiusXMedium),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.black.withValues(alpha: 0.1),
-            blurRadius: Dimens.space3xMedium,
-            offset: const Offset(0, Dimens.space2xSmall),
-          ),
-        ],
-      ),
-      child: child,
-    );
-  }
-}
-
-class _CircularIconButton extends StatelessWidget {
-  final String icon;
-  final Color iconColor;
-  final Color backgroundColor;
-
-  const _CircularIconButton({
-    required this.icon,
-    required this.iconColor,
-    required this.backgroundColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: Dimens.navigationBarHeight,
-      height: Dimens.navigationBarHeight,
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-              color: AppColors.black.withValues(alpha: 0.1),
-              blurRadius: Dimens.space3xSmall,
-              offset: const Offset(0, Dimens.space4xSmall)),
-        ],
-      ),
-      child: Center(
-        child: AppSvgIcon(icon, color: iconColor, height: Dimens.space4xLarge),
       ),
     );
   }

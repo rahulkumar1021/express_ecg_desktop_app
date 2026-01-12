@@ -2,7 +2,7 @@
 
 enum TextFieldSuffixIconType { cancel, showObscureText, hideObscureText }
 
-enum HomeScreenContainer { captureECG, patients }
+enum HomeScreenContainer { registration,captureECG, patients }
 
 enum SupportButton { technicalSupport, customerSupport }
 

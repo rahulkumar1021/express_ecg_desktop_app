@@ -48,7 +48,9 @@ extension LoginTextFieldEnumExtention on LoginTextFieldEnum {
 extension HomeScreenContainerExtension on HomeScreenContainer {
   String get homeContainerTitleText {
     switch (this) {
-      case HomeScreenContainer.captureECG:
+      case HomeScreenContainer.registration:
+        return AppLocalization.currentLocalization().registerYourPatientHere;
+        case HomeScreenContainer.captureECG:
         return AppLocalization.currentLocalization().captureECG;
       case HomeScreenContainer.patients:
         return AppLocalization.currentLocalization().patients;

@@ -74,21 +74,51 @@ class SaveEcgBloc extends BaseBloc<SaveEcgEvent, SaveEcgData> {
 
   Future<void> _saveFilesToDownloads(PatientDataHive userData) async {
     try {
-      Directory? downloadsDir;
+      Directory appDir;
+
       if (Platform.isWindows) {
-        final userProfile = Platform.environment['USERPROFILE'];
-        if (userProfile != null) {
-          downloadsDir = Directory(path.join(userProfile, 'Downloads'));
+        // Windows: C:\Program Files\ExpressECG
+        appDir = Directory('C:\\Program Files\\ExpressECG');
+      } else if (Platform.isAndroid) {
+        // Android: /storage/emulated/0/Download/ExpressECG
+        final downloadsDir = Directory('/storage/emulated/0/Download');
+        if (!await downloadsDir.exists()) {
+          // Fallback to external storage
+          final externalDir = await getExternalStorageDirectory();
+          if (externalDir == null) {
+            throw Exception('External storage not found');
+          }
+          appDir = Directory(path.join(externalDir.path, 'ExpressECG'));
+        } else {
+          appDir = Directory(path.join(downloadsDir.path, 'ExpressECG'));
         }
+      } else if (Platform.isIOS) {
+        // iOS: App Documents directory/ExpressECG
+        final documentsDir = await getApplicationDocumentsDirectory();
+        appDir = Directory(path.join(documentsDir.path, 'ExpressECG'));
+      } else if (Platform.isMacOS) {
+        // macOS: ~/Documents/ExpressECG
+        final documentsDir = await getApplicationDocumentsDirectory();
+        appDir = Directory(path.join(documentsDir.path, 'ExpressECG'));
+      } else if (Platform.isLinux) {
+        // Linux: ~/Documents/ExpressECG
+        final documentsDir = await getApplicationDocumentsDirectory();
+        appDir = Directory(path.join(documentsDir.path, 'ExpressECG'));
       } else {
-        downloadsDir = await getDownloadsDirectory();
+        // Fallback for other platforms
+        final documentsDir = await getApplicationDocumentsDirectory();
+        appDir = Directory(path.join(documentsDir.path, 'ExpressECG'));
       }
 
-      if (downloadsDir == null || !await downloadsDir.exists()) {
-        throw Exception('Downloads directory not found');
+      // Create ExpressECG folder if it doesn't exist
+      if (!await appDir.exists()) {
+        await appDir.create(recursive: true);
       }
+
+      // Create patient folder name
       final now = DateTime.now();
       final dateStr = '${now.day.toString().padLeft(2, '0')}-${now.month.toString().padLeft(2, '0')}-${now.year}';
+      final timeStr = '${now.hour.toString().padLeft(2, '0')}-${now.minute.toString().padLeft(2, '0')}-${now.second.toString().padLeft(2, '0')}';
       final fName = userData.fName?.trim() ?? '';
       final lName = userData.lName?.trim() ?? '';
       final nameParts = [fName, lName].where((name) => name.isNotEmpty).toList();
@@ -96,26 +126,44 @@ class SaveEcgBloc extends BaseBloc<SaveEcgEvent, SaveEcgData> {
           ? nameParts.join('_').replaceAll(' ', '_')
           : 'patient';
 
-      final folderName = '${patientName}_$dateStr';
-      final patientFolder = Directory(path.join(downloadsDir.path, folderName));
+      final folderName = '${patientName}_${dateStr}_$timeStr';
+      final patientFolder = Directory(path.join(appDir.path, folderName));
+
+      // Create patient folder if it doesn't exist
       if (!await patientFolder.exists()) {
         await patientFolder.create(recursive: true);
       }
+
       final baseFileName = patientName;
+
+      // Save ECG image
       final imageFile = File(path.join(patientFolder.path, '$baseFileName.jpg'));
       await imageFile.writeAsBytes(state.ecgImge);
+
+      // Save measurements text file
       final textContent = _createMeasurementsText(userData);
       final textFile = File(path.join(patientFolder.path, '${baseFileName}_MS.txt'));
       await textFile.writeAsString(textContent);
+
+      // Save raw ECG data
       final integerValues = state.rawEcg.map((line) {
         return line.split(',').map((value) {
           return double.parse(value.trim()).toInt().toString();
         }).join(',');
       }).toList();
-      final rawFile =
-      File(path.join(patientFolder.path, '${baseFileName}_RAW_ECG.txt'));
+      final rawFile = File(path.join(patientFolder.path, '${baseFileName}_RAW_ECG.txt'));
       await rawFile.writeAsString(integerValues.join('\n'));
-      debugPrint('Files saved to: ${patientFolder.path}');
+
+      // Get platform name for debug message
+      String platformName = '';
+      if (Platform.isWindows) platformName = 'Windows';
+      else if (Platform.isAndroid) platformName = 'Android';
+      else if (Platform.isIOS) platformName = 'iOS';
+      else if (Platform.isMacOS) platformName = 'macOS';
+      else if (Platform.isLinux) platformName = 'Linux';
+      else platformName = 'Unknown';
+
+      debugPrint('[$platformName] Files saved to: ${patientFolder.path}');
     } catch (e) {
       debugPrint('Error saving files: $e');
       rethrow;
