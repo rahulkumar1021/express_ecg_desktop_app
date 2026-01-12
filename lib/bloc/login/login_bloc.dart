@@ -22,7 +22,7 @@ class LoginBloc extends BaseBloc<LoginEvent, LoginData> {
 
   static LoginData get initState => (LoginDataBuilder()
     ..state = ScreenState.content
-    ..emailController = TextEditingController()
+    ..userNameController = TextEditingController()
     ..passwordController = TextEditingController()
     ..isButtonLoading = false
     ..useNameError = ''
@@ -33,16 +33,15 @@ class LoginBloc extends BaseBloc<LoginEvent, LoginData> {
   final HiveService _hiveService;
 
   void _initLoginEvent(_, __) {
-    // Pre-fill email from stored credentials
     final storedEmail = _userService.storedEmail;
     if (storedEmail.isNotEmpty) {
-      state.emailController.text = storedEmail;
+      state.userNameController.text = storedEmail;
     }
   }
 
   void _textChangeEvent(TextChangeEvent event, __) {
     switch (event.loginTextFieldEnum) {
-      case LoginTextFieldEnum.email:
+      case LoginTextFieldEnum.userName:
         return add(
           UpdateLoginState(
             state.rebuild(
@@ -64,7 +63,7 @@ class LoginBloc extends BaseBloc<LoginEvent, LoginData> {
   Future<void> _loginButtonTapEvent(_, __) async {
     if (_isValidData()) {
       try {
-        final email = state.emailController.text.trim();
+        final email = state.userNameController.text.trim();
         final password = state.passwordController.text;
 
         final isValid = await _hiveService.validateUser(
@@ -73,17 +72,14 @@ class LoginBloc extends BaseBloc<LoginEvent, LoginData> {
         );
 
         if (isValid) {
-          // Save credentials for next time
           await _userService.saveCredentials(email, password);
           await _userService.setIsLoggedIn(true);
-
           dispatchViewEvent(
             DisplayMessage(
               message: AppLocalization.currentLocalization().loginSuccessToast,
               type: DisplayMessageType.toast,
             ),
           );
-          await Future.delayed(const Duration(milliseconds: 500));
           dispatchViewEvent(NavigateScreen(AppRoutes.homeScreen));
         } else {
           dispatchViewEvent(
@@ -113,19 +109,19 @@ class LoginBloc extends BaseBloc<LoginEvent, LoginData> {
     required LoginTextFieldEnum loginTextFieldEnum,
   }) {
     switch (loginTextFieldEnum) {
-      case LoginTextFieldEnum.email:
-        return state.emailController;
+      case LoginTextFieldEnum.userName:
+        return state.userNameController;
       case LoginTextFieldEnum.password:
         return state.passwordController;
     }
   }
 
   bool _isValidData() {
-    if (_validateData(state.emailController.text)) {
+    if (_validateData(state.userNameController.text)) {
       add(
         UpdateLoginState(
           state.rebuild(
-                (u) => u.useNameError = _validateData(state.emailController.text)
+                (u) => u.useNameError = _validateData(state.userNameController.text)
                 ? AppLocalization.currentLocalization().userNameEmptyToast
                 : '',
           ),
@@ -150,7 +146,7 @@ class LoginBloc extends BaseBloc<LoginEvent, LoginData> {
   }
 
   String getErrorText(LoginTextFieldEnum loginTextFieldType) =>
-      loginTextFieldType == LoginTextFieldEnum.email
+      loginTextFieldType == LoginTextFieldEnum.userName
           ? state.useNameError
           : state.passwordError;
 

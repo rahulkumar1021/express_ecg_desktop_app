@@ -25,6 +25,6 @@ enum PatientRegistrationEventType {
   mobileNumberChanged,
 }
 
-enum LoginTextFieldEnum { email, password }
+enum LoginTextFieldEnum { userName, password }
 
 enum SharedPreferenceStore { IS_USER_LOGGED_IN, USER_DETAILS}

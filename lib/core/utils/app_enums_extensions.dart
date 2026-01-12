@@ -36,8 +36,8 @@ extension ImageIcon on TextFieldSuffixIconType {
 extension LoginTextFieldEnumExtention on LoginTextFieldEnum {
   String get title {
     switch (this) {
-      case LoginTextFieldEnum.email:
-        return 'Email';
+      case LoginTextFieldEnum.userName:
+        return 'UserName';
       case LoginTextFieldEnum.password:
         return 'Password';
     }

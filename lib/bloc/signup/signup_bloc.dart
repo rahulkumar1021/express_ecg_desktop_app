@@ -18,10 +18,10 @@ class SignUpBloc extends BaseBloc<SignUpEvent, SignUpData> {
 
   static SignUpData get initState => (SignUpDataBuilder()
         ..state = ScreenState.content
-        ..emailController = TextEditingController()
+        ..userNameController = TextEditingController()
         ..passwordController = TextEditingController()
         ..isLoginButtonLoading = false
-        ..isEmailError = ''
+        ..isUserNameError = ''
         ..isPasswordError = ''
         ..errorMessage = '')
       .build();
@@ -30,8 +30,8 @@ class SignUpBloc extends BaseBloc<SignUpEvent, SignUpData> {
     required LoginTextFieldEnum loginTextFieldEnum,
   }) {
     switch (loginTextFieldEnum) {
-      case LoginTextFieldEnum.email:
-        return state.emailController;
+      case LoginTextFieldEnum.userName:
+        return state.userNameController;
       case LoginTextFieldEnum.password:
         return state.passwordController;
     }
@@ -39,10 +39,10 @@ class SignUpBloc extends BaseBloc<SignUpEvent, SignUpData> {
 
   void _textChangeEvent(TextChangeEvent event, __) {
     switch (event.loginTextFieldEnum) {
-      case LoginTextFieldEnum.email:
+      case LoginTextFieldEnum.userName:
         add(
           UpdateSignUpState(
-            state.rebuild((u) => u..isEmailError = ''),
+            state.rebuild((u) => u..isUserNameError = ''),
           ),
         );
 
@@ -60,7 +60,7 @@ class SignUpBloc extends BaseBloc<SignUpEvent, SignUpData> {
 
     try {
       final success = await _hiveService.addUser(
-        email: state.emailController.text.trim(),
+        email: state.userNameController.text.trim(),
         password: state.passwordController.text.trim(),
       );
 
@@ -71,8 +71,6 @@ class SignUpBloc extends BaseBloc<SignUpEvent, SignUpData> {
             type: DisplayMessageType.toast,
           ),
         );
-
-        await Future.delayed(const Duration(milliseconds: 500));
         dispatchViewEvent(NavigateScreen(AppRoutes.loginScreen));
       } else {
         dispatchViewEvent(
@@ -95,13 +93,13 @@ class SignUpBloc extends BaseBloc<SignUpEvent, SignUpData> {
   }
 
   bool _isValidData() {
-    final email = state.emailController.text.trim();
+    final email = state.userNameController.text.trim();
     final password = state.passwordController.text.trim();
     if (email.isEmpty) {
       add(
         UpdateSignUpState(
           state.rebuild(
-            (u) => u.isEmailError =
+            (u) => u.isUserNameError =
                 AppLocalization.currentLocalization().userNameEmptyToast,
           ),
         ),
@@ -124,7 +122,7 @@ class SignUpBloc extends BaseBloc<SignUpEvent, SignUpData> {
   }
 
   String getErrorText(LoginTextFieldEnum type) =>
-      type == LoginTextFieldEnum.email
-          ? state.isEmailError
+      type == LoginTextFieldEnum.userName
+          ? state.isUserNameError
           : state.isPasswordError;
 }

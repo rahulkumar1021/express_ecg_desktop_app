@@ -3,6 +3,7 @@ import 'package:flutter_base_architecture_plugin/extension/context_extensions.da
 import 'package:flutter_base_architecture_plugin/extension/navigation_extensions.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:gap/gap.dart';
 
 import '../../bloc/signup/signup_bloc.dart';
@@ -12,7 +13,9 @@ import '../../core/utils/app_enums_extensions.dart';
 import '../../core/utils/colors.dart';
 import '../../core/utils/dimens.dart';
 import '../../core/utils/enum.dart';
+import '../../core/utils/images.dart';
 import '../../core/utils/routes.dart';
+import '../../core/utils/styles.dart';
 import '../../core/utils/toast.dart';
 import '../../localization/app_localization.dart';
 import '../common/app_text_field.dart';
@@ -64,7 +67,7 @@ class _SignUpScreenState extends BaseState<SignUpBloc, SignUpScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.primaryBlue1,
       appBar: CommonAppBar(
         title: AppLocalization.currentLocalization().signUpScreen,
       ),
@@ -109,18 +112,95 @@ class _SignUpContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(Dimens.paddingXMedium),
       child: Column(
         children: [
           const Spacer(),
-          _SignUpTextField(bloc: bloc),
-          const Gap(Dimens.spaceMedium),
-          _SignUpButton(
-            onTap: () => bloc.add(SignUpTapEvent()),
-            isLoading: bloc.state.isLoginButtonLoading ?? false,
+          const _SignUpLogoContent(),
+          const Spacer(),
+          _SignUpContainerContent(bloc: bloc),
+        ],
+      ),
+    );
+  }
+}
+
+class _SignUpLogoContent extends StatelessWidget {
+  const _SignUpLogoContent();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Dimens.spaceLarge),
+      child: Column(
+        children: [
+          SvgPicture.asset(Images.expressECGLogo,height: Dimens.container2xSmall),
+          const Gap(Dimens.spaceSmall),
+          Text(
+            AppLocalization.currentLocalization().ecgServiceAtYourDoorStep,
+            style: AppFontTextStyles.buttonTextStyle().copyWith(
+                fontSize: Dimens.fontSizeTwenty,
+                color: AppColors.white,
+                height: Dimens.textHeight2xLarge),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SignUpContainerContent extends StatelessWidget {
+  final SignUpBloc bloc;
+  const _SignUpContainerContent({required this.bloc});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+        width: double.maxFinite,
+        decoration: ShapeDecoration(
+          color: AppColors.shapeDecorationContainerColor,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(Dimens.radius3xLarge),
+              bottomLeft: Radius.circular(Dimens.radius3xLarge),
+              topRight: Radius.circular(Dimens.radius3xLarge),
+              bottomRight: Radius.circular(Dimens.radius3xLarge),
+            ),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(
+              left: Dimens.radius3xLarge,
+              right: Dimens.radius3xLarge,
+              top: Dimens.radius3xLarge,
+              bottom: Dimens.icon2xSmall),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const _SignUpSectionTitle(),
+              const Gap(Dimens.spaceXLarge),
+              _SignUpTextField(bloc: bloc),
+              const Gap(Dimens.spaceMedium),
+              _SignUpButton(
+                onTap: () => bloc.add(SignUpTapEvent()),
+                isLoading: bloc.state.isLoginButtonLoading ?? false,
+              ),
+            ],
+          ),
+        ));
+  }
+}
+
+class _SignUpSectionTitle extends StatelessWidget {
+  const _SignUpSectionTitle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      AppLocalization.currentLocalization().signUp,
+      style: AppFontTextStyles.textStyleBold().copyWith(
+          fontSize: Dimens.fontSizeTwentyFour,
+          color: AppColors.loginPageLoginTextColor),
     );
   }
 }
@@ -162,6 +242,8 @@ class _CommonTextField extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Dimens.space2xSmall),
       child: AppTextField(
+        backgroundColor: AppColors.white,
+          filled: true,
           errorText: bloc.getErrorText(loginTextFieldEnum),
           isMandatory: true,
           labelText: loginTextFieldEnum.title,
@@ -194,6 +276,7 @@ class _SignUpButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppElevatedButton(
       title: AppLocalization.currentLocalization().signUp,
+      hasBorder: true,
       onTap: onTap,
       isLoading: isLoading,
     );

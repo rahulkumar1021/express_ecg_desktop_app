@@ -15,13 +15,13 @@ abstract class SignUpData implements Built<SignUpData, SignUpDataBuilder> {
 
   String? get errorMessage;
 
-  material.TextEditingController get emailController;
+  material.TextEditingController get userNameController;
 
   material.TextEditingController get passwordController;
 
   bool? get isLoginButtonLoading;
 
-  String get isEmailError;
+  String get isUserNameError;
 
   String get isPasswordError;
 }

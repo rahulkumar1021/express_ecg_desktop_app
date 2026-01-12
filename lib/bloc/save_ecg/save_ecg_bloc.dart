@@ -78,7 +78,7 @@ class SaveEcgBloc extends BaseBloc<SaveEcgEvent, SaveEcgData> {
 
       if (Platform.isWindows) {
         // Windows: C:\Program Files\ExpressECG
-        appDir = Directory('C:\\Program Files\\ExpressECG');
+        appDir = Directory('C:\\ExpressECG');
       } else if (Platform.isAndroid) {
         // Android: /storage/emulated/0/Download/ExpressECG
         final downloadsDir = Directory('/storage/emulated/0/Download');

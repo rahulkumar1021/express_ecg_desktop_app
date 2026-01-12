@@ -15,7 +15,7 @@ abstract class LoginData implements Built<LoginData, LoginDataBuilder> {
 
   String? get errorMessage;
 
-  material.TextEditingController get emailController;
+  material.TextEditingController get userNameController;
 
   material.TextEditingController get passwordController;
 
