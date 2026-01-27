@@ -4,14 +4,13 @@ import 'package:flutter_base_architecture_plugin/extension/navigation_extensions
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:gap/gap.dart';
+import 'package:sizer/sizer.dart';
 
 import '../../bloc/login/login_bloc.dart';
 import '../../bloc/login/login_data.dart';
 import '../../core/constants.dart';
 import '../../core/utils/app_enums_extensions.dart';
 import '../../core/utils/colors.dart';
-import '../../core/utils/dimens.dart';
 import '../../core/utils/enum.dart';
 import '../../core/utils/images.dart';
 import '../../core/utils/routes.dart';
@@ -124,15 +123,21 @@ class _LoginContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(Dimens.paddingXMedium),
-      child: Column(
-        children: [
-          const Spacer(),
-          const _SignUpLogoContent(),
-          const Spacer(),
-          _LoginContainerContent(bloc: bloc),
-        ],
+    return Center(
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.all(2.h),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(height: 2.h),
+              const _SignUpLogoContent(),
+              SizedBox(height: 3.h),
+              _LoginContainerContent(bloc: bloc),
+              SizedBox(height: 2.h),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -144,17 +149,22 @@ class _SignUpLogoContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Dimens.spaceLarge),
+      padding: EdgeInsets.symmetric(vertical: 2.h),
       child: Column(
         children: [
-          SvgPicture.asset(Images.expressECGLogo,height: Dimens.container2xSmall),
-          const Gap(Dimens.spaceSmall),
+          SvgPicture.asset(
+            Images.expressECGLogo,
+            height: 8.h,
+          ),
+          SizedBox(height: 1.5.h),
           Text(
             AppLocalization.currentLocalization().ecgServiceAtYourDoorStep,
+            textAlign: TextAlign.center,
             style: AppFontTextStyles.buttonTextStyle().copyWith(
-                fontSize: Dimens.fontSizeTwenty,
-                color: AppColors.white,
-                height: Dimens.textHeight2xLarge),
+              fontSize: 12.sp,
+              color: AppColors.white,
+              height: 1.4,
+            ),
           ),
         ],
       ),
@@ -164,45 +174,42 @@ class _SignUpLogoContent extends StatelessWidget {
 
 class _LoginContainerContent extends StatelessWidget {
   final LoginBloc bloc;
+
   const _LoginContainerContent({required this.bloc});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-        width: double.maxFinite,
-        decoration: ShapeDecoration(
-          color: AppColors.shapeDecorationContainerColor,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(Dimens.radius3xLarge),
-              bottomLeft: Radius.circular(Dimens.radius3xLarge),
-              topRight: Radius.circular(Dimens.radius3xLarge),
-              bottomRight: Radius.circular(Dimens.radius3xLarge),
-            ),
-          ),
+      constraints: BoxConstraints(
+        maxWidth: 90.w,
+      ),
+      decoration: ShapeDecoration(
+        color: AppColors.shapeDecorationContainerColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(3.h),
         ),
-        child: Padding(
-          padding: const EdgeInsets.only(
-              left: Dimens.radius3xLarge,
-              right: Dimens.radius3xLarge,
-              top: Dimens.radius3xLarge,
-              bottom: Dimens.icon2xSmall),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const _LoginSectionTitle(),
-              const Gap(Dimens.spaceXLarge),
-              _LoginTextField(bloc: bloc),
-              const Gap(Dimens.space4xSmall),
-              _LoginButton(
-                isLoading: bloc.state.isButtonLoading,
-                onTap: () => bloc.add(LoginButtonTapEvent()),
-              ),
-              const Gap(Dimens.space2xSmall),
-              _SignUpButton(onTap: () => bloc.add(SignUpButtonTapEvent())),
-            ],
-          ),
-        ));
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(
+          horizontal: 4.w,
+          vertical: 2.h,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const _LoginSectionTitle(),
+            SizedBox(height: 3.h),
+            _LoginTextField(bloc: bloc),
+            SizedBox(height: 1.5.h),
+            _LoginButton(
+              isLoading: bloc.state.isButtonLoading,
+              onTap: () => bloc.add(LoginButtonTapEvent()),
+            ),
+            _SignUpButton(onTap: () => bloc.add(SignUpButtonTapEvent())),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -214,8 +221,9 @@ class _LoginSectionTitle extends StatelessWidget {
     return Text(
       AppLocalization.currentLocalization().login,
       style: AppFontTextStyles.textStyleBold().copyWith(
-          fontSize: Dimens.fontSizeTwentyFour,
-          color: AppColors.loginPageLoginTextColor),
+        fontSize: 14.sp,
+        color: AppColors.loginPageLoginTextColor,
+      ),
     );
   }
 }
@@ -255,7 +263,7 @@ class _CommonTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Dimens.space2xSmall),
+      padding: EdgeInsets.symmetric(vertical: 1.h),
       child: AppTextField(
         errorText: bloc.getErrorText(loginTextFieldEnum),
         isMandatory: true,
@@ -286,10 +294,13 @@ class _LoginButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppElevatedButton(
-      title: AppLocalization.currentLocalization().login,
-      isLoading: isLoading,
-      onTap: onTap,
+    return SizedBox(
+      width: double.infinity,
+      child: AppElevatedButton(
+        title: AppLocalization.currentLocalization().login,
+        isLoading: isLoading,
+        onTap: onTap,
+      ),
     );
   }
 }

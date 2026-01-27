@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/extension_imports.dart';
-import 'package:gap/gap.dart';
+import 'package:sizer/sizer.dart';
 
 import '../../bloc/registered_patient/registered_patient_bloc.dart';
 import '../../bloc/registered_patient/registered_patient_contract.dart';
@@ -50,7 +50,7 @@ class _RegisteredPatientScreenState
             SearchPatientView(
                 textChanged: (String text) =>
                     bloc.add(SearchTextChangesEvent(searchText: text))),
-            const Gap(Dimens.spaceLarge)
+            SizedBox(width: 2.w)
           ],
         ),
         body: SafeArea(

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/extension_imports.dart';
-import 'package:gap/gap.dart';
+import 'package:sizer/sizer.dart';
 
 import '../../bloc/reported_patient/reported_patient_bloc.dart';
 import '../../bloc/reported_patient/reported_patient_contract.dart';
@@ -49,7 +49,7 @@ class _ReportedPatientScreenState
             SearchPatientView(
                 textChanged: (String text) =>
                     bloc.add(SearchTextChangesEvent(searchText: text))),
-            const Gap(Dimens.spaceLarge)
+            SizedBox(width: 2.w)
           ],
         ),
         body: SafeArea(
@@ -164,7 +164,7 @@ class _ReportedPatientListView extends StatelessWidget {
   @override
   Widget build(_) {
     return Padding(
-      padding: const EdgeInsets.all(Dimens.padding2xSmall),
+      padding: EdgeInsets.all(1.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -177,24 +177,18 @@ class _ReportedPatientListView extends StatelessWidget {
             onEndCalenderViewTap: () =>
                 bloc.add(DateTapEvent(isStartDate: false)),
           ),
-          Visibility(
-              visible: !bloc.state.reportedPatientList
-                  .any((ipdData) => ipdData.isVisible),
-              child: const Spacer()),
-          bloc.state.reportedPatientList.any((ipdData) => ipdData.isVisible)
-              ? PatientListView(
-                  patientData: bloc.state.reportedPatientList,
-                  onPatientTap: (PatientDataHive patientDataHive) => bloc.add(
-                      OnPatientTapEvent(reportedPatientData: patientDataHive)),
-                  onRemovePatient: (PatientDataHive patientDataHive) =>
-                      bloc.add(RemovePatientEvent(
-                          offlinePatientData: patientDataHive)),
-                  isRegisteredPatient: false)
-              : const EmptyDataContent(),
-          Visibility(
-              visible: !bloc.state.reportedPatientList
-                  .any((ipdData) => ipdData.isVisible),
-              child: const Spacer()),
+          Expanded(
+            child: bloc.state.reportedPatientList.any((ipdData) => ipdData.isVisible)
+                ? PatientListView(
+                patientData: bloc.state.reportedPatientList,
+                onPatientTap: (PatientDataHive patientDataHive) => bloc.add(
+                    OnPatientTapEvent(reportedPatientData: patientDataHive)),
+                onRemovePatient: (PatientDataHive patientDataHive) =>
+                    bloc.add(RemovePatientEvent(
+                        offlinePatientData: patientDataHive)),
+                isRegisteredPatient: false)
+                : const EmptyDataContent(),
+          ),
         ],
       ),
     );

@@ -200,7 +200,8 @@ abstract class DimensPdf {
   static const double fifteen = 15;
   static const double ecgImageHeight = 375;
   static const double listViewHeight = 315;
-  static const double sixty = 62;
+  static const double sixty = 60;
+  static const double sixtyFive = 65;
   static const double seventy = 70;
   static const double oneFifty = 150;
   static const double ten = 10;

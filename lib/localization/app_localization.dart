@@ -253,4 +253,10 @@ abstract class AppLocalization extends BaseLocalization {
   String get invalidCredentialsToast;
 
   String get areYouSureYouWantToLogOut;
+
+  String get systolic;
+
+  String get diastolic;
+
+  String get spo2;
 }

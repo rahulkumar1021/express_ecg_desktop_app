@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+
 import '../../core/constants.dart';
 import '../../core/utils/htmls.dart';
 import '../../core/utils/regexp.dart';
@@ -147,10 +149,13 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
     // _uploadECGService.image = ecgImageBytes;
     // _uploadECGService.measurementsModel = state.measurementsModel;
     add(DisconnectPort());
-    dispatchViewEvent(NavigateScreen(AppRoutes.uploadECG,   data: {
-      'image': ecgImageBytes,
-      'rawEcg': _generatedSampleBuffer,
-    },));
+    dispatchViewEvent(NavigateScreen(
+      AppRoutes.uploadECG,
+      data: {
+        'image': ecgImageBytes,
+        'rawEcg': _generatedSampleBuffer,
+      },
+    ));
   }
 
   Uint8List _convertBase64Image(String base64String) =>
@@ -179,7 +184,7 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   }
 
   void _generateECGEvent(_, __) async {
-    _generatedSampleBuffer.clear();   // ✅ clear old samples
+    _generatedSampleBuffer.clear(); // ✅ clear old samples
 
     add(UpdateECGCaptureState(state.rebuild((updates) => updates
       ..state = ScreenState.loading

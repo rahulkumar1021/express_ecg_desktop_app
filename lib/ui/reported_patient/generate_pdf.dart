@@ -45,7 +45,7 @@ Future<File> generatePDF({required PatientDataHive patientData}) async {
                           pw.Text(
                             '${patientData.fName} ${patientData.mName != null ? '${patientData.mName} ' : ''}${patientData.lName}',
                             style: const pw.TextStyle(
-                              fontSize: Dimens.fontSizeTwelve,
+                              fontSize: Dimens.fontSizeTen,
                             ),
                           ),
                           pw.SizedBox(height: DimensPdf.three),
@@ -106,7 +106,7 @@ ${AppLocalization.currentLocalization().reportedOn} ${DateFormat(DateConstants.s
                         padding: const pw.EdgeInsets.symmetric(
                             horizontal: DimensPdf.eight),
                       ),
-                pw.SizedBox(height: DimensPdf.fiftyEight),
+                pw.SizedBox(height: DimensPdf.sixty),
                 _commonRow(
                     value1: patientData.pr ?? '-',
                     value2: patientData.qt ?? '-',
@@ -121,7 +121,12 @@ ${AppLocalization.currentLocalization().reportedOn} ${DateFormat(DateConstants.s
                     value1: patientData.rr ?? '-',
                     value2: patientData.qrs ?? '-',
                     value3: patientData.txis ?? '-'),
-                pw.SizedBox(height: DimensPdf.oneTwentyTwo),
+                pw.SizedBox(height: DimensPdf.fiftyFour),
+                _commonRow(
+                    value1: patientData.systolic ?? '120',
+                    value2: patientData.diastolic ?? '80',
+                    value3: patientData.spo2 ?? '50'),
+                pw.SizedBox(height: DimensPdf.sixtyFive),
                 pw.Container(
                     width: double.infinity,
                     padding: const pw.EdgeInsets.only(left: DimensPdf.three55),

@@ -23,6 +23,9 @@ enum PatientRegistrationEventType {
   age,
   addressChanged,
   mobileNumberChanged,
+  systolic,
+  diastolic,
+  spo2
 }
 
 enum LoginTextFieldEnum { userName, password }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/extension_imports.dart';
-import 'package:gap/gap.dart';
+import 'package:sizer/sizer.dart';
 
 import '../../bloc/home/home_bloc.dart';
 import '../../bloc/home/home_contract.dart';
@@ -83,7 +83,7 @@ class _HomeScreenState extends BaseState<HomeBloc, HomeScreen> {
       context: context,
       builder: (BuildContext context) => ConfirmationAlertDialog(
         message:
-        AppLocalization.currentLocalization().areYouSureYouWantToLogOut,
+            AppLocalization.currentLocalization().areYouSureYouWantToLogOut,
         positiveButtonTitle: AppLocalization.currentLocalization().yes,
         negativeButtonTitle: AppLocalization.currentLocalization().no,
         onPositiveTap: () => bloc.add(LogoutEvent()),
@@ -108,7 +108,7 @@ class _HomeScreenState extends BaseState<HomeBloc, HomeScreen> {
         hideLeading: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout, color: Colors.white),
+            icon: Icon(Icons.logout, color: Colors.white, size: 3.h),
             onPressed: () => bloc.add(LogoutConfirmationEvent()),
           ),
         ],
@@ -152,7 +152,7 @@ class _DesktopHomeContent extends StatelessWidget {
     return Container(
       color: AppColors.greyShade,
       child: Padding(
-        padding: const EdgeInsets.all(Dimens.spaceLarge),
+        padding: EdgeInsets.all(2.h),
         child: Column(
           children: [
             Expanded(
@@ -163,7 +163,7 @@ class _DesktopHomeContent extends StatelessWidget {
                     flex: 2,
                     child: _HomeImageItem(bloc: bloc),
                   ),
-                  const Gap(Dimens.spaceLarge),
+                  SizedBox(width: 2.h),
                   Expanded(
                     flex: 1,
                     child: _ActionCardsSection(bloc: bloc),
@@ -171,7 +171,7 @@ class _DesktopHomeContent extends StatelessWidget {
                 ],
               ),
             ),
-            const Gap(Dimens.spaceLarge),
+            SizedBox(height: 2.h),
             _SupportSection(bloc: bloc),
           ],
         ),
@@ -190,7 +190,7 @@ class _HomeImageItem extends StatelessWidget {
     return AppInkWell(
       onTap: () => bloc.add(ImageTappedEvent()),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(Dimens.radiusXMedium),
+        borderRadius: BorderRadius.circular(2.h),
         child: Image.asset(
           Images.ecgImage,
           fit: BoxFit.fitWidth,
@@ -220,11 +220,12 @@ class _ActionCardsSection extends StatelessWidget {
                 homeScreenContainerOption: HomeScreenContainer.registration)),
           ),
         ),
-        const Gap(Dimens.spaceLarge),
+        SizedBox(height: 2.h),
         Expanded(
           child: _ActionCard(
             title: HomeScreenContainer.captureECG.homeContainerTitleText,
-            subtitle: AppLocalization.currentLocalization().captureAndAnalyzeData,
+            subtitle:
+                AppLocalization.currentLocalization().captureAndAnalyzeData,
             icon: Images.lightCaptureECGContainer,
             gradient: [
               AppColors.orange,
@@ -234,7 +235,7 @@ class _ActionCardsSection extends StatelessWidget {
                 homeScreenContainerOption: HomeScreenContainer.captureECG)),
           ),
         ),
-        const Gap(Dimens.spaceLarge),
+        SizedBox(height: 2.h),
         Expanded(
           child: _ActionCard(
             title: HomeScreenContainer.patients.homeContainerTitleText,
@@ -274,21 +275,24 @@ class _ActionCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          AppSvgIcon(icon,
-              height: Dimens.button2xLarge, color: AppColors.white),
-          const Gap(Dimens.radiusXMedium),
+          AppSvgIcon(icon, height: 6.h, color: AppColors.white),
+          SizedBox(height: 1.5.h),
           Text(
             title,
             textAlign: TextAlign.center,
             style: AppFontTextStyles.textStyleBold().copyWith(
-                fontSize: Dimens.fontSizeEighteen, color: AppColors.white),
+              fontSize: 12.sp,
+              color: AppColors.white,
+            ),
           ),
-          const Gap(Dimens.space2xSmall),
+          SizedBox(height: 0.5.h),
           Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: AppFontTextStyles.textStyleMedium()
-                .copyWith(color: AppColors.white),
+            style: AppFontTextStyles.textStyleMedium().copyWith(
+              fontSize: 10.sp,
+              color: AppColors.white,
+            ),
           ),
         ],
       ),
@@ -306,12 +310,13 @@ class _SupportSection extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.grey,
-        borderRadius: BorderRadius.circular(Dimens.radiusXMedium),
+        borderRadius: BorderRadius.circular(2.h),
         boxShadow: [
           BoxShadow(
-              color: AppColors.black.withValues(alpha: 0.05),
-              blurRadius: Dimens.space3xMedium,
-              offset: const Offset(0, Dimens.space4xSmall)),
+            color: AppColors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: Offset(0, 0.5.h),
+          ),
         ],
       ),
       child: Column(
@@ -321,19 +326,23 @@ class _SupportSection extends StatelessWidget {
             children: [
               Expanded(
                 child: _SupportButton(
-                    title:
-                    '${SupportButton.technicalSupport.supportButtonText} : ${AppConstants.technicalSupportNumber}',
-                    color: AppColors.primaryBlue2,
-                    borderRadius: const BorderRadius.only(
-                        bottomLeft: Radius.circular(Dimens.radiusXMedium))),
+                  title:
+                      '${SupportButton.technicalSupport.supportButtonText} : ${AppConstants.technicalSupportNumber}',
+                  color: AppColors.primaryBlue2,
+                  borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(2.h),
+                  ),
+                ),
               ),
               Expanded(
                 child: _SupportButton(
-                    title:
-                    '${SupportButton.customerSupport.supportButtonText} : ${AppConstants.customerSupportNumber}',
-                    color: AppColors.primaryBlue1,
-                    borderRadius: const BorderRadius.only(
-                        bottomRight: Radius.circular(Dimens.radiusXMedium))),
+                  title:
+                      '${SupportButton.customerSupport.supportButtonText} : ${AppConstants.customerSupportNumber}',
+                  color: AppColors.primaryBlue1,
+                  borderRadius: BorderRadius.only(
+                    bottomRight: Radius.circular(2.h),
+                  ),
+                ),
               ),
             ],
           ),
@@ -347,8 +356,7 @@ class _SupportHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(
-          horizontal: Dimens.container2xSmall, vertical: Dimens.space3xMedium),
+      padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 2.h),
       child: Row(
         children: [
           Expanded(
@@ -358,28 +366,33 @@ class _SupportHeader extends StatelessWidget {
                 Text(
                   AppLocalization.currentLocalization().twentyFourHourSupport,
                   style: AppFontTextStyles.textStyleBold().copyWith(
-                      fontSize: Dimens.fontSizeTwentyFour,
-                      color: AppColors.regularTextColor),
+                    fontSize: 13.sp,
+                    color: AppColors.regularTextColor,
+                  ),
                 ),
-                const Gap(Dimens.space2xSmall),
+                SizedBox(height: 0.5.h),
                 Text(
                   '${AppLocalization.currentLocalization().feelFreeToContactOur} ${AppLocalization.currentLocalization().supportTeamInNeed}',
                   style: AppFontTextStyles.textStyleMedium().copyWith(
-                      fontSize: Dimens.fontSizeSixteen,
-                      color: AppColors.secondaryGrey3,
-                      height: Dimens.borderWidthMedium),
+                    fontSize: 11.sp,
+                    color: AppColors.secondaryGrey3,
+                    height: 1.4,
+                  ),
                 ),
               ],
             ),
           ),
-          const Gap(Dimens.spaceLarge),
+          SizedBox(width: 2.h),
           Container(
-            padding: const EdgeInsets.all(Dimens.space3xMedium),
+            padding: EdgeInsets.all(2.h),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(Dimens.radiusSmall),
+              borderRadius: BorderRadius.circular(1.h),
             ),
-            child: const AppSvgIcon(Images.lightSupportTechnicalIcon,
-                height: Dimens.button5xLarge, color: AppColors.primaryBlue1),
+            child: AppSvgIcon(
+              Images.lightSupportTechnicalIcon,
+              height: 8.h,
+              color: AppColors.primaryBlue1,
+            ),
           ),
         ],
       ),
@@ -401,13 +414,19 @@ class _SupportButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: Dimens.containerHeight,
+      height: 6.h,
       decoration: BoxDecoration(color: color, borderRadius: borderRadius),
       child: Center(
-        child: Text(
-          title,
-          style: AppFontTextStyles.textStyleMedium().copyWith(
-              color: AppColors.white, fontSize: Dimens.fontSizeSixteen),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 2.w),
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: AppFontTextStyles.textStyleMedium().copyWith(
+              color: AppColors.white,
+              fontSize: 11.sp,
+            ),
+          ),
         ),
       ),
     );
@@ -435,20 +454,23 @@ class _GradientCard extends StatelessWidget {
         width: double.maxFinite,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-              colors: gradient,
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight),
-          borderRadius: BorderRadius.circular(Dimens.radiusXMedium),
+            colors: gradient,
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(2.h),
           boxShadow: [
             BoxShadow(
               color: shadowColor ?? AppColors.black.withValues(alpha: 0.1),
-              blurRadius: Dimens.space3xMedium,
-              offset: const Offset(0, Dimens.space2xSmall),
+              blurRadius: 10,
+              offset: Offset(0, 0.5.h),
             ),
           ],
         ),
         child: Padding(
-            padding: const EdgeInsets.all(Dimens.space4xLarge), child: child),
+          padding: EdgeInsets.all(2.h),
+          child: child,
+        ),
       ),
     );
   }

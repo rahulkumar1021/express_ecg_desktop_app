@@ -388,11 +388,22 @@ class AppEnglishLocalization extends AppLocalization {
   String get userAlreadyExistsToast => 'User already exists with this email';
 
   @override
-  String get somethingWentWrongToast => 'Something went wrong. Please try again.';
+  String get somethingWentWrongToast =>
+      'Something went wrong. Please try again.';
 
   @override
-  String get invalidCredentialsToast => 'Invalid email or password. Please try again.';
+  String get invalidCredentialsToast =>
+      'Invalid email or password. Please try again.';
 
   @override
   String get areYouSureYouWantToLogOut => 'Are you sure you want to logout?';
+
+  @override
+  String get diastolic => 'Diastolic';
+
+  @override
+  String get systolic => 'Systolic';
+
+  @override
+  String get spo2 => 'Spo2';
 }

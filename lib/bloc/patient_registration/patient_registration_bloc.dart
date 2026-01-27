@@ -134,6 +134,12 @@ class PatientRegistrationBloc
             u.patientData?.address = event.value.trim();
           case PatientRegistrationEventType.mobileNumberChanged:
             u.patientData?.mobileNumber = event.value.trim();
+            case PatientRegistrationEventType.systolic:
+            u.patientData?.systolic = event.value.trim();
+            case PatientRegistrationEventType.diastolic:
+            u.patientData?.diastolic = event.value.trim();
+            case PatientRegistrationEventType.spo2:
+            u.patientData?.spo2 = event.value.trim();
           case PatientRegistrationEventType.age:
           case PatientRegistrationEventType.dob:
         }

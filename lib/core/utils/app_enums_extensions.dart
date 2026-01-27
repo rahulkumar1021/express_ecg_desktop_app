@@ -88,12 +88,21 @@ extension PatientRegistrationFieldsExtension on PatientRegistrationEventType {
         return AppLocalization.currentLocalization().city;
       case PatientRegistrationEventType.addressChanged:
         return AppLocalization.currentLocalization().address;
+        case PatientRegistrationEventType.systolic:
+        return AppLocalization.currentLocalization().systolic;
+        case PatientRegistrationEventType.diastolic:
+        return AppLocalization.currentLocalization().diastolic;
+        case PatientRegistrationEventType.spo2:
+        return AppLocalization.currentLocalization().spo2;
     }
   }
 
   bool get isMandatory {
     switch (this) {
       case PatientRegistrationEventType.middleNameChanged:
+      case PatientRegistrationEventType.systolic:
+      case PatientRegistrationEventType.diastolic:
+      case PatientRegistrationEventType.spo2:
         return false;
       default:
         return true;
@@ -111,6 +120,9 @@ extension PatientRegistrationFieldsExtension on PatientRegistrationEventType {
       case PatientRegistrationEventType.addressChanged:
         return TextInputType.multiline;
       case PatientRegistrationEventType.mobileNumberChanged:
+      case PatientRegistrationEventType.systolic:
+      case PatientRegistrationEventType.diastolic:
+      case PatientRegistrationEventType.spo2:
       case PatientRegistrationEventType.age:
         return TextInputType.number;
     }
@@ -124,6 +136,9 @@ extension PatientRegistrationFieldsExtension on PatientRegistrationEventType {
       case PatientRegistrationEventType.cityChanged:
         return [FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z\s]'))];
       case PatientRegistrationEventType.mobileNumberChanged:
+      case PatientRegistrationEventType.systolic:
+      case PatientRegistrationEventType.diastolic:
+      case PatientRegistrationEventType.spo2:
       case PatientRegistrationEventType.age:
         return [FilteringTextInputFormatter.digitsOnly];
       default:

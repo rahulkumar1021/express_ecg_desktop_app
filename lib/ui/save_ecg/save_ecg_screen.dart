@@ -5,24 +5,21 @@ import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/extension_imports.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:sizer/sizer.dart';
 
-import 'package:gap/gap.dart';
-
+import '../../api/model/ecg_measurements_model.dart';
 import '../../bloc/save_ecg/save_ecg_bloc.dart';
 import '../../bloc/save_ecg/save_ecg_contract.dart';
-
 import '../../core/constants.dart';
 import '../../core/utils/utils_import.dart';
 import '../../localization/app_localization.dart';
 import '../../service/hive/model/patient_data_hive.dart';
 import '../common/app_loader.dart';
 import '../common/app_toast.dart';
-
 import '../common/buttons/elevated_button.dart';
 import '../common/common_app_bar.dart';
 import '../common/container_decoration.dart';
 import '../full_screen_error/full_screen_error.dart';
-import '../../api/model/ecg_measurements_model.dart';
 import '../home/home_screen.dart';
 
 class SaveEcgScreen extends StatefulWidget {
@@ -30,8 +27,12 @@ class SaveEcgScreen extends StatefulWidget {
   final PatientDataHive patientData;
   final List<String> rawEcg;
 
-  const SaveEcgScreen(
-      {super.key, required this.ecgImage, required this.patientData, required this.rawEcg});
+  const SaveEcgScreen({
+    super.key,
+    required this.ecgImage,
+    required this.patientData,
+    required this.rawEcg,
+  });
 
   @override
   State<SaveEcgScreen> createState() => _SaveEcgScreenState();
@@ -42,7 +43,9 @@ class _SaveEcgScreenState extends BaseState<SaveEcgBloc, SaveEcgScreen> {
   void initState() {
     super.initState();
     bloc.add(InitSaveEcgEvent(
-        ecgImage: widget.ecgImage, patientData: widget.patientData, rawEcg: widget.rawEcg));
+        ecgImage: widget.ecgImage,
+        patientData: widget.patientData,
+        rawEcg: widget.rawEcg));
   }
 
   @override
@@ -87,7 +90,8 @@ class _SaveEcgScreenState extends BaseState<SaveEcgBloc, SaveEcgScreen> {
                 highlightColor: AppColors.transparent,
                 child: Transform.scale(
                   scale: 0.3,
-                  child: SvgPicture.asset(Images.back,
+                  child: SvgPicture.asset(
+                    Images.back,
                     colorFilter: const ColorFilter.mode(
                         AppColors.black, BlendMode.srcIn),
                   ),
@@ -95,10 +99,7 @@ class _SaveEcgScreenState extends BaseState<SaveEcgBloc, SaveEcgScreen> {
                 onTap: () => context.pop(true),
               ),
               title: AppLocalization.currentLocalization().saveECG,
-              actions: [
-                _ActionButtons(bloc: bloc),
-                const Gap(Dimens.spaceLarge)
-              ],
+              actions: [_ActionButtons(bloc: bloc), SizedBox(width: 2.w)],
             ),
             body: _MainContent(bloc: bloc)),
       ),
@@ -133,13 +134,13 @@ class _SaveEcgWindowsContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(Dimens.padding2xSmall),
+      padding: EdgeInsets.all(2.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Gap(Dimens.space2xSmall),
+          SizedBox(height: 1.h),
           _PatientDetailsCard(bloc: bloc),
-          const Gap(Dimens.space4xSmall),
+          SizedBox(height: 2.h),
           Expanded(child: _EcgGraphCard(bloc: bloc)),
         ],
       ),
@@ -160,28 +161,28 @@ class _PatientDetailsCard extends StatelessWidget {
         Flexible(
           child: Container(
             decoration: ContainerDecoration(
-                radius: Dimens.spaceSmall,
+                radius: 1.5.h,
                 backgroundColor: AppColors.transparent,
                 borderColor: AppColors.primaryBlue1),
             child: Padding(
-              padding: const EdgeInsets.all(Dimens.spaceXSmall),
+              padding: EdgeInsets.all(1.5.h),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(Dimens.space4xSmall),
+                    padding: EdgeInsets.all(1.h),
                     decoration: ContainerDecoration(
                       backgroundColor: AppColors.transparent,
                       borderColor: AppColors.primaryBlue1,
-                      radius: Dimens.spaceSmall,
+                      radius: 1.h,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.person,
-                      size: Dimens.icon2xMedium,
+                      size: 4.h,
                       color: AppColors.primaryBlue1,
                     ),
                   ),
-                  const Gap(Dimens.spaceXMedium),
+                  SizedBox(width: 2.w),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,28 +191,27 @@ class _PatientDetailsCard extends StatelessWidget {
                           '${data.fName ?? ''} ${data.mName ?? ''} ${data.lName ?? ''}'
                               .trim(),
                           style: AppFontTextStyles.textStyleBold().copyWith(
-                              fontSize: Dimens.fontSizeTwenty,
+                              fontSize: 12.sp,
                               color: AppColors.registeredPatientTextColor),
                         ),
                         Text(
                             '${AppLocalization.currentLocalization().age} ${data.age ?? ''}',
-                            style: AppFontTextStyles.textStyleBold())
+                            style: AppFontTextStyles.textStyleBold()
+                                .copyWith(fontSize: 10.sp))
                       ],
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: Dimens.spaceXMedium,
-                        vertical: Dimens.spaceXSmall),
+                    padding:
+                        EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
                     decoration: ContainerDecoration(
                         backgroundColor:
                             AppColors.primaryBlue2.withValues(alpha: 0.1),
-                        radius: Dimens.radius3xMedium),
+                        radius: 1.5.h),
                     child: Text(
                       data.genderName ?? '',
                       style: AppFontTextStyles.textStyleBold().copyWith(
-                          color: AppColors.primaryBlue1,
-                          fontSize: Dimens.fontSizeSixteen),
+                          color: AppColors.primaryBlue1, fontSize: 11.sp),
                     ),
                   ),
                 ],
@@ -219,7 +219,7 @@ class _PatientDetailsCard extends StatelessWidget {
             ),
           ),
         ),
-        const Gap(Dimens.spaceXSmall),
+        SizedBox(width: 2.w),
         Flexible(flex: 3, child: _MeasurementsCard(bloc: bloc))
       ],
     );
@@ -237,25 +237,26 @@ class _EcgGraphCard extends StatelessWidget {
       child: SizedBox(
         height: MediaQuery.of(context).size.height * 1.1,
         child: Card(
-          elevation: Dimens.space5xSmall,
+          elevation: 2,
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(Dimens.spaceSmall)),
+              borderRadius: BorderRadius.circular(1.5.h)),
           child: Padding(
-            padding: const EdgeInsets.all(Dimens.paddingXSmall),
+            padding: EdgeInsets.all(2.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(AppLocalization.currentLocalization().ecgGraph,
-                    style: AppFontTextStyles.textStyleBold()),
-                const Gap(Dimens.spaceXMedium),
+                    style: AppFontTextStyles.textStyleBold()
+                        .copyWith(fontSize: 12.sp)),
+                SizedBox(height: 2.h),
                 Container(
                   width: double.infinity,
                   decoration: ContainerDecoration(
                     borderColor: AppColors.grey,
-                    radius: Dimens.spaceXSmall,
+                    radius: 1.h,
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(Dimens.space2xSmall),
+                    borderRadius: BorderRadius.circular(1.h),
                     child: Image.memory(
                       bloc.state.ecgImge,
                       width: double.infinity,
@@ -318,11 +319,11 @@ class _MeasurementsGrid extends StatelessWidget {
     return GridView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 120, // Maximum width for each tile
-        childAspectRatio: 1.5, // Adjust based on your content
-        crossAxisSpacing: 25,
-        mainAxisSpacing: 5,
+      gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+        maxCrossAxisExtent: 15.w, // Responsive width
+        childAspectRatio: 1.5,
+        crossAxisSpacing: 1.5.w,
+        mainAxisSpacing: 1.h,
       ),
       itemCount: measurementItems.length,
       itemBuilder: (context, index) {
@@ -355,18 +356,21 @@ class _MeasurementTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: ContainerDecoration(
-          backgroundColor: AppColors.grey, radius: Dimens.space2xSmall),
+      decoration:
+          ContainerDecoration(backgroundColor: AppColors.grey, radius: 1.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Flexible(
-              child: Text(label, style: AppFontTextStyles.textStyleMedium())),
-          const Gap(Dimens.space4xSmall),
+              child: Text(label,
+                  style: AppFontTextStyles.textStyleMedium()
+                      .copyWith(fontSize: 9.sp))),
+          SizedBox(height: 0.5.h),
           Flexible(
             child: Text(value == '0.0' ? '0.0' : value,
-                style: AppFontTextStyles.textStyleBold()),
+                style: AppFontTextStyles.textStyleBold()
+                    .copyWith(fontSize: 10.sp)),
           ),
         ],
       ),
@@ -382,7 +386,7 @@ class _ActionButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppElevatedButton(
-        width: Dimens.containerXSmall,
+        width: 20.w,
         backgroundColor: AppColors.primaryBlue1,
         title: AppLocalization.currentLocalization().saveECG,
         onTap: () => bloc.add(SaveEcgTapEvent()));

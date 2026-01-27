@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:sizer/sizer.dart';
 
 import '../../core/utils/colors.dart';
-import '../../core/utils/dimens.dart';
 import '../../core/utils/styles.dart';
 import '../common/container_decoration.dart';
 
@@ -12,18 +12,19 @@ class DateSelectionView extends StatelessWidget {
   final Function()? onStartCalenderViewTap;
   final Function()? onEndCalenderViewTap;
 
-  const DateSelectionView(
-      {super.key,
-      required this.startDateString,
-      required this.endDateString,
-      this.onRefreshButtonTap,
-      this.onStartCalenderViewTap,
-      this.onEndCalenderViewTap});
+  const DateSelectionView({
+    super.key,
+    required this.startDateString,
+    required this.endDateString,
+    this.onRefreshButtonTap,
+    this.onStartCalenderViewTap,
+    this.onEndCalenderViewTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Dimens.space4xSmall),
+      padding: EdgeInsets.symmetric(horizontal: 1.w),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -31,8 +32,7 @@ class DateSelectionView extends StatelessWidget {
             flex: 1,
             child: Container(
               decoration: ContainerDecoration(
-                  radius: Dimens.radius2xSmall,
-                  backgroundColor: AppColors.primaryBlue2),
+                  radius: 1.h, backgroundColor: AppColors.primaryBlue2),
               child: Row(
                 children: [
                   Expanded(
@@ -78,12 +78,11 @@ class _IconContainer extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: ContainerDecoration(
-          radius: Dimens.radiusXMedium,
-          backgroundColor: AppColors.primaryBlue1),
-      margin: const EdgeInsets.only(left: Dimens.fontSizeFourteen),
-      padding: const EdgeInsets.all( Dimens.space5xSmall),
+          radius: 1.h, backgroundColor: AppColors.primaryBlue1),
+      margin: EdgeInsets.only(left: 1.w),
+      padding: EdgeInsets.all(0.5.h),
       child: IconButton(
-        icon: Icon(iconData, color: AppColors.white),
+        icon: Icon(iconData, color: AppColors.white, size: 3.h),
         onPressed: onTap,
       ),
     );
@@ -105,10 +104,10 @@ class _DateViewContainer extends StatelessWidget {
       onPressed: onCalenderViewTap,
       child: Container(
         alignment: Alignment.center,
-        padding: const EdgeInsets.all(Dimens.spaceSmall),
+        padding: EdgeInsets.all(1.h),
         child: Text(dateText,
             style: AppFontTextStyles.appbarTextStyle().copyWith(
-                fontSize: Dimens.fontSizeFourteen,
+                fontSize: 13.sp,
                 color: AppColors.white,
                 fontWeight: FontWeight.w500)),
       ),

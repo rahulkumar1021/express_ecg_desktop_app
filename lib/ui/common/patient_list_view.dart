@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_base_architecture_plugin/extension/context_extensions.dart';
-import 'package:gap/gap.dart';
+import 'package:sizer/sizer.dart';
 
 import '../../core/utils/date_utils.dart';
 import '../../core/utils/utils_import.dart';
@@ -26,7 +25,7 @@ class PatientListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical:Dimens.space2xSmall),
+      padding: EdgeInsets.symmetric(vertical: 1.h),
       child: SingleChildScrollView(
         child: Wrap(
           direction: Axis.horizontal,
@@ -66,10 +65,10 @@ class PatientDetailContainer extends StatelessWidget {
     return Stack(
       children: [
         Container(
-          width: Dimension(context).percentWidth(0.18),
-          margin: const EdgeInsets.all(Dimens.space3xSmall),
+          width: 30.w,
+          margin: EdgeInsets.all(1.h),
           decoration: ContainerDecoration(
-              radius: Dimens.radiusXSmall,
+              radius: 1.h,
               borderColor: AppColors.registeredPatientContainerColor),
           child: ContainerTopView(
             offlinePatientData: offlinePatientData,
@@ -102,7 +101,7 @@ class ContainerTopView extends StatelessWidget {
     return AppInkWell(
       onTap: () => onPatientTap(offlinePatientData),
       child: Padding(
-        padding: const EdgeInsets.all(Dimens.spaceSmall),
+        padding: EdgeInsets.all(1.5.h),
         child: IntrinsicHeight(
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -110,12 +109,12 @@ class ContainerTopView extends StatelessWidget {
               Expanded(
                 child: Row(
                   children: [
-                    const AppSvgIcon(
+                    AppSvgIcon(
                       Images.groupIcon,
-                      width: Dimens.padding4xMedium,
-                      height: Dimens.padding4xMedium,
+                      width: 6.h,
+                      height: 6.h,
                     ),
-                    const Gap(Dimens.spaceSmall),
+                    SizedBox(width: 1.5.w),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,39 +123,50 @@ class ContainerTopView extends StatelessWidget {
                           Text(
                             '${offlinePatientData.fName ?? ''}${(offlinePatientData.mName != null && offlinePatientData.mName!.isNotEmpty) ? ' ${offlinePatientData.mName}' : ''} ${offlinePatientData.lName ?? ''}',
                             style: AppFontTextStyles.textStyleBold().copyWith(
-                                fontSize: Dimens.fontSizeSixteen,
+                                fontSize: 12.sp,
                                 overflow: TextOverflow.visible),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
+                          SizedBox(height: 0.5.h),
                           Text(
                             offlinePatientData.mobileNumber ?? '',
                             style: AppFontTextStyles.textStyleMedium().copyWith(
-                                fontSize: Dimens.fontSizeFourteen,
+                                fontSize: 11.sp,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.registeredPatientTextColor,
                                 overflow: TextOverflow.visible),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
+                          SizedBox(height: 0.5.h),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                '${offlinePatientData.genderName} | ${offlinePatientData.age}',
-                                style: AppFontTextStyles.textStyleMedium().copyWith(
-                                    fontSize: Dimens.fontSizeTwelve,
-                                    color: AppColors.registeredPatientTextColor,
-                                    overflow: TextOverflow.visible),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                              Expanded(
+                                child: Text(
+                                  '${offlinePatientData.genderName} | ${offlinePatientData.age}',
+                                  style: AppFontTextStyles.textStyleMedium()
+                                      .copyWith(
+                                          fontSize: 10.sp,
+                                          color: AppColors
+                                              .registeredPatientTextColor,
+                                          overflow: TextOverflow.visible),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
+                              SizedBox(width: 1.w),
                               Text(
-                                  AppDateUtils.dateToString(offlinePatientData.dateTime ?? DateTime.now()),
-                                style: AppFontTextStyles.textStyleMedium().copyWith(
-                                    fontSize: Dimens.fontSizeTwelve,
-                                    color: AppColors.registeredPatientTextColor,
-                                    overflow: TextOverflow.visible),
+                                AppDateUtils.dateToString(
+                                    offlinePatientData.dateTime ??
+                                        DateTime.now()),
+                                style: AppFontTextStyles.textStyleMedium()
+                                    .copyWith(
+                                        fontSize: 10.sp,
+                                        color: AppColors
+                                            .registeredPatientTextColor,
+                                        overflow: TextOverflow.visible),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -169,21 +179,28 @@ class ContainerTopView extends StatelessWidget {
                 ),
               ),
               isRegisteredPatient
-                  ? const VerticalDivider(
+                  ? VerticalDivider(
                       color: AppColors.dividerColor,
-                      thickness: Dimens.dividerThicknessXSmall,
+                      thickness: 0.2.w,
                     )
                   : const SizedBox(),
               isRegisteredPatient
                   ? IconButton(
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.cancel_outlined,
                         color: AppColors.primaryBlue1,
+                        size: 3.h,
                       ),
                       onPressed: () => onRemovePatient(offlinePatientData),
                     )
-                  : Text(AppDateUtils().formatDateString(
-                      offlinePatientData.dateTime.toString())),
+                  : Padding(
+                      padding: EdgeInsets.only(left: 1.w),
+                      child: Text(
+                        AppDateUtils().formatDateString(
+                            offlinePatientData.dateTime.toString()),
+                        style: TextStyle(fontSize: 9.sp),
+                      ),
+                    ),
             ],
           ),
         ),
