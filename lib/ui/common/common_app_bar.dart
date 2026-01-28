@@ -46,7 +46,7 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
       ? null
       : Text(
           title!,
-          style: titleStyle ?? AppFontTextStyles.appbarTextStyle(),
+          style: titleStyle ?? AppFontTextStyles.appbarTextStyle().copyWith(fontSize: Dimens.fontSizeSixteen),
         );
 
   @override

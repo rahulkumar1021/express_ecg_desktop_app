@@ -80,7 +80,6 @@ class _IconContainer extends StatelessWidget {
       decoration: ContainerDecoration(
           radius: 1.h, backgroundColor: AppColors.primaryBlue1),
       margin: EdgeInsets.only(left: 1.w),
-      padding: EdgeInsets.all(0.5.h),
       child: IconButton(
         icon: Icon(iconData, color: AppColors.white, size: 3.h),
         onPressed: onTap,

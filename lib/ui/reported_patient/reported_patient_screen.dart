@@ -178,19 +178,79 @@ class _ReportedPatientListView extends StatelessWidget {
                 bloc.add(DateTapEvent(isStartDate: false)),
           ),
           Expanded(
-            child: bloc.state.reportedPatientList.any((ipdData) => ipdData.isVisible)
-                ? PatientListView(
-                patientData: bloc.state.reportedPatientList,
-                onPatientTap: (PatientDataHive patientDataHive) => bloc.add(
-                    OnPatientTapEvent(reportedPatientData: patientDataHive)),
-                onRemovePatient: (PatientDataHive patientDataHive) =>
-                    bloc.add(RemovePatientEvent(
-                        offlinePatientData: patientDataHive)),
-                isRegisteredPatient: false)
+            child: bloc.state.reportedPatientList
+                    .any((ipdData) => ipdData.isVisible)
+                ? ResponsivePatientListView(
+                    patientData: bloc.state.reportedPatientList,
+                    onPatientTap: (PatientDataHive patientDataHive) => bloc.add(
+                        OnPatientTapEvent(
+                            reportedPatientData: patientDataHive)),
+                    onRemovePatient: (PatientDataHive patientDataHive) =>
+                        bloc.add(RemovePatientEvent(
+                            offlinePatientData: patientDataHive)),
+                    isRegisteredPatient: false)
                 : const EmptyDataContent(),
           ),
         ],
       ),
+    );
+  }
+}
+
+class ResponsivePatientListView extends StatelessWidget {
+  final List<PatientDataHive> patientData;
+  final Function(PatientDataHive) onPatientTap;
+  final Function(PatientDataHive) onRemovePatient;
+  final bool isRegisteredPatient;
+
+  const ResponsivePatientListView({
+    super.key,
+    required this.patientData,
+    required this.onPatientTap,
+    required this.onRemovePatient,
+    required this.isRegisteredPatient,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final height = constraints.maxHeight;
+        final isDesktop = width > 600;
+        final isLandscape = width > height;
+        double cardWidth;
+        if (isDesktop || (isLandscape && width > 800)) {
+          cardWidth = (width - (5 * 2.h)) / 3;
+        } else if (isLandscape || width > 500) {
+          cardWidth = (width - (4 * 1.h)) / 1;
+        } else if (width > 400) {
+          cardWidth = (width - (3 * 2.h)) / 2;
+        } else {
+          cardWidth = width - (2 * 2.h);
+        }
+        return Container(
+          padding: EdgeInsets.symmetric(vertical: 1.h, horizontal: 2.h),
+          child: SingleChildScrollView(
+            child: Wrap(
+              spacing: 2.h,
+              runSpacing: 2.h,
+              children: patientData
+                  .where((patient) => patient.isVisible)
+                  .map((patient) => SizedBox(
+                        width: cardWidth,
+                        child: PatientDetailContainer(
+                          offlinePatientData: patient,
+                          onPatientTap: onPatientTap,
+                          onRemovePatient: onRemovePatient,
+                          isRegisteredPatient: isRegisteredPatient,
+                        ),
+                      ))
+                  .toList(),
+            ),
+          ),
+        );
+      },
     );
   }
 }
