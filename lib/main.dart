@@ -18,7 +18,7 @@ void main() async {
   await Injector.setup();
 
   SystemChrome.setPreferredOrientations(
-      [DeviceOrientation.landscapeRight, DeviceOrientation.landscapeLeft]);
+      [DeviceOrientation.landscapeRight, DeviceOrientation.landscapeLeft,DeviceOrientation.portraitDown,DeviceOrientation.portraitUp]);
 
   runApp(
       Sizer(builder: (context, orientation, deviceType) => const EntryPoint()));

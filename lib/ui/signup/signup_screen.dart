@@ -110,16 +110,23 @@ class _SignUpContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final horizontalPadding = (100.w > 600) ? 5.w : 4.w;
+    final verticalPadding = (100.h > 800) ? 2.5.h : 2.h;
+
     return Center(
       child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
         child: Padding(
-          padding: EdgeInsets.all(2.h),
+          padding: EdgeInsets.symmetric(
+            horizontal: horizontalPadding,
+            vertical: verticalPadding,
+          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SizedBox(height: 2.h),
               const _SignUpLogoContent(),
-              SizedBox(height: 3.h),
+              SizedBox(height: (100.h > 800) ? 4.h : 3.h),
               _SignUpContainerContent(bloc: bloc),
               SizedBox(height: 2.h),
             ],
@@ -135,22 +142,37 @@ class _SignUpLogoContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final logoHeight = (100.h > 800)
+        ? 9.h
+        : (100.h > 600)
+            ? 7.h
+            : 6.h;
+    final textSize = (100.w > 600)
+        ? 12.sp
+        : (100.w > 400)
+            ? 14.sp
+            : 15.sp;
+    final verticalSpacing = (100.h > 800) ? 2.5.h : 2.h;
+
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 2.h),
+      padding: EdgeInsets.symmetric(vertical: verticalSpacing),
       child: Column(
         children: [
           SvgPicture.asset(
             Images.expressECGLogo,
-            height: 8.h,
+            height: logoHeight,
           ),
-          SizedBox(height: 1.5.h),
-          Text(
-            AppLocalization.currentLocalization().ecgServiceAtYourDoorStep,
-            textAlign: TextAlign.center,
-            style: AppFontTextStyles.buttonTextStyle().copyWith(
-              fontSize: 12.sp,
-              color: AppColors.white,
-              height: 1.4,
+          SizedBox(height: (100.h > 800) ? 2.h : 1.5.h),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 5.w),
+            child: Text(
+              AppLocalization.currentLocalization().ecgServiceAtYourDoorStep,
+              textAlign: TextAlign.center,
+              style: AppFontTextStyles.buttonTextStyle().copyWith(
+                fontSize: textSize,
+                color: AppColors.white,
+                height: 1.4,
+              ),
             ),
           ),
         ],
@@ -166,28 +188,33 @@ class _SignUpContainerContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final maxWidth = (100.w > 600) ? 500.0 : 90.w;
+    final borderRadius = (100.w > 600) ? 4.h : 3.h;
+    final horizontalPadding = (100.w > 600) ? 6.w : 5.w;
+    final verticalPadding = (100.h > 800) ? 3.5.h : 3.h;
+
     return Container(
       constraints: BoxConstraints(
-        maxWidth: 90.w,
+        maxWidth: maxWidth,
       ),
       decoration: ShapeDecoration(
         color: AppColors.shapeDecorationContainerColor,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(3.h),
+          borderRadius: BorderRadius.circular(borderRadius),
         ),
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: 4.w,
-          vertical: 3.h,
+          horizontal: horizontalPadding,
+          vertical: verticalPadding,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             const _SignUpSectionTitle(),
-            SizedBox(height: 3.h),
+            SizedBox(height: (100.h > 800) ? 3.5.h : 3.h),
             _SignUpTextField(bloc: bloc),
-            SizedBox(height: 2.h),
+            SizedBox(height: (100.h > 800) ? 2.5.h : 2.h),
             _SignUpButton(
               onTap: () => bloc.add(SignUpTapEvent()),
               isLoading: bloc.state.isLoginButtonLoading ?? false,
@@ -204,10 +231,16 @@ class _SignUpSectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final titleSize = (100.w > 600)
+        ? 14.sp
+        : (100.w > 400)
+            ? 14.sp
+            : 15.sp;
+
     return Text(
       AppLocalization.currentLocalization().signUp,
       style: AppFontTextStyles.textStyleBold().copyWith(
-        fontSize: 14.sp,
+        fontSize: titleSize,
         color: AppColors.loginPageLoginTextColor,
       ),
     );
@@ -248,8 +281,10 @@ class _CommonTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final verticalPadding = (100.h > 800) ? 1.2.h : 1.h;
+
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 1.h),
+      padding: EdgeInsets.symmetric(vertical: verticalPadding),
       child: AppTextField(
         backgroundColor: AppColors.white,
         filled: true,
@@ -288,7 +323,12 @@ class _SignUpButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    final maxWidth = (100.w > 600) ? 400.0 : double.infinity;
+
+    return Container(
+      constraints: BoxConstraints(
+        maxWidth: maxWidth,
+      ),
       width: double.infinity,
       child: AppElevatedButton(
         title: AppLocalization.currentLocalization().signUp,
