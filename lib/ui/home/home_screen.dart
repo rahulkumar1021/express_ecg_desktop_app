@@ -83,7 +83,7 @@ class _HomeScreenState extends BaseState<HomeBloc, HomeScreen> {
       context: context,
       builder: (BuildContext context) => ConfirmationAlertDialog(
         message:
-            AppLocalization.currentLocalization().areYouSureYouWantToLogOut,
+        AppLocalization.currentLocalization().areYouSureYouWantToLogOut,
         positiveButtonTitle: AppLocalization.currentLocalization().yes,
         negativeButtonTitle: AppLocalization.currentLocalization().no,
         onPositiveTap: () => bloc.add(LogoutEvent()),
@@ -134,7 +134,7 @@ class _MainContent extends StatelessWidget {
       case ScreenState.loading:
         return const AppLoader();
       case ScreenState.content:
-        return _DesktopHomeContent(bloc: bloc);
+        return _ResponsiveHomeContent(bloc: bloc);
       default:
         return FullScreenError(
             message: bloc.state.errorMessage ?? '', onRetryTap: () {});
@@ -142,41 +142,86 @@ class _MainContent extends StatelessWidget {
   }
 }
 
-class _DesktopHomeContent extends StatelessWidget {
+class _ResponsiveHomeContent extends StatelessWidget {
   final HomeBloc bloc;
 
-  const _DesktopHomeContent({required this.bloc});
+  const _ResponsiveHomeContent({required this.bloc});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: AppColors.greyShade,
-      child: Padding(
-        padding: EdgeInsets.all(2.h),
-        child: Column(
-          children: [
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final height = constraints.maxHeight;
+        final isDesktop = width > 600;
+        final isLandscape = width > height;
+
+        return Container(
+          color: AppColors.greyShade,
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.all(2.h),
+              child: Column(
                 children: [
-                  Expanded(
-                    flex: 2,
-                    child: _HomeImageItem(bloc: bloc),
+                  // Main content area (Image + Action Cards)
+                  _buildMainContent(
+                    isDesktop: isDesktop,
+                    isLandscape: isLandscape,
+                    width: width,
+                    height: height,
                   ),
-                  SizedBox(width: 2.h),
-                  Expanded(
-                    flex: 1,
-                    child: _ActionCardsSection(bloc: bloc),
-                  ),
+                  SizedBox(height: 1.h),
+                  _SupportSection(bloc: bloc),
                 ],
               ),
             ),
-            SizedBox(height: 2.h),
-            _SupportSection(bloc: bloc),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildMainContent({
+    required bool isDesktop,
+    required bool isLandscape,
+    required double width,
+    required double height,
+  }) {
+    // Desktop or Landscape mode: Side by side layout
+    if (isDesktop || isLandscape) {
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              flex: 2,
+              child: _HomeImageItem(bloc: bloc),
+            ),
+            SizedBox(width: 2.h),
+            Expanded(
+              flex: 1,
+              child: _ActionCardsSection(
+                bloc: bloc,
+                isVerticalLayout: true,
+              ),
+            ),
           ],
         ),
-      ),
-    );
+      );
+    }
+    // Mobile Portrait: Stacked layout
+    else {
+      return Column(
+        children: [
+          _HomeImageItem(bloc: bloc),
+          SizedBox(height: 2.h),
+          _ActionCardsSection(
+            bloc: bloc,
+            isVerticalLayout: false,
+          ),
+        ],
+      );
+    }
   }
 }
 
@@ -193,7 +238,8 @@ class _HomeImageItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(2.h),
         child: Image.asset(
           Images.ecgImage,
-          fit: BoxFit.fitWidth,
+          fit: BoxFit.cover,
+          width: double.infinity,
         ),
       ),
     );
@@ -202,52 +248,71 @@ class _HomeImageItem extends StatelessWidget {
 
 class _ActionCardsSection extends StatelessWidget {
   final HomeBloc bloc;
+  final bool isVerticalLayout;
 
-  const _ActionCardsSection({required this.bloc});
+  const _ActionCardsSection({
+    required this.bloc,
+    required this.isVerticalLayout,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Expanded(
-          child: _ActionCard(
-            title: HomeScreenContainer.registration.homeContainerTitleText,
-            subtitle: AppLocalization.currentLocalization()
-                .quickAndEasyPatientRegistration,
-            icon: Images.rightArrow,
-            gradient: [AppColors.primaryBlue2, AppColors.primaryBlue1],
-            onTap: () => bloc.add(HomeContainerTapEvent(
-                homeScreenContainerOption: HomeScreenContainer.registration)),
-          ),
-        ),
-        SizedBox(height: 2.h),
-        Expanded(
-          child: _ActionCard(
-            title: HomeScreenContainer.captureECG.homeContainerTitleText,
-            subtitle:
-                AppLocalization.currentLocalization().captureAndAnalyzeData,
-            icon: Images.lightCaptureECGContainer,
-            gradient: [
-              AppColors.orange,
-              AppColors.orange.withValues(alpha: 0.8)
-            ],
-            onTap: () => bloc.add(HomeContainerTapEvent(
-                homeScreenContainerOption: HomeScreenContainer.captureECG)),
-          ),
-        ),
-        SizedBox(height: 2.h),
-        Expanded(
-          child: _ActionCard(
-            title: HomeScreenContainer.patients.homeContainerTitleText,
-            subtitle: AppLocalization.currentLocalization().viewPatientReports,
-            icon: Images.lightPatientsContainer,
-            gradient: [AppColors.primaryBlue2, AppColors.primaryBlue1],
-            onTap: () => bloc.add(HomeContainerTapEvent(
-                homeScreenContainerOption: HomeScreenContainer.patients)),
-          ),
-        ),
-      ],
-    );
+    final cards = [
+      _ActionCard(
+        title: HomeScreenContainer.registration.homeContainerTitleText,
+        subtitle: AppLocalization.currentLocalization()
+            .quickAndEasyPatientRegistration,
+        icon: Images.rightArrow,
+        gradient: [AppColors.primaryBlue2, AppColors.primaryBlue1],
+        onTap: () => bloc.add(HomeContainerTapEvent(
+            homeScreenContainerOption: HomeScreenContainer.registration)),
+        isVerticalLayout: isVerticalLayout,
+      ),
+      _ActionCard(
+        title: HomeScreenContainer.captureECG.homeContainerTitleText,
+        subtitle:
+        AppLocalization.currentLocalization().captureAndAnalyzeData,
+        icon: Images.lightCaptureECGContainer,
+        gradient: [
+          AppColors.orange,
+          AppColors.orange.withValues(alpha: 0.8)
+        ],
+        onTap: () => bloc.add(HomeContainerTapEvent(
+            homeScreenContainerOption: HomeScreenContainer.captureECG)),
+        isVerticalLayout: isVerticalLayout,
+      ),
+      _ActionCard(
+        title: HomeScreenContainer.patients.homeContainerTitleText,
+        subtitle: AppLocalization.currentLocalization().viewPatientReports,
+        icon: Images.lightPatientsContainer,
+        gradient: [AppColors.primaryBlue2, AppColors.primaryBlue1],
+        onTap: () => bloc.add(HomeContainerTapEvent(
+            homeScreenContainerOption: HomeScreenContainer.patients)),
+        isVerticalLayout: isVerticalLayout,
+      ),
+    ];
+
+    if (isVerticalLayout) {
+      // Desktop/Landscape: Cards stacked vertically with equal height
+      return Column(
+        children: [
+          for (int i = 0; i < cards.length; i++) ...[
+            Expanded(child: cards[i]),
+            if (i < cards.length - 1) SizedBox(height: 1.h),
+          ],
+        ],
+      );
+    } else {
+      // Mobile portrait: Cards in a column without Expanded
+      return Column(
+        children: cards
+            .map((card) => Padding(
+          padding: EdgeInsets.only(bottom: 1.h),
+          child: card,
+        ))
+            .toList(),
+      );
+    }
   }
 }
 
@@ -257,6 +322,7 @@ class _ActionCard extends StatelessWidget {
   final String icon;
   final List<Color> gradient;
   final VoidCallback onTap;
+  final bool isVerticalLayout;
 
   const _ActionCard({
     required this.title,
@@ -264,6 +330,7 @@ class _ActionCard extends StatelessWidget {
     required this.icon,
     required this.gradient,
     required this.onTap,
+    required this.isVerticalLayout,
   });
 
   @override
@@ -272,16 +339,22 @@ class _ActionCard extends StatelessWidget {
       gradient: gradient,
       onTap: onTap,
       shadowColor: gradient.first.withValues(alpha: 0.3),
+      isVerticalLayout: isVerticalLayout,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          AppSvgIcon(icon, height: 6.h, color: AppColors.white),
-          SizedBox(height: 1.5.h),
+          AppSvgIcon(
+            icon,
+            height: isVerticalLayout ? 3.h : 3.h,
+            color: AppColors.white,
+          ),
+          SizedBox(height: isVerticalLayout ? 1.h : 1.5.h),
           Text(
             title,
             textAlign: TextAlign.center,
             style: AppFontTextStyles.textStyleBold().copyWith(
-              fontSize: 12.sp,
+              fontSize: isVerticalLayout ? 12.sp : 14.sp,
               color: AppColors.white,
             ),
           ),
@@ -290,7 +363,7 @@ class _ActionCard extends StatelessWidget {
             subtitle,
             textAlign: TextAlign.center,
             style: AppFontTextStyles.textStyleMedium().copyWith(
-              fontSize: 10.sp,
+              fontSize: isVerticalLayout ? 10.sp : 12.sp,
               color: AppColors.white,
             ),
           ),
@@ -322,29 +395,58 @@ class _SupportSection extends StatelessWidget {
       child: Column(
         children: [
           _SupportHeader(),
-          Row(
-            children: [
-              Expanded(
-                child: _SupportButton(
-                  title:
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 400) {
+                return Column(
+                  children: [
+                    _SupportButton(
+                      title:
                       '${SupportButton.technicalSupport.supportButtonText} : ${AppConstants.technicalSupportNumber}',
-                  color: AppColors.primaryBlue2,
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(2.h),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: _SupportButton(
-                  title:
+                      color: AppColors.primaryBlue2,
+                      borderRadius: const BorderRadius.only(
+                        bottomLeft: Radius.circular(0),
+                        bottomRight: Radius.circular(0),
+                      ),
+                    ),
+                    _SupportButton(
+                      title:
                       '${SupportButton.customerSupport.supportButtonText} : ${AppConstants.customerSupportNumber}',
-                  color: AppColors.primaryBlue1,
-                  borderRadius: BorderRadius.only(
-                    bottomRight: Radius.circular(2.h),
+                      color: AppColors.primaryBlue1,
+                      borderRadius: BorderRadius.only(
+                        bottomLeft:  Radius.circular(2.h),
+                        bottomRight: Radius.circular(2.h),
+                      ),
+                    ),
+                  ],
+                );
+              }
+              // Side by side for larger screens
+              return Row(
+                children: [
+                  Expanded(
+                    child: _SupportButton(
+                      title:
+                      '${SupportButton.technicalSupport.supportButtonText} : ${AppConstants.technicalSupportNumber}',
+                      color: AppColors.primaryBlue2,
+                      borderRadius: BorderRadius.only(
+                        bottomLeft: Radius.circular(2.h),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            ],
+                  Expanded(
+                    child: _SupportButton(
+                      title:
+                      '${SupportButton.customerSupport.supportButtonText} : ${AppConstants.customerSupportNumber}',
+                      color: AppColors.primaryBlue1,
+                      borderRadius: BorderRadius.only(
+                        bottomRight: Radius.circular(2.h),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -356,7 +458,7 @@ class _SupportHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 2.h),
+      padding: EdgeInsets.symmetric(horizontal: 3.w),
       child: Row(
         children: [
           Expanded(
@@ -366,7 +468,7 @@ class _SupportHeader extends StatelessWidget {
                 Text(
                   AppLocalization.currentLocalization().twentyFourHourSupport,
                   style: AppFontTextStyles.textStyleBold().copyWith(
-                    fontSize: 13.sp,
+                    fontSize: 14.sp,
                     color: AppColors.regularTextColor,
                   ),
                 ),
@@ -374,7 +476,7 @@ class _SupportHeader extends StatelessWidget {
                 Text(
                   '${AppLocalization.currentLocalization().feelFreeToContactOur} ${AppLocalization.currentLocalization().supportTeamInNeed}',
                   style: AppFontTextStyles.textStyleMedium().copyWith(
-                    fontSize: 11.sp,
+                    fontSize: 12.sp,
                     color: AppColors.secondaryGrey3,
                     height: 1.4,
                   ),
@@ -414,7 +516,7 @@ class _SupportButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 6.h,
+      height: 5.h,
       decoration: BoxDecoration(color: color, borderRadius: borderRadius),
       child: Center(
         child: Padding(
@@ -424,7 +526,7 @@ class _SupportButton extends StatelessWidget {
             textAlign: TextAlign.center,
             style: AppFontTextStyles.textStyleMedium().copyWith(
               color: AppColors.white,
-              fontSize: 11.sp,
+              fontSize: 12.sp,
             ),
           ),
         ),
@@ -438,12 +540,14 @@ class _GradientCard extends StatelessWidget {
   final VoidCallback onTap;
   final Widget child;
   final Color? shadowColor;
+  final bool isVerticalLayout;
 
   const _GradientCard({
     required this.gradient,
     required this.onTap,
     required this.child,
     this.shadowColor,
+    required this.isVerticalLayout,
   });
 
   @override
@@ -451,7 +555,10 @@ class _GradientCard extends StatelessWidget {
     return AppInkWell(
       onTap: onTap,
       child: Container(
-        width: double.maxFinite,
+        width: double.infinity,
+        constraints: BoxConstraints(
+          minHeight: isVerticalLayout ? 0 : 12.h,
+        ),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: gradient,
