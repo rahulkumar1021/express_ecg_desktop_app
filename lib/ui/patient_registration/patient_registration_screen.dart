@@ -57,15 +57,11 @@ class _PatientRegistrationScreenState
       case DisplayMessageType.dialog:
         showDialog(
           context: context,
-          builder: (BuildContext context) =>
-              ConfirmationAlertDialog(
-                message: message ?? '',
-                positiveButtonTitle:
-                AppLocalization
-                    .currentLocalization()
-                    .ok
-                    .toUpperCase(),
-              ),
+          builder: (BuildContext context) => ConfirmationAlertDialog(
+            message: message ?? '',
+            positiveButtonTitle:
+            AppLocalization.currentLocalization().ok.toUpperCase(),
+          ),
         );
       default:
         break;
@@ -89,9 +85,7 @@ class _PatientRegistrationScreenState
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: CommonAppBar(
-        title: AppLocalization
-            .currentLocalization()
-            .addNewPatient,
+        title: AppLocalization.currentLocalization().addNewPatient,
         centerTitle: true,
         hideLeading: false,
       ),
@@ -118,7 +112,7 @@ class _MainContent extends StatelessWidget {
       case ScreenState.loading:
         return const AppLoader();
       case ScreenState.content:
-        return _PatientDetailsView(bloc: bloc);
+        return _ResponsivePatientDetailsView(bloc: bloc);
       default:
         return FullScreenError(
             message: bloc.state.errorMessage!,
@@ -129,63 +123,133 @@ class _MainContent extends StatelessWidget {
   }
 }
 
-class _PatientDetailsView extends StatelessWidget {
+class _ResponsivePatientDetailsView extends StatelessWidget {
   final PatientRegistrationBloc bloc;
 
-  const _PatientDetailsView({required this.bloc});
+  const _ResponsivePatientDetailsView({required this.bloc});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(Dimens.space2xSmall),
-      child: Column(
-        children: [
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Gap(Dimens.space2xSmall),
-                  _CommonRadioButtonsTitleView(
-                      titleText:
-                      AppLocalization
-                          .currentLocalization()
-                          .selectTitle),
-                  const Gap(Dimens.space4xSmall),
-                  _TitleSection(bloc: bloc),
-                  const Gap(Dimens.spaceXMedium),
-                  _FirstNameTextField(bloc: bloc),
-                  const Gap(Dimens.spaceSmall),
-                  _MiddleNameTextField(bloc: bloc),
-                  const Gap(Dimens.spaceSmall),
-                  _LastNameTextField(bloc: bloc),
-                  const Gap(Dimens.spaceXMedium),
-                  _MobileTextField(bloc: bloc),
-                  const Gap(Dimens.spaceXMedium),
-                  _BirthDateViews(bloc: bloc),
-                  _CommonRadioButtonsTitleView(
-                      titleText: AppLocalization
-                          .currentLocalization()
-                          .gender),
-                  const Gap(Dimens.space4xSmall),
-                  _GenderSection(bloc: bloc),
-                  const Gap(Dimens.spaceXMedium),
-                  _CityTextField(bloc: bloc),
-                  const Gap(Dimens.spaceXMedium),
-                  _VitalsFields(bloc: bloc),
-                  const Gap(Dimens.space4xLarge),
-                  _AddressTextField(bloc: bloc),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final height = constraints.maxHeight;
+        final isDesktop = width > 600;
+        final isLandscape = width > height;
 
-                ],
+        return Padding(
+          padding: const EdgeInsets.all(Dimens.space2xSmall),
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: _buildFormContent(
+                    isDesktop: isDesktop,
+                    isLandscape: isLandscape,
+                  ),
+                ),
               ),
-            ),
+              const Gap(Dimens.space2xSmall),
+              _NextButton(onTap: () => bloc.add(SubmitButtonEvent())),
+            ],
           ),
-          const Gap(Dimens.space2xSmall),
-          _NextButton(onTap: () => bloc.add(SubmitButtonEvent())),
-        ],
-      ),
+        );
+      },
     );
+  }
+
+  Widget _buildFormContent({
+    required bool isDesktop,
+    required bool isLandscape,
+  }) {
+    if (isDesktop || isLandscape) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Gap(Dimens.space2xSmall),
+                    _CommonRadioButtonsTitleView(
+                        titleText: AppLocalization.currentLocalization().selectTitle),
+                    const Gap(Dimens.space4xSmall),
+                    _TitleSection(bloc: bloc),
+                    const Gap(Dimens.spaceXMedium),
+                    _FirstNameTextField(bloc: bloc),
+                    const Gap(Dimens.spaceSmall),
+                    _MiddleNameTextField(bloc: bloc),
+                    const Gap(Dimens.spaceSmall),
+                    _LastNameTextField(bloc: bloc),
+                    const Gap(Dimens.spaceXMedium),
+                    _AddressTextField(bloc: bloc),
+                  ],
+                ),
+              ),
+              const Gap(Dimens.spaceXMedium),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _CommonRadioButtonsTitleView(
+                        titleText: AppLocalization.currentLocalization().gender),
+                    const Gap(Dimens.space4xSmall),
+                    _GenderSection(bloc: bloc),
+                    const Gap(Dimens.spaceLarge),
+                    _BirthDateViews(bloc: bloc),
+                    const Gap(Dimens.spaceXMedium),
+                    _MobileTextField(bloc: bloc),
+                    const Gap(Dimens.spaceXMedium),
+                    _CityTextField(bloc: bloc),
+
+                    const Gap(Dimens.spaceXMedium),
+                    _VitalsFields(bloc: bloc),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const Gap(Dimens.space4xLarge),
+        ],
+      );
+    }
+    else {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Gap(Dimens.space2xSmall),
+          _CommonRadioButtonsTitleView(
+              titleText: AppLocalization.currentLocalization().selectTitle),
+          const Gap(Dimens.space4xSmall),
+          _TitleSection(bloc: bloc),
+          const Gap(Dimens.spaceXMedium),
+          _FirstNameTextField(bloc: bloc),
+          const Gap(Dimens.spaceSmall),
+          _MiddleNameTextField(bloc: bloc),
+          const Gap(Dimens.spaceSmall),
+          _LastNameTextField(bloc: bloc),
+          const Gap(Dimens.spaceXMedium),
+          _MobileTextField(bloc: bloc),
+          const Gap(Dimens.spaceXMedium),
+          _BirthDateViews(bloc: bloc),
+          _CommonRadioButtonsTitleView(
+              titleText: AppLocalization.currentLocalization().gender),
+          const Gap(Dimens.space4xSmall),
+          _GenderSection(bloc: bloc),
+          const Gap(Dimens.spaceXMedium),
+          _CityTextField(bloc: bloc),
+          const Gap(Dimens.spaceXMedium),
+          _VitalsFields(bloc: bloc),
+          const Gap(Dimens.space4xLarge),
+          _AddressTextField(bloc: bloc),
+        ],
+      );
+    }
   }
 }
 
@@ -325,9 +389,7 @@ class _DobTextField extends StatelessWidget {
       child: AppTextField(
         readOnly: true,
         isMandatory: true,
-        labelText: AppLocalization
-            .currentLocalization()
-            .dob,
+        labelText: AppLocalization.currentLocalization().dob,
         textInputAction: TextInputAction.next,
         textEditingController: bloc.state.textControllerDateOfBirth,
         onTap: () => _selectDate(context),
@@ -365,9 +427,7 @@ class _AgeTextField extends StatelessWidget {
         isMandatory: true,
         inputFormatters: PatientRegistrationEventType.age.inputFormatters,
         maxLength: 3,
-        labelText: AppLocalization
-            .currentLocalization()
-            .age,
+        labelText: AppLocalization.currentLocalization().age,
         textInputAction: TextInputAction.next,
         textEditingController: bloc.state.textControllerAge,
         textChanged: (age) => bloc.add(AgeChangedEvent(age: age)),
@@ -411,18 +471,32 @@ class _VitalsFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(child: _SystolicField(bloc: bloc)),
-        const Gap(Dimens.spaceXMedium),
-        Expanded(child: _DiastolicField(bloc: bloc)),
-        const Gap(Dimens.spaceXMedium),
-        Expanded(child: _Spo2Field(bloc: bloc)),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 350) {
+          return Column(
+            children: [
+              _SystolicField(bloc: bloc),
+              const Gap(Dimens.spaceSmall),
+              _DiastolicField(bloc: bloc),
+              const Gap(Dimens.spaceSmall),
+              _Spo2Field(bloc: bloc),
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: _SystolicField(bloc: bloc)),
+            const Gap(Dimens.spaceXMedium),
+            Expanded(child: _DiastolicField(bloc: bloc)),
+            const Gap(Dimens.spaceXMedium),
+            Expanded(child: _Spo2Field(bloc: bloc)),
+          ],
+        );
+      },
     );
   }
 }
-
 
 class _SystolicField extends StatelessWidget {
   final PatientRegistrationBloc bloc;
@@ -477,9 +551,7 @@ class _NextButton extends StatelessWidget {
       onTap: onTap,
       titleTextStyle:
       AppFontTextStyles.buttonTextStyle().copyWith(color: AppColors.white),
-      title: AppLocalization
-          .currentLocalization()
-          .submit,
+      title: AppLocalization.currentLocalization().submit,
     );
   }
 }
@@ -534,11 +606,10 @@ class _CommonTextField extends StatelessWidget {
       labelText: field.titleText,
       maxLength: field.maxLength,
       maxLines: field == PatientRegistrationEventType.addressChanged ? 3 : 1,
-      textChanged: (value) =>
-          bloc.add(CommonPatientRegistrationEvent(
-            value: value,
-            patientRegistrationEventType: field,
-          )),
+      textChanged: (value) => bloc.add(CommonPatientRegistrationEvent(
+        value: value,
+        patientRegistrationEventType: field,
+      )),
       textInputAction: field == PatientRegistrationEventType.addressChanged
           ? TextInputAction.newline
           : TextInputAction.next,
@@ -550,8 +621,10 @@ class _NameFormatter extends TextInputFormatter {
   final RegExp _allowed = RegExp(r'[A-Za-z]');
 
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue,
-      TextEditingValue newValue,) {
+  TextEditingValue formatEditUpdate(
+      TextEditingValue oldValue,
+      TextEditingValue newValue,
+      ) {
     String filtered = newValue.text;
     filtered = filtered.split('').where((c) => _allowed.hasMatch(c)).join('');
     if (filtered.isNotEmpty) {
