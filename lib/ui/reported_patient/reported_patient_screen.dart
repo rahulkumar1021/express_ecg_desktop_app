@@ -221,7 +221,7 @@ class ResponsivePatientListView extends StatelessWidget {
         final isLandscape = width > height;
         double cardWidth;
         if (isDesktop || (isLandscape && width > 800)) {
-          cardWidth = (width - (5 * 2.h)) / 2;
+          cardWidth = (width - (5 * 2.h)) / 3;
         } else if (isLandscape || width > 500) {
           cardWidth = (width - (4 * 1.h)) / 1;
         } else if (width > 400) {
