@@ -163,7 +163,6 @@ class _ResponsiveHomeContent extends StatelessWidget {
               padding: EdgeInsets.all(2.h),
               child: Column(
                 children: [
-                  // Main content area (Image + Action Cards)
                   _buildMainContent(
                     isDesktop: isDesktop,
                     isLandscape: isLandscape,
@@ -187,7 +186,6 @@ class _ResponsiveHomeContent extends StatelessWidget {
     required double width,
     required double height,
   }) {
-    // Desktop or Landscape mode: Side by side layout
     if (isDesktop || isLandscape) {
       return IntrinsicHeight(
         child: Row(
@@ -209,7 +207,6 @@ class _ResponsiveHomeContent extends StatelessWidget {
         ),
       );
     }
-    // Mobile Portrait: Stacked layout
     else {
       return Column(
         children: [
@@ -293,7 +290,6 @@ class _ActionCardsSection extends StatelessWidget {
     ];
 
     if (isVerticalLayout) {
-      // Desktop/Landscape: Cards stacked vertically with equal height
       return Column(
         children: [
           for (int i = 0; i < cards.length; i++) ...[
@@ -303,7 +299,6 @@ class _ActionCardsSection extends StatelessWidget {
         ],
       );
     } else {
-      // Mobile portrait: Cards in a column without Expanded
       return Column(
         children: cards
             .map((card) => Padding(
@@ -421,7 +416,6 @@ class _SupportSection extends StatelessWidget {
                   ],
                 );
               }
-              // Side by side for larger screens
               return Row(
                 children: [
                   Expanded(
