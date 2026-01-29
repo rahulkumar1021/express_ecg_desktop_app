@@ -78,8 +78,6 @@ class _SaveEcgScreenState extends BaseState<SaveEcgBloc, SaveEcgScreen> {
             builder: (context) => const HomeScreen());
     }
   }
-
-  // Check if running on Android or iOS
   bool get isMobilePlatform =>
       !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
@@ -134,7 +132,6 @@ class _MainContent extends StatelessWidget {
   }
 }
 
-// Mobile Layout (Android/iOS) - Like the image
 class _MobileSaveEcgContent extends StatelessWidget {
   final SaveEcgBloc bloc;
 

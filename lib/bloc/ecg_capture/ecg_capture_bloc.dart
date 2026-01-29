@@ -55,8 +55,6 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   InAppWebViewController? _webViewController;
   final List<String> _generatedSampleBuffer = [];
   final int _maxGeneratedSamples = 5000;
-
-  // Stream subscriptions
   late StreamSubscription<bool> _connectionStatusSubscription;
   late StreamSubscription<String> _dataSubscription;
 
@@ -74,12 +72,10 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
         ..errorMessage = '')
       .build();
 
-  Future<void> _initializeService() async {
-    await _ecgDeviceService.initialize();
-  }
+  Future<void> _initializeService() async =>
+      await _ecgDeviceService.initialize();
 
   void _setupStreamListeners() {
-    // Connection status stream
     _connectionStatusSubscription =
         _ecgDeviceService.connectionStatusStream.listen(
       (isConnected) {
@@ -99,7 +95,6 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
       },
     );
 
-    // Regular data stream (for normal capture mode)
     _dataSubscription = _ecgDeviceService.dataStream.listen(
       (data) => _handleDataReceived(data),
       onError: (error) {
@@ -214,7 +209,7 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   }
 
   void _generateECGEvent(_, __) async {
-    _generatedSampleBuffer.clear(); // ✅ clear old samples
+    _generatedSampleBuffer.clear();
 
     add(UpdateECGCaptureState(state.rebuild((updates) => updates
       ..state = ScreenState.loading
@@ -325,15 +320,10 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
             _generatedSampleBuffer.add(sample.toString());
           }
         }
-
-        // ✅ when we reach 5000 samples
         if (_generatedSampleBuffer.length >= _maxGeneratedSamples) {
           printLog(message: '✅ 5000 ECG samples collected');
-
-          // stop further collection
           _shouldProcessData = false;
 
-          // Pass data to JS or next screen
           _send5000SamplesToJS();
         }
       } catch (e) {
@@ -396,10 +386,9 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   }
 
   void _deviceDataStreamingStatusEvent(
-      DeviceDataStreamingStatusEvent event, __) {
-    add(UpdateECGCaptureState(
-        state.rebuild((u) async => u..isDeviceDataStreaming = event.status)));
-  }
+          DeviceDataStreamingStatusEvent event, __) =>
+      add(UpdateECGCaptureState(
+          state.rebuild((u) => u..isDeviceDataStreaming = event.status)));
 
   void _setAndroidWebViewControllerEvent(
       SetAndroidWebViewControllerEvent event, __) {
@@ -450,23 +439,24 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   void _androidGenerateECGEvent(_, __) async {
     final fileName = await _ecgAndroidDeviceService
         .getHTMLFileName(WaveFormType.generateEcg);
-    state.webViewController?.loadFlutterAsset(AppWebUrl.androidDirectory + fileName);
+    state.webViewController
+        ?.loadFlutterAsset(AppWebUrl.androidDirectory + fileName);
     dispatchViewEvent(
         NavigateScreen(AppRoutes.generatingECGBottomSheet, data: true));
     add(UpdateECGCaptureState(
         state.rebuild((u) async => u..isEcgGenerating = true)));
   }
 
-  void _setRawDataEvent(SetRawDataEvent event, __) async {
-    add(UpdateECGCaptureState(state.rebuild((u) async => u
-      ..isEcgGenerating = true
-      ..rawEcgData = event.rawData)));
-  }
+  void _setRawDataEvent(SetRawDataEvent event, __) =>
+      add(UpdateECGCaptureState(state.rebuild((u) => u
+        ..isEcgGenerating = true
+        ..rawEcgData = event.rawData)));
 
   void _resetScreenEvent(_, __) async {
     final fileName = await _ecgAndroidDeviceService
         .getHTMLFileName(WaveFormType.plottingEcg);
-    state.webViewController?.loadFlutterAsset(AppWebUrl.androidDirectory + fileName);
+    state.webViewController
+        ?.loadFlutterAsset(AppWebUrl.androidDirectory + fileName);
     add(UpdateECGCaptureState(state.rebuild((u) => u
       ..isEcgGenerating = false
       ..isDeviceDataStreaming = false)));
@@ -521,9 +511,9 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
       }
     });
 
-    _ecgAndroidDeviceService.usbStatusChangeStream.listen((status) {
-      _listenUsbDataStream(status);
-    });
+    _ecgAndroidDeviceService.usbStatusChangeStream
+        .listen((status) => _listenUsbDataStream(status));
+
     _ecgAndroidDeviceService.onMeasurementDataStream.listen((measurementData) {
       final String value = measurementData;
       _listenMeasurementsStream(value);
@@ -533,8 +523,9 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
       _listenEcgRawDataStream(value);
     });
 
-    _dataSubscription = _ecgAndroidDeviceService.ecgStripGraphGeneratedStream.listen(
-          (data) => _handleDataReceived(data),
+    _dataSubscription =
+        _ecgAndroidDeviceService.ecgStripGraphGeneratedStream.listen(
+      (data) => _handleDataReceived(data),
       onError: (error) {
         printLog(message: 'Data stream error: $error');
       },
