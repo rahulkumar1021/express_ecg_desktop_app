@@ -123,9 +123,9 @@ ${AppLocalization.currentLocalization().reportedOn} ${DateFormat(DateConstants.s
                     value3: patientData.txis ?? '-'),
                 pw.SizedBox(height: DimensPdf.fiftyFour),
                 _commonRow(
-                    value1: patientData.systolic ?? '120',
-                    value2: patientData.diastolic ?? '80',
-                    value3: patientData.spo2 ?? '50'),
+                    value1: patientData.systolic ?? '-',
+                    value2: patientData.diastolic ?? '-',
+                    value3: patientData.spo2 ?? '-'),
                 pw.SizedBox(height: DimensPdf.sixtyFive),
                 pw.Container(
                     width: double.infinity,

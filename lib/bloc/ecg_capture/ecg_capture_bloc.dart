@@ -1,21 +1,28 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../api/measurement_model.dart';
 import '../../core/constants.dart';
 import '../../core/utils/htmls.dart';
+import '../../core/utils/images.dart';
 import '../../core/utils/regexp.dart';
 import '../../core/utils/routes.dart';
 import '../../localization/app_localization.dart';
+import '../../pigeon/ecg_android_device_api.g.dart';
+import '../../service/ecg_device/ecg_android_device_service.dart';
 import '../../service/ecg_device/ecg_device_service.dart';
 import '../../service/ecg_image/ecg_image_service.dart';
 import 'ecg_capture_contract.dart';
 
 class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
-  ECGCaptureBloc(this._ecgDeviceService, this._graphHelperService)
+  ECGCaptureBloc(this._ecgDeviceService, this._graphHelperService,
+      this._ecgAndroidDeviceService)
       : super(initState) {
     on<InitECGCaptureEvent>(_initECGCaptureEvent);
     on<SetWebViewControllerEvent>(_setWebViewControllerEvent);
@@ -25,12 +32,25 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
     on<ConnectToPort>(_connectToPort);
     on<GenerateEcgEvent>(_generateECGEvent);
     on<DisconnectPort>(_disconnectPort);
-
+    on<DeviceConnectedChangeEvent>(_deviceConnectedChangeEvent);
+    on<SetAndroidWebViewControllerEvent>(_setAndroidWebViewControllerEvent);
+    on<SetupAndroidWebViewControllerEvent>(_setupAndroidWebViewControllerEvent);
+    on<DeviceDataStreamingStatusEvent>(_deviceDataStreamingStatusEvent);
+    on<CloseScreenEvent>(_closeScreenEvent);
+    on<StartStopDeviceEvent>(_startStopDeviceEvent);
+    on<BackButtonPressedEvent>(_backButtonPressedEvent);
+    on<BackTapYesEvent>(_backTapYesEvent);
+    on<AndroidGenerateECGEvent>(_androidGenerateECGEvent);
+    on<SetRawDataEvent>(_setRawDataEvent);
+    on<ResetScreenEvent>(_resetScreenEvent);
+    on<CheckDeviceConnectionStatusEvent>(_checkDeviceConnectionStatusEvent);
     _initializeService();
     _setupStreamListeners();
+    _setUpListener();
   }
 
   final EcgDeviceService _ecgDeviceService;
+  final EcgAndroidDeviceService _ecgAndroidDeviceService;
   final GraphHelperService _graphHelperService;
   InAppWebViewController? _webViewController;
   final List<String> _generatedSampleBuffer = [];
@@ -47,6 +67,10 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
         ..isConnected = false
         ..isConnecting = false
         ..isEcgGenerating = false
+        ..isDeviceConnected = false
+        ..isDeviceDataStreaming = false
+        ..isEcgGenerating = false
+        ..ecgImage = ''
         ..errorMessage = '')
       .build();
 
@@ -85,14 +109,22 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   }
 
   void _initECGCaptureEvent(InitECGCaptureEvent event, __) async {
-    if (!kIsWeb && InAppWebViewPlatform.instance == null) {
-      try {
-        await InAppWebViewController.setWebContentsDebuggingEnabled(kDebugMode);
-      } catch (e) {
-        if (kDebugMode) {
-          printLog(message: 'WebView initialization error: $e');
+    if (Platform.isWindows) {
+      if (!kIsWeb && InAppWebViewPlatform.instance == null) {
+        try {
+          await InAppWebViewController.setWebContentsDebuggingEnabled(
+              kDebugMode);
+        } catch (e) {
+          if (kDebugMode) {
+            printLog(message: 'WebView initialization error: $e');
+          }
         }
       }
+    } else {
+      _ecgAndroidDeviceService.setCallBack(DeviceCommunicationType.usb);
+      add(UpdateECGCaptureState(
+          state.rebuild((u) => u..state = ScreenState.content)));
+      add(CheckDeviceConnectionStatusEvent());
     }
   }
 
@@ -146,8 +178,6 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
     add(UpdateECGCaptureState(
       state.rebuild((u) => u..isEcgGenerating = false),
     ));
-    // _uploadECGService.image = ecgImageBytes;
-    // _uploadECGService.measurementsModel = state.measurementsModel;
     add(DisconnectPort());
     dispatchViewEvent(NavigateScreen(
       AppRoutes.uploadECG,
@@ -346,5 +376,199 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
     _dataSubscription.cancel();
     _cleanupOnDisconnection();
     return super.close();
+  }
+
+  void _deviceConnectedChangeEvent(DeviceConnectedChangeEvent event, __) {
+    if (event.status) {
+      add(UpdateECGCaptureState(
+          state.rebuild((u) async => u..isDeviceConnected = event.status)));
+    } else {
+      add(UpdateECGCaptureState(state.rebuild((u) async => u
+        ..isDeviceConnected = event.status
+        ..isDeviceDataStreaming = event.status)));
+      if (state.isEcgGenerating) {
+        dispatchViewEvent(CloseScreen());
+        add(ResetScreenEvent());
+      } else if (state.isDeviceDataStreaming) {
+        add(ResetScreenEvent());
+      }
+    }
+  }
+
+  void _deviceDataStreamingStatusEvent(
+      DeviceDataStreamingStatusEvent event, __) {
+    add(UpdateECGCaptureState(
+        state.rebuild((u) async => u..isDeviceDataStreaming = event.status)));
+  }
+
+  void _setAndroidWebViewControllerEvent(
+      SetAndroidWebViewControllerEvent event, __) {
+    add(UpdateECGCaptureState(state
+        .rebuild((u) async => u..webViewController = event.webViewController)));
+    add(SetupAndroidWebViewControllerEvent());
+  }
+
+  void _backButtonPressedEvent(_, __) =>
+      dispatchViewEvent(NavigateScreen(AppRoutes.backDialog));
+
+  void _closeScreenEvent(_, __) => dispatchViewEvent(CloseScreen());
+
+  void _backTapYesEvent(_, __) async {
+    dispatchViewEvent(CloseScreen());
+    add(ResetScreenEvent());
+  }
+
+  void _checkDeviceConnectionStatusEvent(_, __) async {
+    final isConnected = await _ecgAndroidDeviceService
+        .isDeviceConnected(DeviceCommunicationType.usb);
+    add(UpdateECGCaptureState(
+        state.rebuild((u) => u..isDeviceConnected = isConnected)));
+  }
+
+  void _setupAndroidWebViewControllerEvent(_, __) async {
+    final fileName = await _ecgAndroidDeviceService
+        .getHTMLFileName(WaveFormType.plottingEcg);
+    state.webViewController
+      ?..addJavaScriptChannel('ECGGeneratedGraph',
+          onMessageReceived: _onAndroidEcgImageReceived)
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..loadFlutterAsset(AppWebUrl.androidDirectory + fileName)
+      ..setNavigationDelegate(
+          NavigationDelegate(onPageFinished: _onPageFinished))
+      ..clearLocalStorage()
+      ..clearCache();
+  }
+
+  void _startStopDeviceEvent(_, __) async {
+    if (state.isDeviceDataStreaming) {
+      await _ecgAndroidDeviceService.stopDevice(DeviceCommunicationType.usb);
+    } else {
+      await _ecgAndroidDeviceService.startDevice(DeviceCommunicationType.usb);
+    }
+  }
+
+  void _androidGenerateECGEvent(_, __) async {
+    final fileName = await _ecgAndroidDeviceService
+        .getHTMLFileName(WaveFormType.generateEcg);
+    state.webViewController?.loadFlutterAsset(AppWebUrl.androidDirectory + fileName);
+    dispatchViewEvent(
+        NavigateScreen(AppRoutes.generatingECGBottomSheet, data: true));
+    add(UpdateECGCaptureState(
+        state.rebuild((u) async => u..isEcgGenerating = true)));
+  }
+
+  void _setRawDataEvent(SetRawDataEvent event, __) async {
+    add(UpdateECGCaptureState(state.rebuild((u) async => u
+      ..isEcgGenerating = true
+      ..rawEcgData = event.rawData)));
+  }
+
+  void _resetScreenEvent(_, __) async {
+    final fileName = await _ecgAndroidDeviceService
+        .getHTMLFileName(WaveFormType.plottingEcg);
+    state.webViewController?.loadFlutterAsset(AppWebUrl.androidDirectory + fileName);
+    add(UpdateECGCaptureState(state.rebuild((u) => u
+      ..isEcgGenerating = false
+      ..isDeviceDataStreaming = false)));
+    _ecgAndroidDeviceService.stopDevice(DeviceCommunicationType.usb);
+    _ecgAndroidDeviceService.reset(DeviceCommunicationType.usb);
+  }
+
+  void _onAndroidEcgImageReceived(JavaScriptMessage message) async {
+    final imageWithGraph =
+        await _ecgAndroidDeviceService.base64ToImage(message.message);
+    Uint8List ecgImageBytes = _convertBase64Image(imageWithGraph);
+    add(UpdateECGCaptureState(state.rebuild((u) => u
+      ..ecgImage = imageWithGraph
+      ..isEcgGenerating = false)));
+    _ecgAndroidDeviceService.measurementsModel = state.measurementsModel;
+    _ecgAndroidDeviceService.stopDevice(DeviceCommunicationType.usb);
+    dispatchViewEvent(CloseScreen());
+    dispatchViewEvent(NavigateScreen(
+      AppRoutes.uploadECG,
+      data: {
+        'image': ecgImageBytes,
+        'rawEcg': _generatedSampleBuffer,
+      },
+    ));
+  }
+
+  void _onPageFinished(String url) async {
+    printLog(message: '_onPageFinished::$url');
+    final fileName = await _ecgAndroidDeviceService
+        .getHTMLFileName(WaveFormType.generateEcg);
+    if (url.split(Platform.pathSeparator).last == fileName) {
+      _ecgAndroidDeviceService
+          .startGeneratingEcgGraph(DeviceCommunicationType.usb);
+    }
+  }
+
+  void _setUpListener() {
+    _ecgAndroidDeviceService.onGenerateEcgDataAvailableStream
+        .listen((status) async {
+      if (state.isEcgGenerating) {
+        final javaScriptData = await _ecgAndroidDeviceService
+            .getJavaScriptFunctionName(WaveFormType.generateEcg, status);
+        state.webViewController?.runJavaScript(javaScriptData);
+      }
+    });
+
+    _ecgAndroidDeviceService.plottingDataAvailableStream.listen((data) async {
+      if (!state.isEcgGenerating) {
+        final javaScriptData = await _ecgAndroidDeviceService
+            .getJavaScriptFunctionName(WaveFormType.plottingEcg, data);
+        state.webViewController?.runJavaScript(javaScriptData);
+      }
+    });
+
+    _ecgAndroidDeviceService.usbStatusChangeStream.listen((status) {
+      _listenUsbDataStream(status);
+    });
+    _ecgAndroidDeviceService.onMeasurementDataStream.listen((measurementData) {
+      final String value = measurementData;
+      _listenMeasurementsStream(value);
+    });
+    _ecgAndroidDeviceService.onRecordedRawEcgDataStream.listen((rawData) {
+      final String value = rawData;
+      _listenEcgRawDataStream(value);
+    });
+
+    _dataSubscription = _ecgAndroidDeviceService.ecgStripGraphGeneratedStream.listen(
+          (data) => _handleDataReceived(data),
+      onError: (error) {
+        printLog(message: 'Data stream error: $error');
+      },
+    );
+  }
+
+  void _listenMeasurementsStream(value) async {
+    final List<MeasurementsModel> measurementsModelList =
+        jsonDecode(value).map<MeasurementsModel>((item) {
+      return MeasurementsModel.fromJson(item);
+    }).toList();
+    add(UpdateECGCaptureState(state
+        .rebuild((u) async => u..measurementsModel = measurementsModelList)));
+  }
+
+  void _listenEcgRawDataStream(value) => add(SetRawDataEvent(rawData: value));
+
+  void _listenUsbDataStream(value) {
+    printLog(message: 'Device data status:::: $value');
+    switch (value) {
+      case ArtemUsbDeviceStatus.actionUsbDeviceAttached:
+        add(DeviceConnectedChangeEvent(status: true));
+      case ArtemUsbDeviceStatus.actionUsbDeviceDetached:
+        add(DeviceConnectedChangeEvent(status: false));
+      case ArtemUsbDeviceStatus.serialPortConnected:
+        add(DeviceDataStreamingStatusEvent(status: true));
+      case ArtemUsbDeviceStatus.serialPortClosed:
+        add(DeviceDataStreamingStatusEvent(status: false));
+      case ArtemUsbDeviceStatus.serialPortUnknown:
+        dispatchViewEvent(DisplayMessage(
+            type: DisplayMessageType.toast,
+            message: AppLocalization.currentLocalization()
+                .otherUsbDeviceConnectedMessage));
+      default:
+    }
   }
 }

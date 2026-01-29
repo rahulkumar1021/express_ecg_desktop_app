@@ -17,6 +17,18 @@ class _$ECGCaptureData extends ECGCaptureData {
   final String? errorMessage;
   @override
   final bool isEcgGenerating;
+  @override
+  final WebViewController? webViewController;
+  @override
+  final List<MeasurementsModel>? measurementsModel;
+  @override
+  final String? rawEcgData;
+  @override
+  final String? ecgImage;
+  @override
+  final bool isDeviceConnected;
+  @override
+  final bool isDeviceDataStreaming;
 
   factory _$ECGCaptureData([void Function(ECGCaptureDataBuilder)? updates]) =>
       (ECGCaptureDataBuilder()..update(updates))._build();
@@ -26,7 +38,13 @@ class _$ECGCaptureData extends ECGCaptureData {
       required this.isConnected,
       required this.isConnecting,
       this.errorMessage,
-      required this.isEcgGenerating})
+      required this.isEcgGenerating,
+      this.webViewController,
+      this.measurementsModel,
+      this.rawEcgData,
+      this.ecgImage,
+      required this.isDeviceConnected,
+      required this.isDeviceDataStreaming})
       : super._();
   @override
   ECGCaptureData rebuild(void Function(ECGCaptureDataBuilder) updates) =>
@@ -43,7 +61,13 @@ class _$ECGCaptureData extends ECGCaptureData {
         isConnected == other.isConnected &&
         isConnecting == other.isConnecting &&
         errorMessage == other.errorMessage &&
-        isEcgGenerating == other.isEcgGenerating;
+        isEcgGenerating == other.isEcgGenerating &&
+        webViewController == other.webViewController &&
+        measurementsModel == other.measurementsModel &&
+        rawEcgData == other.rawEcgData &&
+        ecgImage == other.ecgImage &&
+        isDeviceConnected == other.isDeviceConnected &&
+        isDeviceDataStreaming == other.isDeviceDataStreaming;
   }
 
   @override
@@ -54,6 +78,12 @@ class _$ECGCaptureData extends ECGCaptureData {
     _$hash = $jc(_$hash, isConnecting.hashCode);
     _$hash = $jc(_$hash, errorMessage.hashCode);
     _$hash = $jc(_$hash, isEcgGenerating.hashCode);
+    _$hash = $jc(_$hash, webViewController.hashCode);
+    _$hash = $jc(_$hash, measurementsModel.hashCode);
+    _$hash = $jc(_$hash, rawEcgData.hashCode);
+    _$hash = $jc(_$hash, ecgImage.hashCode);
+    _$hash = $jc(_$hash, isDeviceConnected.hashCode);
+    _$hash = $jc(_$hash, isDeviceDataStreaming.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -65,7 +95,13 @@ class _$ECGCaptureData extends ECGCaptureData {
           ..add('isConnected', isConnected)
           ..add('isConnecting', isConnecting)
           ..add('errorMessage', errorMessage)
-          ..add('isEcgGenerating', isEcgGenerating))
+          ..add('isEcgGenerating', isEcgGenerating)
+          ..add('webViewController', webViewController)
+          ..add('measurementsModel', measurementsModel)
+          ..add('rawEcgData', rawEcgData)
+          ..add('ecgImage', ecgImage)
+          ..add('isDeviceConnected', isDeviceConnected)
+          ..add('isDeviceDataStreaming', isDeviceDataStreaming))
         .toString();
   }
 }
@@ -95,6 +131,34 @@ class ECGCaptureDataBuilder
   set isEcgGenerating(bool? isEcgGenerating) =>
       _$this._isEcgGenerating = isEcgGenerating;
 
+  WebViewController? _webViewController;
+  WebViewController? get webViewController => _$this._webViewController;
+  set webViewController(WebViewController? webViewController) =>
+      _$this._webViewController = webViewController;
+
+  List<MeasurementsModel>? _measurementsModel;
+  List<MeasurementsModel>? get measurementsModel => _$this._measurementsModel;
+  set measurementsModel(List<MeasurementsModel>? measurementsModel) =>
+      _$this._measurementsModel = measurementsModel;
+
+  String? _rawEcgData;
+  String? get rawEcgData => _$this._rawEcgData;
+  set rawEcgData(String? rawEcgData) => _$this._rawEcgData = rawEcgData;
+
+  String? _ecgImage;
+  String? get ecgImage => _$this._ecgImage;
+  set ecgImage(String? ecgImage) => _$this._ecgImage = ecgImage;
+
+  bool? _isDeviceConnected;
+  bool? get isDeviceConnected => _$this._isDeviceConnected;
+  set isDeviceConnected(bool? isDeviceConnected) =>
+      _$this._isDeviceConnected = isDeviceConnected;
+
+  bool? _isDeviceDataStreaming;
+  bool? get isDeviceDataStreaming => _$this._isDeviceDataStreaming;
+  set isDeviceDataStreaming(bool? isDeviceDataStreaming) =>
+      _$this._isDeviceDataStreaming = isDeviceDataStreaming;
+
   ECGCaptureDataBuilder();
 
   ECGCaptureDataBuilder get _$this {
@@ -105,6 +169,12 @@ class ECGCaptureDataBuilder
       _isConnecting = $v.isConnecting;
       _errorMessage = $v.errorMessage;
       _isEcgGenerating = $v.isEcgGenerating;
+      _webViewController = $v.webViewController;
+      _measurementsModel = $v.measurementsModel;
+      _rawEcgData = $v.rawEcgData;
+      _ecgImage = $v.ecgImage;
+      _isDeviceConnected = $v.isDeviceConnected;
+      _isDeviceDataStreaming = $v.isDeviceDataStreaming;
       _$v = null;
     }
     return this;
@@ -135,6 +205,16 @@ class ECGCaptureDataBuilder
           errorMessage: errorMessage,
           isEcgGenerating: BuiltValueNullFieldError.checkNotNull(
               isEcgGenerating, r'ECGCaptureData', 'isEcgGenerating'),
+          webViewController: webViewController,
+          measurementsModel: measurementsModel,
+          rawEcgData: rawEcgData,
+          ecgImage: ecgImage,
+          isDeviceConnected: BuiltValueNullFieldError.checkNotNull(
+              isDeviceConnected, r'ECGCaptureData', 'isDeviceConnected'),
+          isDeviceDataStreaming: BuiltValueNullFieldError.checkNotNull(
+              isDeviceDataStreaming,
+              r'ECGCaptureData',
+              'isDeviceDataStreaming'),
         );
     replace(_$result);
     return _$result;

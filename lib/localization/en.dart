@@ -406,4 +406,7 @@ class AppEnglishLocalization extends AppLocalization {
 
   @override
   String get spo2 => 'Spo2';
+
+  @override
+  String get backConformation => 'Are you sure you want to go back?';
 }

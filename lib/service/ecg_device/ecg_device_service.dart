@@ -19,7 +19,7 @@ class EcgDeviceService implements EcgDeviceStatusApi {
   final StreamController<String> _generationDataController =
       StreamController<String>.broadcast();
 
-  late Map<String, dynamic> _measurements;
+  Map<String, dynamic> _measurements = {};
 
   Stream<bool> get connectionStatusStream => _connectionStatusController.stream;
   Stream<String> get dataStream => _dataController.stream;

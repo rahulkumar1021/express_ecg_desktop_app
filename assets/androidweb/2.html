@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<!-- saved from url=(0036)https://qa.beecardia.com/live_demo/2 -->
+<html class=" js canvas canvastext audio localstorage"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+	   
+		<title>Live</title>
+        <link href="./Live_files/iframe-e1cbc154acef122e321bb12a7dd83dfa.css" media="screen" rel="stylesheet">
+        
+<style type="text/css">
+body {
+    background-color: #ffffff;
+}
+
+</style>
+
+    <link href="./Live_files/bcViewer-db499a859580e23c788fca9f5a868bf5.css" media="print, screen" rel="stylesheet">
+
+                    <script src="./Live_files/jquery_depends-a8104d29278f96b4b07f6e833fcd51b5.js"></script>
+
+    <script src="./Live_files/bcViewer2-e93356108215bf042cf884c6280c8bb7.js"></script>
+    <script type="text/javascript">
+    if (typeof bcGlobals === 'undefined') bcGlobals = {};
+
+    bcGlobals.locale = {
+      holterEvents: {"e_1":"HR","e_2":"Patient","e_3":"Bookmark","e_9":"Rhythm","e_10":"Tachycardia","e_11":"Bradycardia","e_12":"Arrhythmia","e_14":"Pause","e_15":"Pause 1700","e_16":"Pause 3000","e_17":"Pause 2RR","e_19":"SVEC","e_20":"SVEC - Single N:1","e_21":"SVEC - Bigeminy","e_22":"SVEC - Trigeminy","e_23":"SVEC  - Couple N:2","e_24":"SVEC - Triplet N:3","e_25":"SVEC - Run N:\u003e3","e_27":"VEC","e_28":"VEC - Single N:1","e_29":"VEC - Bigeminy","e_30":"VEC - Trigeminy","e_31":"VEC - Couple N:2","e_32":"VEC - Triplet N:3","e_33":"VEC - Run N:\u003e3","e_34":"R on T","e_35":"S-T segment","e_36":"S-T ch.1","e_37":"S-T ch.2","e_38":"S-T ch.3","e_39":"Mixed SVEC,VEC"},
+      restEvents: {"2":"Patient mark","3":"Bookmark","5":"Artifact","9":"Rhythm","10":"Tachycardia","11":"Bradycardia","12":"Arrhythmia","14":"Pause","15":"Pause 1700ms","16":"Pause 3000ms","17":"Pause 2R-R","19":"SVEC","20":"SV Single N:1","21":"SV Bigeminy","22":"SV Trigeminy","23":"SV Couple N:2","24":"SV Triplet N:3","25":"SV Run N:\u003e3","27":"VEC","28":"V Single N:1","29":"V Bigeminy","30":"V Trigeminy","31":"V Couple N:2","32":"V Triplet N:3","33":"V Run N:\u003e3","34":"R on T","35":"S-T segment","36":"S-T ch.1","37":"S-T ch.2","38":"S-T ch.3","39":"Miscellaneous"},
+      physioEvents: {"e_N":"Normal beat","e_.":"Normal beat","e_L":"Left bundle branch block beat","e_R":"Right bundle branch block beat","e_B":"Bundle branch block beat (unspecified)","e_A":"Atrial premature beat","e_a":"Aberrated atrial premature beat","e_J":"Nodal (junctional) premature beat","e_S":"Supraventricular premature or ectopic beat (atrial or nodal)","e_V":"Premature ventricular contraction","e_r":"R-on-T premature ventricular contraction","e_F":"Fusion of ventricular and normal beat","e_e":"Atrial escape beat","e_j":"Nodal (junctional) escape beat","e_n":"Supraventricular escape beat (atrial or nodal)","e_E":"Ventricular escape beat","e_/":"Paced beat","e_f":"Fusion of paced and normal beat","e_Q":"Unclassifiable beat","e_?":"Beat not classified during learning","e_[":"Start of ventricular flutter/fibrillation","e_!":"Ventricular flutter wave","e_]":"End of ventricular flutter/fibrillation","e_x":"Non-conducted P-wave (blocked APC)","e_(":"Waveform onset","e_)":"Waveform end","e_p":"Peak of P-wave","e_t":"Peak of T-wave","e_u":"PQ junction","e_'":"J-point","E_^":"(Non-captured) pacemaker artifact","e_|":"Isolated QRS-like artifact","e_~":"Change in signal quality","e_+":"Rhythm change","e_s":"ST segment change","e_T":"T-wave change","e_*":"Systole","e_D":"Diastole","e_=":"Measurement annotation","e_\"":"Comment annotation","e_@":"Link to external data","e_(AB":"Atrial bigeminy","e_(AFIB":"Atrial fibrillation","e_(AFL":"Atrial flutter","e_(B":"Ventricular bigeminy","e_(BII":"2° heart block","e_(IVR":"Idioventricular rhythm","e_(N":"Normal sinus rhythm","e_(NOD":"Nodal (A-V junctional) rhythm","e_(P":"Paced rhythm","e_(PREX":"Pre-excitation (WPW)","e_(SBR":"Sinus bradycardia","e_(SVTA":"Supraventricular tachyarrhythmia","e_(T":"Ventricular trigeminy","e_(VFL":"Ventricular flutter","e_(VT":"Ventricular tachycardia"},
+      eventDurationSeconds: "${seconds} seconds",
+      eventDurationMinutes: "${minutes} minutes ${seconds} seconds",
+      eventDurationHours: "${hours} hours ${minutes} minutes",
+      eventTimestamp: "${date} ${time}",
+      eventHr: "HR-${hr} bpm",
+      eventTooltipTemplate: "${name} ${extraInfo}",
+      channelAbbreviation: "Ch.${channel_number}",
+      dateFormat: "dd/MM/yyyy",
+      timeFormat: "HH:MM:SS",
+      currentDetailsSeperator: "|",
+      timeSpanFromStart: "${timeSpan} hours:min:sec from start",
+      timeSpanFormat: "${startTime}-${endTime}",
+      currentViewZoom: "${zoom} mm/second",
+      currentViewAmpl: "${ampl} mm/mV",
+      measurementResult: "${zoom} ms ${hr_str}    ${ampl} mkV",
+      measurementHRResult: "(${hr} bpm)",
+      birthdate_format: "dd/MM/yyyy",
+      hrResult: '${hrValue} bpm'
+    };
+</script>
+
+
+    <script type="text/javascript">
+        function getParameter(paramName) {
+            var searchString = window.location.search.substring(1),
+                i, val, params = searchString.split("&");
+
+            for (i=0;i<params.length;i++) {
+                val = params[i].split("=");
+                if (val[0] == paramName) {
+                    return unescape(val[1]);
+                }
+            }
+            return null;
+        }
+
+        var config = new bcViewer.Config();
+
+        var recordType = 0;
+        var remoteMonitor = true;
+
+        if ((recordType === 1) ||
+            (recordType === 2)) {
+                config.eventsViewer = { HIDDEN: true };
+                config.HRViewer = { HIDDEN: true };
+        }
+
+	if (true) {
+                config.contextViewer.HIDDEN = true;
+	}
+
+        if (typeof bcGlobals === 'undefined') bcGlobals = {};
+        bcGlobals.reportMode = getParameter('reportMode') 
+        bcGlobals.viewerId = getParameter('viewerId') 
+        bcGlobals.showScale = getParameter('showScale') 
+
+        var viewer = new bcViewer({
+            recordHash: undefined,
+            recordURL: undefined,
+            recordType: recordType,
+	    remoteMonitor: remoteMonitor,
+	    sessionId: 2
+        }, config);
+    </script>
+
+ 
+	</head>
+	<body>
+		
+
+<script id="bcv_dropdown_option" type="text/x-jquery-tmpl">
+    <option value="${value}">${text}</option>
+</script> 
+
+<script id="bcv_current_info_with_date" type="text/x-jquery-tmpl">
+    <span>${date} ${currentDetailsSeperator} ${timeSpan} ${currentDetailsSeperator} ${zoom} ${ampl}</span>
+</script>
+
+<script id="bcv_current_info_no_date" type="text/x-jquery-tmpl">
+    <span>${timeSpanFromStart} ${currentDetailsSeperator} ${zoom} ${ampl}</span>
+</script>
+
+<div id="bc_viewer" class="bcv_realtime" style="width: 100%; height: 100%;">
+    <div class="bcv_top">
+<!--
+        <div class="bcv_header">
+            <span class="bcv_record_title">Record 152</span>
+            <span class="bcv_record_details_container">
+                Age: <span class="bcv_record_details_value">81</span>
+                Sex: <span class="bcv_record_details_value">Female</span>
+                CG Date: <span class="bcv_record_details_value">17/10/1990</span>
+            </span>
+        </div> 
+-->
+        <div class="bcv_events_container">
+            <div class="bcv_events_viewer_headers">
+                <div class="bcv_timeline_header bcv_events_viewer_header"></div>
+                <div class="bcv_hr_header bcv_events_viewer_header">
+                    <div>HR</div> 
+                </div>
+                <div class="bcv_events_header bcv_events_viewer_header">
+                    <select class="bcv_events_list"></select>
+                    <button class="bcv_event_button bcv_event_prev bcv_sprite" title="Previous event"></button>
+                    <button class="bcv_event_button bcv_event_next bcv_sprite" title="Next event"></button>
+                </div>
+            </div>
+            <div class="bcv_event_viewer_canvases">
+                <div class="bcv_time_indicator"></div>
+                <canvas class="bcv_timeline_canvas" height="20" width="1172" style="height: 20px;"></canvas>
+                <canvas class="bcv_hr_canvas" height="80" width="1172" style="height: 80px;"></canvas>
+                <canvas class="bcv_events_canvas" height="24" width="1172" style="height: 24px;"></canvas>
+            </div>
+        </div>
+        <div class="bcv_current_view_info"><span>${timeSpan} hours:min:sec from start | 25 mm/second 10 mm/mV</span></div>
+        <div class="bcv_measurement_result"></div>
+        <span class="bcv_updating_notification">Updating...</span>
+    </div>
+    <div class="bcv_ecg_viewer" style="top: 0px; bottom: 32px;">
+        <div class="bcv_ecg_control_panel">
+            <div class="bcv_controls_group bcv_zoom_x_controls">
+                <span class="bcv_controls_title">Zoom:</span>
+                <button class="bcv_zoom_x bcv_control_button" value="5">5</button>
+                <button class="bcv_zoom_x bcv_control_button" value="10">10</button>
+                <button class="bcv_zoom_x bcv_control_button" value="25" disabled="disabled">25</button>
+                <button class="bcv_zoom_x bcv_control_button" value="50">50</button>
+                <button class="bcv_zoom_x bcv_control_button" value="100">100</button>
+                <span class="bcv_controls_units">mm/second</span>
+            </div>
+            <div class="bcv_controls_group bcv_zoom_y_controls">
+                <span class="bcv_controls_title">Amp:</span>
+                <button class="bcv_zoom_y bcv_control_button" value="2">2</button>
+                <button class="bcv_zoom_y bcv_control_button" value="5">5</button>
+                <button class="bcv_zoom_y bcv_control_button" value="10" disabled="disabled">10</button>
+                <button class="bcv_zoom_y bcv_control_button" value="20">20</button>
+                <button class="bcv_zoom_y bcv_control_button" value="40">40</button>
+                <span class="bcv_controls_units">mm/mV</span>
+            </div>
+            <div class="bcv_channel_expansion">
+                <input type="checkbox">Show III, aVR, aVL, aVF
+            </div>
+            <div class="bcv_channel_expansion_12">
+                <input type="checkbox">Show 12 leads
+            </div>
+            <div class="bcv_filters_group bcv_clearfix">
+                <button class="bcv_measure_button bcv_sprite" title="Measure"></button>
+                <button class="bcv_baseline_correction_button bcv_sprite" title="Baseline correction" selected="selected"></button>
+                <button class="bcv_smooth_button bcv_sprite" title="Smooth" selected="selected"></button>
+            </div>
+        </div>
+        <div class="bcv_canvas_wrapper">
+            <div class="bcv_loading_notification" style="display: none;"></div>
+            <canvas class="bcv_main_canvas" width="1362" height="596" style="height: 596px;"></canvas>
+            <div class="bcv_realtime_heartrate hr_warning">0 bpm</div>
+            <div class="bcv_realtime_leadnames_container" style="height: 596px;"><div class="realtime_lead_name" style="top:10px">I</div><div class="realtime_lead_name" style="top:59.666666666666664px">II</div><div class="realtime_lead_name" style="top:109.33333333333333px">III</div><div class="realtime_lead_name" style="top:159px">aVR</div><div class="realtime_lead_name" style="top:208.66666666666666px">aVL</div><div class="realtime_lead_name" style="top:258.3333333333333px">aVF</div><div class="realtime_lead_name" style="top:308px">V1</div><div class="realtime_lead_name" style="top:357.66666666666663px">V2</div><div class="realtime_lead_name" style="top:407.3333333333333px">V3</div><div class="realtime_lead_name" style="top:457px">V4</div><div class="realtime_lead_name" style="top:506.66666666666663px">V5</div><div class="realtime_lead_name" style="top:556.3333333333333px">V6</div></div>
+        </div>
+    </div>
+    <div class="bcv_context_viewer" style="display: none;">
+        <select class="bcv_channels_list"></select>
+        <div class="bcv_canvas_wrapper">
+            <canvas class="bcv_context_canvas" height="28" style="height: 28px;"></canvas>
+            <div class="bcv_context_highlight"></div>
+            <div class="bcv_context_highlight_on_hover"></div>
+        </div>
+    </div>
+</div>
+ 
+
+	
+
+<div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><div role="log" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div></body></html>

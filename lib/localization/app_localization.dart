@@ -259,4 +259,6 @@ abstract class AppLocalization extends BaseLocalization {
   String get diastolic;
 
   String get spo2;
+
+  String get backConformation;
 }

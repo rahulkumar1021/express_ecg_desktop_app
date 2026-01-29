@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 
+import '../../api/measurement_model.dart';
 import '../../api/model/ecg_measurements_model.dart';
 import '../../service/hive/model/patient_data_hive.dart';
 
@@ -19,6 +20,8 @@ abstract class SaveEcgData implements Built<SaveEcgData, SaveEcgDataBuilder> {
   Uint8List get ecgImge;
 
   EcgMeasurements get ecgMeasurements;
+
+  List<MeasurementsModel>? get measurementsModel;
 
   PatientDataHive get patientData;
 

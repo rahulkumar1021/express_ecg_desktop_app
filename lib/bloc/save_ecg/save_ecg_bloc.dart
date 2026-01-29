@@ -8,13 +8,14 @@ import 'package:path_provider/path_provider.dart';
 import '../../api/model/ecg_measurements_model.dart';
 import '../../core/utils/routes.dart';
 import '../../localization/app_localization.dart';
+import '../../service/ecg_device/ecg_android_device_service.dart';
 import '../../service/ecg_device/ecg_device_service.dart';
 import '../../service/hive/model/patient_data_hive.dart';
 import '../../service/multipara/express_ecg_service.dart';
 import 'save_ecg_contract.dart';
 
 class SaveEcgBloc extends BaseBloc<SaveEcgEvent, SaveEcgData> {
-  SaveEcgBloc(this._expressECGService, this._ecgDeviceService)
+  SaveEcgBloc(this._expressECGService, this._ecgDeviceService, this._ecgAndroidDeviceService)
       : super(initState) {
     on<InitSaveEcgEvent>(_initSaveEcgEvent);
     on<SaveEcgTapEvent>(_saveEcgTapEvent);
@@ -23,39 +24,42 @@ class SaveEcgBloc extends BaseBloc<SaveEcgEvent, SaveEcgData> {
 
   final ExpressECGService _expressECGService;
   final EcgDeviceService _ecgDeviceService;
+  final EcgAndroidDeviceService _ecgAndroidDeviceService;
 
   static SaveEcgData get initState => (SaveEcgDataBuilder()
-        ..state = ScreenState.loading
-        ..ecgImge = Uint8List(0)
-        ..rawEcg = []
-        ..ecgMeasurements = const EcgMeasurements()
-        ..patientData = PatientDataHive()
-        ..errorMessage = '')
+    ..state = ScreenState.loading
+    ..ecgImge = Uint8List(0)
+    ..rawEcg = []
+    ..ecgMeasurements = const EcgMeasurements()
+    ..patientData = PatientDataHive()
+    ..errorMessage = '')
       .build();
 
   void _initSaveEcgEvent(InitSaveEcgEvent event, __) =>
       add(UpdateSaveEcgState(state.rebuild((u) => u
         ..ecgImge = event.ecgImage
-        ..state = ScreenState.content
+
         ..rawEcg = event.rawEcg
         ..patientData = event.patientData
+        ..measurementsModel = _ecgAndroidDeviceService.measurementsModel
         ..ecgMeasurements =
-            EcgMeasurements.fromMap(_ecgDeviceService.measurements))));
+        EcgMeasurements.fromMap(_ecgDeviceService.measurements)
+        ..state = ScreenState.content)));
 
   Future<void> _saveEcgTapEvent(_, __) async {
     try {
       final userData = _expressECGService.offlinePatientDataHive;
       userData!
-        ..hr = state.ecgMeasurements.hr.toString()
-        ..pr = state.ecgMeasurements.pr.toString()
-        ..st = state.ecgMeasurements.st.toString()
-        ..rr = state.ecgMeasurements.rr.toString()
-        ..qt = state.ecgMeasurements.qt.toString()
-        ..qtc = state.ecgMeasurements.qtc.toString()
-        ..qrs = state.ecgMeasurements.qrs.toString()
-        ..pxis = state.ecgMeasurements.pAxis.toString()
-        ..qxis = state.ecgMeasurements.qrsAxis.toString()
-        ..txis = state.ecgMeasurements.tAxis.toString()
+        ..hr = Platform.isWindows ? state.ecgMeasurements.hr.toString() : state.measurementsModel![0].value
+        ..pr = Platform.isWindows ? state.ecgMeasurements.pr.toString() : state.measurementsModel![1].value
+        ..st = Platform.isWindows ? state.ecgMeasurements.st.toString() : state.measurementsModel![2].value
+        ..rr = Platform.isWindows ? state.ecgMeasurements.rr.toString() : state.measurementsModel![3].value
+        ..qt = Platform.isWindows ? state.ecgMeasurements.qt.toString() : state.measurementsModel![4].value
+        ..qtc = Platform.isWindows ? state.ecgMeasurements.qtc.toString() : state.measurementsModel![5].value
+        ..qrs = Platform.isWindows ? state.ecgMeasurements.qrs.toString() : state.measurementsModel![6].value
+        ..pxis = Platform.isWindows ? state.ecgMeasurements.pAxis.toString() : state.measurementsModel![7].value
+        ..qxis = Platform.isWindows ? state.ecgMeasurements.qrsAxis.toString() : state.measurementsModel![8].value
+        ..txis = Platform.isWindows ? state.ecgMeasurements.tAxis.toString() : state.measurementsModel![9].value
         ..dateTime = DateTime.now()
         ..reportedPatient = true
         ..ecgImage = state.ecgImge;
@@ -171,16 +175,16 @@ class SaveEcgBloc extends BaseBloc<SaveEcgEvent, SaveEcgData> {
   }
 
   String _createMeasurementsText(PatientDataHive userData) =>
-      '''${state.ecgMeasurements.hr}
-          ${state.ecgMeasurements.st}
-          ${state.ecgMeasurements.rr}
-          ${state.ecgMeasurements.pr}
-          ${state.ecgMeasurements.qt}
-          ${state.ecgMeasurements.qtc}
-          ${state.ecgMeasurements.qrs}
-          ${state.ecgMeasurements.pAxis}
-          ${state.ecgMeasurements.qrsAxis}
-          ${state.ecgMeasurements.tAxis}
+      '''${Platform.isWindows ? state.ecgMeasurements.hr : state.measurementsModel![0].value}
+          ${Platform.isWindows ? state.ecgMeasurements.st : state.measurementsModel![2].value}
+          ${Platform.isWindows ? state.ecgMeasurements.rr : state.measurementsModel![3].value}
+          ${Platform.isWindows ? state.ecgMeasurements.pr : state.measurementsModel![1].value}
+          ${Platform.isWindows ? state.ecgMeasurements.qt : state.measurementsModel![4].value}
+          ${Platform.isWindows ? state.ecgMeasurements.qtc : state.measurementsModel![5].value}
+          ${Platform.isWindows ? state.ecgMeasurements.qrs : state.measurementsModel![6].value}
+          ${Platform.isWindows ? state.ecgMeasurements.pAxis : state.measurementsModel![7].value}
+          ${Platform.isWindows ? state.ecgMeasurements.qrsAxis : state.measurementsModel![8].value}
+          ${Platform.isWindows ? state.ecgMeasurements.tAxis : state.measurementsModel![9].value}
           0
           0
           0

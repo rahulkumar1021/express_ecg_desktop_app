@@ -1,26 +1,34 @@
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/extension_imports.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:gap/gap.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 import '../../bloc/ecg_capture/ecg_capture_bloc.dart';
 import '../../bloc/ecg_capture/ecg_capture_contract.dart';
 import '../../core/constants.dart';
 import '../../core/utils/colors.dart';
 import '../../core/utils/dimens.dart';
+import '../../core/utils/images.dart';
 import '../../core/utils/routes.dart';
+import '../../core/utils/styles.dart';
 import '../../localization/app_localization.dart';
 import '../../service/hive/model/patient_data_hive.dart';
 import '../common/app_loader.dart';
 import '../common/app_toast.dart';
+import '../common/buttons/elevated_button.dart';
+import '../common/confirmation_alert_dialog.dart';
 import '../full_screen_error/full_screen_error.dart';
 import '../save_ecg/save_ecg_screen.dart';
 
 class ECGCaptureScreen extends StatefulWidget {
   final PatientDataHive patientData;
+
   const ECGCaptureScreen({super.key, required this.patientData});
 
   @override
@@ -42,6 +50,8 @@ class _ECGCaptureScreenState
         _buildHandleMessage(event as DisplayMessage);
       case const (NavigateScreen):
         _buildHandleActionEvent(event as NavigateScreen);
+      case const (CloseScreen):
+        navigatorKey.currentContext!.pop(true);
     }
   }
 
@@ -58,31 +68,57 @@ class _ECGCaptureScreenState
 
   void _buildHandleActionEvent(NavigateScreen screen) async {
     switch (screen.target) {
+      case AppRoutes.generatingECGBottomSheet:
+        navigatorKey.currentContext!.showBottomSheet(
+            borderRadius: Dimens.fontSizeSixteen,
+            child: const SafeArea(child: _GeneratingECGBottomSheet()),
+            backgroundColor: AppColors.shapeDecorationContainerColor,
+            isDismissible: false);
+      case AppRoutes.backDialog:
+        _presentExitConfirmationDialog();
       case AppRoutes.uploadECG:
         final data = screen.data as Map;
-        final  imageData = data['image'];
-        final  rawData = data['rawEcg'];
+        final imageData = data['image'];
+        final rawData = data['rawEcg'];
         final result = await navigatorKey.currentContext?.push(
             settings: RouteSettings(name: screen.target),
-            builder: (context) =>
-                SaveEcgScreen(ecgImage: imageData, patientData: widget.patientData, rawEcg: rawData));
+            builder: (context) => SaveEcgScreen(
+                ecgImage: imageData,
+                patientData: widget.patientData,
+                rawEcg: rawData));
+        bloc.add(ResetScreenEvent());
         if (result != null && result == true) {
           bloc.add(RetryEvent());
+          bloc.add(CloseScreenEvent());
         }
     }
   }
 
+  void _presentExitConfirmationDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) => ConfirmationAlertDialog(
+          message: AppLocalization.currentLocalization().backConformation,
+          positiveButtonTitle: AppLocalization.currentLocalization().yes,
+          negativeButtonTitle: AppLocalization.currentLocalization().no,
+          onPositiveTap: () => bloc.add(BackTapYesEvent())),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<ECGCaptureBloc>(
-        create: (_) => bloc,
-        child: BlocBuilder<ECGCaptureBloc, ECGCaptureData>(
-            builder: (_, __) => Scaffold(
-                backgroundColor: AppColors.backgroundColor,
-                appBar: AppBar(
-                    title:
-                        Text(AppLocalization.currentLocalization().captureECG)),
-                body: _MainContent(bloc: bloc))));
+    return SafeArea(
+      child: BlocProvider<ECGCaptureBloc>(
+          create: (_) => bloc,
+          child: BlocBuilder<ECGCaptureBloc, ECGCaptureData>(
+              builder: (_, __) => Scaffold(
+                  backgroundColor: AppColors.backgroundColor,
+                  appBar: AppBar(
+                      title: Text(
+                          AppLocalization.currentLocalization().captureECG)),
+                  body: _MainContent(bloc: bloc)))),
+    );
   }
 }
 
@@ -112,17 +148,49 @@ class _ECGCaptureContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return WillPopScope(
+        onWillPop: () async {
+          bloc.add(BackButtonPressedEvent());
+          return false;
+        },
+        child: Platform.isWindows
+            ? Column(
+                children: [
+                  _DeviceConnectionContent(bloc: bloc),
+                  const Gap(Dimens.navigationBarPaddingMedium),
+                  Expanded(
+                    child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            vertical: Dimens.spaceMedium,
+                            horizontal: Dimens.space3xSmall),
+                        child: _WebPlotting(bloc: bloc)),
+                  ),
+                ],
+              )
+            : _AndroidPlottingView(bloc: bloc));
+  }
+}
+
+class _AndroidPlottingView extends StatelessWidget {
+  final ECGCaptureBloc bloc;
+
+  const _AndroidPlottingView({required this.bloc});
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       children: [
-        _DeviceConnectionContent(bloc: bloc),
-        const Gap(Dimens.navigationBarPaddingMedium),
         Expanded(
           child: Padding(
-              padding: const EdgeInsets.symmetric(
-                  vertical: Dimens.spaceMedium,
-                  horizontal: Dimens.space3xSmall),
-              child: _WebPlotting(bloc: bloc)),
+            padding: const EdgeInsets.symmetric(
+                vertical: Dimens.spaceMedium, horizontal: Dimens.space2xSmall),
+            child: IndexedStack(
+                index: bloc.state.isEcgGenerating ? 0 : 1,
+                children: [const SizedBox(), _AndroidWebPlotting(bloc: bloc)]),
+          ),
         ),
+        _BottomButtonView(bloc: bloc),
+        const Gap(Dimens.spaceMedium),
       ],
     );
   }
@@ -130,6 +198,7 @@ class _ECGCaptureContent extends StatelessWidget {
 
 class _DeviceConnectionContent extends StatelessWidget {
   final ECGCaptureBloc bloc;
+
   const _DeviceConnectionContent({required this.bloc});
 
   @override
@@ -164,7 +233,7 @@ class _DeviceConnectionContent extends StatelessWidget {
           ),
           const Gap(Dimens.space3xMedium),
           Text(
-            'Status: ${bloc.state.isEcgGenerating?AppLocalization.currentLocalization().generatingECG:bloc.state.isConnected ? AppLocalization.currentLocalization().connected : AppLocalization.currentLocalization().disconnected}',
+            'Status: ${bloc.state.isEcgGenerating ? AppLocalization.currentLocalization().generatingECG : bloc.state.isConnected ? AppLocalization.currentLocalization().connected : AppLocalization.currentLocalization().disconnected}',
             style: TextStyle(
               fontSize: Dimens.fontSizeSixteen,
               fontWeight: FontWeight.bold,
@@ -205,4 +274,168 @@ class _WebPlotting extends StatelessWidget {
         onWebViewCreated: (InAppWebViewController webViewController) =>
             bloc.add(SetWebViewControllerEvent(webViewController)));
   }
+}
+
+class _BottomButtonView extends StatelessWidget {
+  final ECGCaptureBloc bloc;
+
+  const _BottomButtonView({required this.bloc});
+
+  @override
+  Widget build(BuildContext context) {
+    return (bloc.state.isDeviceConnected
+        ? _GeneratingECGORStartStopButtons(bloc: bloc)
+        : const _ConnectDeviceButton());
+  }
+}
+
+class _GeneratingECGORStartStopButtons extends StatelessWidget {
+  final ECGCaptureBloc bloc;
+
+  const _GeneratingECGORStartStopButtons({required this.bloc});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        const Gap(Dimens.spaceMedium),
+        Expanded(child: _StartStopDeviceButton(bloc: bloc)),
+        const Gap(Dimens.spaceMedium),
+        Expanded(child: _GenerateECGButton(bloc: bloc)),
+        const Gap(Dimens.spaceMedium),
+      ],
+    );
+  }
+}
+
+class _GenerateECGButton extends StatelessWidget {
+  const _GenerateECGButton({required this.bloc});
+
+  final ECGCaptureBloc bloc;
+
+  @override
+  Widget build(BuildContext context) {
+    return _GradientButton(
+        onTap: () => bloc.state.isDeviceDataStreaming
+            ? bloc.add(AndroidGenerateECGEvent())
+            : null,
+        title: AppLocalization.currentLocalization().generateEcg);
+  }
+}
+
+class _StartStopDeviceButton extends StatelessWidget {
+  const _StartStopDeviceButton({required this.bloc});
+
+  final ECGCaptureBloc bloc;
+
+  @override
+  Widget build(BuildContext context) {
+    return _GradientButton(
+      title: bloc.state.isDeviceDataStreaming
+          ? AppLocalization.currentLocalization().stopDevice
+          : AppLocalization.currentLocalization().startDevice,
+      onTap: () => bloc.add(StartStopDeviceEvent()),
+    );
+  }
+}
+
+class _ConnectDeviceButton extends StatelessWidget {
+  const _ConnectDeviceButton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Dimens.spaceMedium),
+      child: _GradientButton(
+        title: AppLocalization.currentLocalization().pleaseConnectUsbDevice,
+        onTap: null,
+      ),
+    );
+  }
+}
+
+class _GeneratingECGBottomSheet extends StatelessWidget {
+  const _GeneratingECGBottomSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(
+            vertical: Dimens.fontSizeTen, horizontal: Dimens.spaceLarge),
+        decoration: const BoxDecoration(
+            borderRadius: BorderRadius.only(
+                topLeft: Radius.circular(Dimens.radius2xSmall),
+                topRight: Radius.circular(Dimens.radius2xSmall))),
+        child: SingleChildScrollView(
+          child: Wrap(
+            direction: Axis.vertical,
+            runAlignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Dimens.spaceMin),
+                child: SvgPicture.asset(Images.generatingECG,
+                    height: Dimens.iconXLarge, width: Dimens.iconXLarge),
+              ),
+              Text(
+                  AppLocalization.currentLocalization()
+                      .uploadingECGBottomSheetText,
+                  style: AppFontTextStyles.textStyleBold(),
+                  textAlign: TextAlign.center),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GradientButton extends StatelessWidget {
+  final String title;
+  final Function()? onTap;
+
+  const _GradientButton({required this.title, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return AppElevatedButton(
+      title: title,
+      titleTextStyle: AppFontTextStyles.buttonTextStyle()
+          .copyWith(fontSize: Dimens.fontSizeSixteen, color: AppColors.white),
+      onTap: onTap,
+    );
+  }
+}
+
+class _AndroidWebPlotting extends StatefulWidget {
+  const _AndroidWebPlotting({required this.bloc});
+
+  final ECGCaptureBloc bloc;
+
+  @override
+  State<_AndroidWebPlotting> createState() => __AndroidWebPlottingState();
+}
+
+class __AndroidWebPlottingState extends State<_AndroidWebPlotting> {
+  late WebViewController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = webViewController;
+    widget.bloc.add(SetAndroidWebViewControllerEvent(controller));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return WebViewWidget(
+      controller: controller,
+    );
+  }
+
+  WebViewController get webViewController => WebViewController();
 }

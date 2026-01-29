@@ -21,6 +21,7 @@ import '../bloc/signup/signup_bloc.dart';
 import '../core/cache/preference_store.dart';
 import '../localization/en.dart';
 import '../service/download_report/download_report.dart';
+import '../service/ecg_device/ecg_android_device_service.dart';
 import '../service/ecg_device/ecg_device_service.dart';
 import '../service/ecg_image/ecg_image_service.dart';
 import '../service/hive/hive_service.dart';
@@ -79,6 +80,7 @@ abstract class Injector extends BaseInjector {
   @Register.singleton(ExpressECGService)
   @Register.singleton(HiveService)
   @Register.singleton(EcgDeviceService)
+  @Register.singleton(EcgAndroidDeviceService)
   @Register.singleton(GraphHelperService)
   @Register.singleton(DownloadFileService)
 

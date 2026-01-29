@@ -1,5 +1,6 @@
-import 'dart:typed_data';
+import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
@@ -78,13 +79,17 @@ class _SaveEcgScreenState extends BaseState<SaveEcgBloc, SaveEcgScreen> {
     }
   }
 
+  // Check if running on Android or iOS
+  bool get isMobilePlatform =>
+      !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider<SaveEcgBloc>(
       create: (_) => bloc,
       child: BlocBuilder<SaveEcgBloc, SaveEcgData>(
         builder: (_, __) => Scaffold(
-            backgroundColor: AppColors.backgroundColor,
+            backgroundColor: AppColors.grey,
             appBar: CommonAppBar(
               leading: InkWell(
                 highlightColor: AppColors.transparent,
@@ -101,16 +106,17 @@ class _SaveEcgScreenState extends BaseState<SaveEcgBloc, SaveEcgScreen> {
               title: AppLocalization.currentLocalization().saveECG,
               actions: [_ActionButtons(bloc: bloc), SizedBox(width: 2.w)],
             ),
-            body: _MainContent(bloc: bloc)),
+            body: _MainContent(bloc: bloc, isMobile: isMobilePlatform)),
       ),
     );
   }
 }
 
 class _MainContent extends StatelessWidget {
-  const _MainContent({required this.bloc});
+  const _MainContent({required this.bloc, required this.isMobile});
 
   final SaveEcgBloc bloc;
+  final bool isMobile;
 
   @override
   Widget build(BuildContext context) {
@@ -118,7 +124,9 @@ class _MainContent extends StatelessWidget {
       case ScreenState.loading:
         return const Center(child: AppLoader());
       case ScreenState.content:
-        return _SaveEcgWindowsContent(bloc: bloc);
+        return isMobile
+            ? _MobileSaveEcgContent(bloc: bloc)
+            : _WindowsSaveEcgContent(bloc: bloc);
       default:
         return FullScreenError(
             message: bloc.state.errorMessage!, onRetryTap: () {});
@@ -126,10 +134,39 @@ class _MainContent extends StatelessWidget {
   }
 }
 
-class _SaveEcgWindowsContent extends StatelessWidget {
+// Mobile Layout (Android/iOS) - Like the image
+class _MobileSaveEcgContent extends StatelessWidget {
   final SaveEcgBloc bloc;
 
-  const _SaveEcgWindowsContent({required this.bloc});
+  const _MobileSaveEcgContent({required this.bloc});
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Padding(
+        padding: EdgeInsets.all(2.h),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(height: 1.h),
+            _MobilePatientCard(bloc: bloc),
+            SizedBox(height: 2.h),
+            _MobileEcgGraphCard(bloc: bloc),
+            SizedBox(height: 2.h),
+            _MobileMeasurementsSection(bloc: bloc),
+            SizedBox(height: 2.h),
+            _MobileVitalsSection(bloc: bloc)
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WindowsSaveEcgContent extends StatelessWidget {
+  final SaveEcgBloc bloc;
+
+  const _WindowsSaveEcgContent({required this.bloc});
 
   @override
   Widget build(BuildContext context) {
@@ -138,12 +175,310 @@ class _SaveEcgWindowsContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(height: 1.h),
           _PatientDetailsCard(bloc: bloc),
           SizedBox(height: 2.h),
           Expanded(child: _EcgGraphCard(bloc: bloc)),
         ],
       ),
+    );
+  }
+}
+
+class _MobilePatientCard extends StatelessWidget {
+  final SaveEcgBloc bloc;
+
+  const _MobilePatientCard({required this.bloc});
+
+  @override
+  Widget build(BuildContext context) {
+    final data = bloc.state.patientData;
+    return Container(
+      decoration: ContainerDecoration(
+          radius: 1.5.h,
+          backgroundColor: AppColors.white,
+          borderColor: AppColors.grey),
+      child: Padding(
+        padding: EdgeInsets.all(2.h),
+        child: Row(
+          children: [
+            Container(
+              padding: EdgeInsets.all(0.5.h),
+              decoration: ContainerDecoration(
+                backgroundColor: AppColors.grey,
+                radius: 1.h,
+              ),
+              child: Icon(
+                Icons.person,
+                size: 5.h,
+                color: AppColors.primaryBlue1,
+              ),
+            ),
+            SizedBox(width: 3.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${data.fName ?? ''} ${data.mName ?? ''} ${data.lName ?? ''}'
+                        .trim(),
+                    style: AppFontTextStyles.textStyleBold().copyWith(
+                        fontSize: 15.sp, color: AppColors.regularTextColor),
+                  ),
+                  SizedBox(height: 0.5.h),
+                  Text(
+                      '${data.age ?? ''} | ${data.genderName?.substring(0, 1) ?? ''}',
+                      style: AppFontTextStyles.textStyleMedium().copyWith(
+                          fontSize: 13.sp, color: AppColors.secondaryGrey3)),
+                ],
+              ),
+            ),
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+              decoration: ContainerDecoration(
+                  backgroundColor:
+                      AppColors.primaryBlue1.withValues(alpha: 0.1),
+                  radius: 1.h),
+              child: Text(
+                data.genderName ?? '',
+                style: AppFontTextStyles.textStyleBold()
+                    .copyWith(color: AppColors.primaryBlue1, fontSize: 13.sp),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MobileEcgGraphCard extends StatelessWidget {
+  final SaveEcgBloc bloc;
+
+  const _MobileEcgGraphCard({required this.bloc});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: ContainerDecoration(
+          radius: 1.5.h,
+          backgroundColor: AppColors.white,
+          borderColor: AppColors.grey.withValues(alpha: 0.3)),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(1.5.h),
+        child: Image.memory(
+          bloc.state.ecgImge,
+          width: double.infinity,
+          fit: BoxFit.cover,
+        ),
+      ),
+    );
+  }
+}
+
+class _MobileMeasurementsSection extends StatelessWidget {
+  final SaveEcgBloc bloc;
+
+  const _MobileMeasurementsSection({required this.bloc});
+
+  @override
+  Widget build(BuildContext context) {
+    final measurements = bloc.state.measurementsModel;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Measurements',
+          style: AppFontTextStyles.textStyleBold()
+              .copyWith(fontSize: 15.sp, color: AppColors.regularTextColor),
+        ),
+        SizedBox(height: 1.5.h),
+        _MobileMeasurementTile(
+          label: AppLocalization.currentLocalization().hr,
+          value: measurements![0].value.toString(),
+          isFullWidth: true,
+        ),
+        SizedBox(height: 1.h),
+        Row(
+          children: [
+            Expanded(
+              child: _MobileMeasurementTile(
+                label: AppLocalization.currentLocalization().pr,
+                value: measurements[1].value.toString(),
+              ),
+            ),
+            SizedBox(width: 2.w),
+            Expanded(
+              child: _MobileMeasurementTile(
+                label: AppLocalization.currentLocalization().qt,
+                value: measurements[2].value.toString(),
+              ),
+            ),
+            SizedBox(width: 2.w),
+            Expanded(
+              child: _MobileMeasurementTile(
+                label: AppLocalization.currentLocalization().p,
+                value: measurements[3].value.toString(),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 1.h),
+        Row(
+          children: [
+            Expanded(
+              child: _MobileMeasurementTile(
+                label: AppLocalization.currentLocalization().st,
+                value: measurements[4].value.toString(),
+              ),
+            ),
+            SizedBox(width: 2.w),
+            Expanded(
+              child: _MobileMeasurementTile(
+                label: AppLocalization.currentLocalization().qtc,
+                value: measurements[5].value.toString(),
+              ),
+            ),
+            SizedBox(width: 2.w),
+            Expanded(
+              child: _MobileMeasurementTile(
+                label: AppLocalization.currentLocalization().qrsDeg,
+                value: measurements[6].value.toString(),
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: 1.h),
+        Row(
+          children: [
+            Expanded(
+              child: _MobileMeasurementTile(
+                label: AppLocalization.currentLocalization().rr,
+                value: measurements[7].value.toString(),
+              ),
+            ),
+            SizedBox(width: 2.w),
+            Expanded(
+              child: _MobileMeasurementTile(
+                label: AppLocalization.currentLocalization().qrs,
+                value: measurements[8].value.toString(),
+              ),
+            ),
+            SizedBox(width: 2.w),
+            Expanded(
+              child: _MobileMeasurementTile(
+                label: AppLocalization.currentLocalization().t,
+                value: measurements[9].value.toString(),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _MobileMeasurementTile extends StatelessWidget {
+  final String label;
+  final String value;
+  final bool isFullWidth;
+
+  const _MobileMeasurementTile({
+    required this.label,
+    required this.value,
+    this.isFullWidth = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.5.h),
+      decoration:
+          ContainerDecoration(backgroundColor: AppColors.white, radius: 1.h),
+      child: isFullWidth
+          ? Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  label,
+                  style: AppFontTextStyles.textStyleBold().copyWith(
+                      fontSize: 14.sp, color: AppColors.secondaryGrey3),
+                ),
+                Text(
+                  value == '0.0' ? '0.0' : value,
+                  style: AppFontTextStyles.textStyleBold().copyWith(
+                      fontSize: 15.sp, color: AppColors.regularTextColor),
+                ),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Text(
+                  label,
+                  style: AppFontTextStyles.textStyleBold().copyWith(
+                      fontSize: Platform.isWindows ? 10.sp : 12.sp,
+                      color: AppColors.secondaryGrey3),
+                ),
+                SizedBox(height: 0.5.h),
+                Text(
+                  value == '0.0' ? '0.0' : value,
+                  style: AppFontTextStyles.textStyleBold().copyWith(
+                      fontSize: Platform.isWindows ? 10.sp : 14.sp,
+                      color: AppColors.regularTextColor),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+class _MobileVitalsSection extends StatelessWidget {
+  final SaveEcgBloc bloc;
+
+  const _MobileVitalsSection({required this.bloc});
+
+  @override
+  Widget build(BuildContext context) {
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.start,
+      children: [
+        Text(
+          'Vitals',
+          style: AppFontTextStyles.textStyleBold().copyWith(
+              fontSize: Platform.isWindows ? 13.sp : 15.sp,
+              color: AppColors.regularTextColor),
+        ),
+        SizedBox(height: 1.h),
+        Row(
+          children: [
+            Expanded(
+              child: _MobileMeasurementTile(
+                label:
+                    '${AppLocalization.currentLocalization().systolic} (mmHg)',
+                value: bloc.state.patientData.systolic ?? '0.0',
+              ),
+            ),
+            SizedBox(width: 2.w),
+            Expanded(
+              child: _MobileMeasurementTile(
+                label:
+                    '${AppLocalization.currentLocalization().diastolic} (mmHg)',
+                value: bloc.state.patientData.diastolic ?? '0.0',
+              ),
+            ),
+            SizedBox(width: 2.w),
+            Expanded(
+              child: _MobileMeasurementTile(
+                label: '${AppLocalization.currentLocalization().spo2} (%)',
+                value: bloc.state.patientData.spo2 ?? '0.0',
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -156,71 +491,85 @@ class _PatientDetailsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final data = bloc.state.patientData;
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Flexible(
-          child: Container(
-            decoration: ContainerDecoration(
-                radius: 1.5.h,
-                backgroundColor: AppColors.transparent,
-                borderColor: AppColors.primaryBlue1),
-            child: Padding(
-              padding: EdgeInsets.all(1.5.h),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(1.h),
-                    decoration: ContainerDecoration(
-                      backgroundColor: AppColors.transparent,
-                      borderColor: AppColors.primaryBlue1,
-                      radius: 1.h,
-                    ),
-                    child: Icon(
-                      Icons.person,
-                      size: 4.h,
-                      color: AppColors.primaryBlue1,
-                    ),
-                  ),
-                  SizedBox(width: 2.w),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${data.fName ?? ''} ${data.mName ?? ''} ${data.lName ?? ''}'
-                              .trim(),
-                          style: AppFontTextStyles.textStyleBold().copyWith(
-                              fontSize: 12.sp,
-                              color: AppColors.registeredPatientTextColor),
+        Row(
+          children: [
+            Flexible(flex: 4, child: _MobileVitalsSection(bloc: bloc)),
+            SizedBox(width: 2.w),
+            Flexible(
+              flex: 2,
+              child: Container(
+                decoration: ContainerDecoration(
+                    radius: 1.5.h,
+                    backgroundColor: AppColors.grey,
+                    borderColor: AppColors.primaryBlue1),
+                child: Padding(
+                  padding: EdgeInsets.all(1.5.h),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(1.h),
+                        decoration: ContainerDecoration(
+                          backgroundColor: AppColors.transparent,
+                          borderColor: AppColors.primaryBlue1,
+                          radius: 1.h,
                         ),
-                        Text(
-                            '${AppLocalization.currentLocalization().age} ${data.age ?? ''}',
-                            style: AppFontTextStyles.textStyleBold()
-                                .copyWith(fontSize: 10.sp))
-                      ],
-                    ),
+                        child: Icon(
+                          Icons.person,
+                          size: 4.h,
+                          color: AppColors.primaryBlue1,
+                        ),
+                      ),
+                      SizedBox(width: 2.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${data.fName ?? ''} ${data.mName ?? ''} ${data.lName ?? ''}'
+                                  .trim(),
+                              style: AppFontTextStyles.textStyleBold().copyWith(
+                                  fontSize: 12.sp,
+                                  color: AppColors.registeredPatientTextColor),
+                            ),
+                            Text(
+                                '${AppLocalization.currentLocalization().age} ${data.age ?? ''}',
+                                style: AppFontTextStyles.textStyleBold()
+                                    .copyWith(fontSize: 10.sp))
+                          ],
+                        ),
+                      ),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 2.w, vertical: 1.h),
+                        decoration: ContainerDecoration(
+                            backgroundColor:
+                                AppColors.primaryBlue1.withValues(alpha: 0.1),
+                            radius: 1.5.h),
+                        child: Text(
+                          data.genderName ?? '',
+                          style: AppFontTextStyles.textStyleBold().copyWith(
+                              color: AppColors.primaryBlue1, fontSize: 11.sp),
+                        ),
+                      ),
+                    ],
                   ),
-                  Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
-                    decoration: ContainerDecoration(
-                        backgroundColor:
-                            AppColors.primaryBlue2.withValues(alpha: 0.1),
-                        radius: 1.5.h),
-                    child: Text(
-                      data.genderName ?? '',
-                      style: AppFontTextStyles.textStyleBold().copyWith(
-                          color: AppColors.primaryBlue1, fontSize: 11.sp),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ),
-          ),
+          ],
         ),
-        SizedBox(width: 2.w),
-        Flexible(flex: 3, child: _MeasurementsCard(bloc: bloc))
+        SizedBox(height: 1.w),
+        Text(
+          'Measurements',
+          style: AppFontTextStyles.textStyleBold()
+              .copyWith(fontSize: 13.sp, color: AppColors.regularTextColor),
+        ),
+        SizedBox(height: 1.h),
+        _MeasurementsCard(bloc: bloc)
       ],
     );
   }
@@ -237,11 +586,12 @@ class _EcgGraphCard extends StatelessWidget {
       child: SizedBox(
         height: MediaQuery.of(context).size.height * 1.1,
         child: Card(
+          color: AppColors.white,
           elevation: 2,
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(1.5.h)),
           child: Padding(
-            padding: EdgeInsets.all(2.h),
+            padding: EdgeInsets.all(1.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -252,7 +602,7 @@ class _EcgGraphCard extends StatelessWidget {
                 Container(
                   width: double.infinity,
                   decoration: ContainerDecoration(
-                    borderColor: AppColors.grey,
+                    borderColor: AppColors.white,
                     radius: 1.h,
                   ),
                   child: ClipRRect(
@@ -320,7 +670,7 @@ class _MeasurementsGrid extends StatelessWidget {
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-        maxCrossAxisExtent: 15.w, // Responsive width
+        maxCrossAxisExtent: 9.w,
         childAspectRatio: 1.5,
         crossAxisSpacing: 1.5.w,
         mainAxisSpacing: 1.h,
@@ -357,7 +707,7 @@ class _MeasurementTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration:
-          ContainerDecoration(backgroundColor: AppColors.grey, radius: 1.h),
+          ContainerDecoration(backgroundColor: AppColors.white, radius: 1.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -365,12 +715,12 @@ class _MeasurementTile extends StatelessWidget {
           Flexible(
               child: Text(label,
                   style: AppFontTextStyles.textStyleMedium()
-                      .copyWith(fontSize: 9.sp))),
+                      .copyWith(fontSize: 10.sp))),
           SizedBox(height: 0.5.h),
           Flexible(
             child: Text(value == '0.0' ? '0.0' : value,
                 style: AppFontTextStyles.textStyleBold()
-                    .copyWith(fontSize: 10.sp)),
+                    .copyWith(fontSize: 11.sp)),
           ),
         ],
       ),
@@ -386,7 +736,7 @@ class _ActionButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppElevatedButton(
-        width: 20.w,
+        width: Platform.isWindows ? 20.w : 25.w,
         backgroundColor: AppColors.primaryBlue1,
         title: AppLocalization.currentLocalization().saveECG,
         onTap: () => bloc.add(SaveEcgTapEvent()));

@@ -51,6 +51,7 @@ class Images {
 
 class AppWebUrl {
   static const directory = 'assets/web/';
+  static const androidDirectory = 'assets/androidweb/';
 }
 
 class AppLottie {
