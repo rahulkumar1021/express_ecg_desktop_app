@@ -120,7 +120,7 @@ class PatientRegistrationBloc
 
   void _commonPatientRegistrationEvent(
           CommonPatientRegistrationEvent event, __) =>
-      add(UpdatePatientRegistrationState(state.rebuild((u) {
+      add(UpdatePatientRegistrationState(state.rebuild((  u) {
         switch (event.patientRegistrationEventType) {
           case PatientRegistrationEventType.firstNameChanged:
             u.patientData?.fName = event.value.trim();

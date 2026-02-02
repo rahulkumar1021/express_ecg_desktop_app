@@ -20,6 +20,7 @@ class SaveEcgBloc extends BaseBloc<SaveEcgEvent, SaveEcgData> {
       : super(initState) {
     on<InitSaveEcgEvent>(_initSaveEcgEvent);
     on<SaveEcgTapEvent>(_saveEcgTapEvent);
+    on<ECGImageTapEvent>(_eCGImageTapEvent);
     on<UpdateSaveEcgState>((event, emit) => emit(event.state));
   }
 
@@ -70,13 +71,13 @@ class SaveEcgBloc extends BaseBloc<SaveEcgEvent, SaveEcgData> {
             : state.measurementsModel![5].value
         ..qrs = Platform.isWindows
             ? state.ecgMeasurements.qrs.toString()
-            : state.measurementsModel![6].value
+            : state.measurementsModel![8].value
         ..pxis = Platform.isWindows
             ? state.ecgMeasurements.pAxis.toString()
             : state.measurementsModel![7].value
         ..qxis = Platform.isWindows
             ? state.ecgMeasurements.qrsAxis.toString()
-            : state.measurementsModel![8].value
+            : state.measurementsModel![6].value
         ..txis = Platform.isWindows
             ? state.ecgMeasurements.tAxis.toString()
             : state.measurementsModel![9].value
@@ -95,6 +96,9 @@ class SaveEcgBloc extends BaseBloc<SaveEcgEvent, SaveEcgData> {
           message: 'Error saving ECG: $e', type: DisplayMessageType.toast));
     }
   }
+
+  void _eCGImageTapEvent(ECGImageTapEvent event, __) => dispatchViewEvent(
+      NavigateScreen(AppRoutes.ecgImageDialog, data: event.ecgImage));
 
   Future<void> _saveFilesToDownloads(PatientDataHive userData) async {
     try {
@@ -200,9 +204,9 @@ class SaveEcgBloc extends BaseBloc<SaveEcgEvent, SaveEcgData> {
           ${Platform.isWindows ? state.ecgMeasurements.pr : state.measurementsModel![1].value}
           ${Platform.isWindows ? state.ecgMeasurements.qt : state.measurementsModel![4].value}
           ${Platform.isWindows ? state.ecgMeasurements.qtc : state.measurementsModel![5].value}
-          ${Platform.isWindows ? state.ecgMeasurements.qrs : state.measurementsModel![6].value}
+          ${Platform.isWindows ? state.ecgMeasurements.qrs : state.measurementsModel![8].value}
           ${Platform.isWindows ? state.ecgMeasurements.pAxis : state.measurementsModel![7].value}
-          ${Platform.isWindows ? state.ecgMeasurements.qrsAxis : state.measurementsModel![8].value}
+          ${Platform.isWindows ? state.ecgMeasurements.qrsAxis : state.measurementsModel![6].value}
           ${Platform.isWindows ? state.ecgMeasurements.tAxis : state.measurementsModel![9].value}
           0
           0

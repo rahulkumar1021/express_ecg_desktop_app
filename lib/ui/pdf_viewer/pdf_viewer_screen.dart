@@ -4,7 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/extension_imports.dart';
+import 'package:flutter_pdfview/flutter_pdfview.dart';
 import 'package:gap/gap.dart';
+
 import '../../bloc/pdf_viewer/pdf_viewer_bloc.dart';
 import '../../bloc/pdf_viewer/pdf_viewer_contract.dart';
 import '../../core/utils/transition_duration.dart';
@@ -73,8 +75,8 @@ class _PDFViewerScreenState extends BaseState<PDFViewerBloc, PDFViewerScreen> {
                             onPressed: () => bloc.add(PrintButtonTapEvent()),
                             child: Row(
                               children: [
-                                Text(
-                                    AppLocalization.currentLocalization().print),
+                                Text(AppLocalization.currentLocalization()
+                                    .print),
                                 const Gap(Dimens.space2xSmall),
                                 const Icon(Icons.print)
                               ],
@@ -88,8 +90,8 @@ class _PDFViewerScreenState extends BaseState<PDFViewerBloc, PDFViewerScreen> {
                             onPressed: () => bloc.add(DownloadButtonTapEvent()),
                             child: Row(
                               children: [
-                                Text(
-                                    AppLocalization.currentLocalization().download),
+                                Text(AppLocalization.currentLocalization()
+                                    .download),
                                 const Gap(Dimens.space2xSmall),
                                 const Icon(Icons.download)
                               ],
@@ -134,6 +136,14 @@ class PDFViewContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SfPdfViewer.file(file);
+    return Platform.isWindows
+        ? SfPdfViewer.file(file)
+        : PDFView(
+            filePath: file.path,
+            enableSwipe: true,
+            swipeHorizontal: true,
+            autoSpacing: false,
+            pageFling: false,
+          );
   }
 }

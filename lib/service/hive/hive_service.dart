@@ -44,6 +44,8 @@ class HiveService {
         address: patientDataHive?.address,
         mobileNumber: patientDataHive?.mobileNumber,
         spo2: patientDataHive?.spo2,
+        systolic: patientDataHive?.systolic,
+        diastolic: patientDataHive?.diastolic,
         hr: patientDataHive?.hr,
         pr: patientDataHive?.pr,
         st: patientDataHive?.st,

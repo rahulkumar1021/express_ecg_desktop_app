@@ -15,11 +15,13 @@ import '../../core/constants.dart';
 import '../../core/utils/utils_import.dart';
 import '../../localization/app_localization.dart';
 import '../../service/hive/model/patient_data_hive.dart';
+import '../common/app_inkwell.dart';
 import '../common/app_loader.dart';
 import '../common/app_toast.dart';
 import '../common/buttons/elevated_button.dart';
 import '../common/common_app_bar.dart';
 import '../common/container_decoration.dart';
+import '../common/image_preview_dialog.dart';
 import '../full_screen_error/full_screen_error.dart';
 import '../home/home_screen.dart';
 
@@ -76,10 +78,17 @@ class _SaveEcgScreenState extends BaseState<SaveEcgBloc, SaveEcgScreen> {
         navigatorKey.currentContext?.pushAndRemoveUntil(
             settings: RouteSettings(name: screen.target),
             builder: (context) => const HomeScreen());
+      case AppRoutes.ecgImageDialog:
+        final Uint8List ecgUImage = screen.data as Uint8List;
+        showDialog(
+            context: context,
+            builder: (context) => ImagePreviewDialog(image: ecgUImage));
     }
   }
   bool get isMobilePlatform =>
       !kIsWeb && (Platform.isAndroid || Platform.isIOS);
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -255,17 +264,20 @@ class _MobileEcgGraphCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: ContainerDecoration(
-          radius: 1.5.h,
-          backgroundColor: AppColors.white,
-          borderColor: AppColors.grey.withValues(alpha: 0.3)),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(1.5.h),
-        child: Image.memory(
-          bloc.state.ecgImge,
-          width: double.infinity,
-          fit: BoxFit.cover,
+    return AppInkWell(
+      onTap: () => bloc.add(ECGImageTapEvent(ecgImage: bloc.state.ecgImge)),
+      child: Container(
+        decoration: ContainerDecoration(
+            radius: 1.5.h,
+            backgroundColor: AppColors.white,
+            borderColor: AppColors.grey.withValues(alpha: 0.3)),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(1.5.h),
+          child: Image.memory(
+            bloc.state.ecgImge,
+            width: double.infinity,
+            fit: BoxFit.cover,
+          ),
         ),
       ),
     );
@@ -414,14 +426,14 @@ class _MobileMeasurementTile extends StatelessWidget {
                 Text(
                   label,
                   style: AppFontTextStyles.textStyleBold().copyWith(
-                      fontSize: Platform.isWindows ? 10.sp : 12.sp,
+                      fontSize: Platform.isWindows ? 11.sp : 12.sp,
                       color: AppColors.secondaryGrey3),
                 ),
                 SizedBox(height: 0.5.h),
                 Text(
                   value == '0.0' ? '0.0' : value,
                   style: AppFontTextStyles.textStyleBold().copyWith(
-                      fontSize: Platform.isWindows ? 10.sp : 14.sp,
+                      fontSize: Platform.isWindows ? 11.sp : 14.sp,
                       color: AppColors.regularTextColor),
                 ),
               ],

@@ -42,6 +42,13 @@ class InitSaveEcgEvent extends SaveEcgEvent {
 
 class SaveEcgTapEvent extends SaveEcgEvent {}
 
+class ECGImageTapEvent extends SaveEcgEvent {
+  final Uint8List ecgImage;
+
+  ECGImageTapEvent({required this.ecgImage});
+}
+
+
 class UpdateSaveEcgState extends SaveEcgEvent {
   final SaveEcgData state;
 
