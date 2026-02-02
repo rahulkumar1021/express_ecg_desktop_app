@@ -427,6 +427,7 @@ class _AgeTextField extends StatelessWidget {
         isMandatory: true,
         inputFormatters: PatientRegistrationEventType.age.inputFormatters,
         maxLength: 3,
+        keyboardType: TextInputType.number,
         labelText: AppLocalization.currentLocalization().age,
         textInputAction: TextInputAction.next,
         textEditingController: bloc.state.textControllerAge,

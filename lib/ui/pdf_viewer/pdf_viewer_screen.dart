@@ -6,17 +6,17 @@ import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.da
 import 'package:flutter_base_architecture_plugin/imports/extension_imports.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
 import 'package:gap/gap.dart';
+import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 
 import '../../bloc/pdf_viewer/pdf_viewer_bloc.dart';
 import '../../bloc/pdf_viewer/pdf_viewer_contract.dart';
 import '../../core/utils/transition_duration.dart';
 import '../../core/utils/utils_import.dart';
-import '../../localization/app_localization.dart';
+import '../common/app_inkwell.dart';
 import '../common/app_loader.dart';
 import '../common/app_toast.dart';
 import '../common/common_app_bar.dart';
 import '../full_screen_error/full_screen_error.dart';
-import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
 
 class PDFViewerScreen extends StatefulWidget {
   final File file;
@@ -70,34 +70,21 @@ class _PDFViewerScreenState extends BaseState<PDFViewerBloc, PDFViewerScreen> {
                     Row(
                       children: [
                         Visibility(
-                          visible: bloc.state.file != null,
-                          child: ElevatedButton(
-                            onPressed: () => bloc.add(PrintButtonTapEvent()),
-                            child: Row(
-                              children: [
-                                Text(AppLocalization.currentLocalization()
-                                    .print),
-                                const Gap(Dimens.space2xSmall),
-                                const Icon(Icons.print)
-                              ],
-                            ),
-                          ),
-                        ),
-                        const Gap(Dimens.spaceXSmall),
+                            visible: bloc.state.file != null,
+                            child: AppInkWell(
+                                onTap: () => bloc.add(PrintButtonTapEvent()),
+                                child: const Icon(
+                                  Icons.print,
+                                  color: AppColors.primaryBlue1,
+                                ))),
+                        const Gap(Dimens.space3xMedium),
                         Visibility(
-                          visible: bloc.state.file != null,
-                          child: ElevatedButton(
-                            onPressed: () => bloc.add(DownloadButtonTapEvent()),
-                            child: Row(
-                              children: [
-                                Text(AppLocalization.currentLocalization()
-                                    .download),
-                                const Gap(Dimens.space2xSmall),
-                                const Icon(Icons.download)
-                              ],
-                            ),
-                          ),
-                        ),
+                            visible: bloc.state.file != null,
+                            child: AppInkWell(
+                                onTap: () => bloc.add(DownloadButtonTapEvent()),
+                                child: const Icon(
+                                  Icons.download
+                                ))),
                       ],
                     ),
                     const Gap(Dimens.space3xMedium)

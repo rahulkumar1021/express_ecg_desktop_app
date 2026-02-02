@@ -158,6 +158,10 @@ extension PatientRegistrationFieldsExtension on PatientRegistrationEventType {
         return 25;
       case PatientRegistrationEventType.addressChanged:
         return 150;
+      case PatientRegistrationEventType.systolic:
+      case PatientRegistrationEventType.diastolic:
+      case PatientRegistrationEventType.spo2:
+        return 3;
       default:
         return null;
     }
