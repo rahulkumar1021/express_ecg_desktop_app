@@ -106,14 +106,17 @@ class _ReportedPatientScreenState
       case AppRoutes.reportedPatientPDFListScreen:
         final offlinePatientData = screen.data as PatientDataHive;
         final data = await generatePDF(patientData: offlinePatientData);
+        final fileName = [
+          offlinePatientData.fName,
+          offlinePatientData.mName,
+          offlinePatientData.lName,
+        ].where((name) => name != null && name.trim().isNotEmpty).join(' ');
+
         navigatorKey.currentContext?.push(
           settings: RouteSettings(
             name: screen.target,
           ),
-          builder: (context) => PDFViewerScreen(
-              file: data,
-              fileName:
-                  '${offlinePatientData.fName} ${offlinePatientData.lName}'),
+          builder: (context) => PDFViewerScreen(file: data, fileName: fileName),
         );
 
       case AppRoutes.removePatientConfirmationDialog:

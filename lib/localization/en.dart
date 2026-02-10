@@ -256,7 +256,10 @@ class AppEnglishLocalization extends AppLocalization {
   String get thermalPaper => 'Thermal Paper';
 
   @override
-  String get saveECG => 'Save ECG';
+  String get saveECG => 'Save';
+
+  @override
+  String get previewECG => 'Preview ECG';
 
   @override
   String get uploadingECGBottomSheetText =>
@@ -385,7 +388,7 @@ class AppEnglishLocalization extends AppLocalization {
   String get signUpSuccessToast => 'Sign up successful!';
 
   @override
-  String get userAlreadyExistsToast => 'User already exists with this email';
+  String get userAlreadyExistsToast => 'User already exists with this Username';
 
   @override
   String get somethingWentWrongToast =>
@@ -393,7 +396,7 @@ class AppEnglishLocalization extends AppLocalization {
 
   @override
   String get invalidCredentialsToast =>
-      'Invalid email or password. Please try again.';
+      'Invalid Username or password. Please try again.';
 
   @override
   String get areYouSureYouWantToLogOut => 'Are you sure you want to logout?';

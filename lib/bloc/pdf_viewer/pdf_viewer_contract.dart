@@ -34,6 +34,8 @@ class DownloadButtonTapEvent extends PDFViewerEvent {}
 
 class PrintButtonTapEvent extends PDFViewerEvent {}
 
+class ShareButtonTapEvent extends PDFViewerEvent {}
+
 class OpenReportEvent extends PDFViewerEvent {}
 
 class UpdatePDFViewerState extends PDFViewerEvent {

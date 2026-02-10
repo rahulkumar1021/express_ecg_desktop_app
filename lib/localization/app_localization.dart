@@ -136,6 +136,8 @@ abstract class AppLocalization extends BaseLocalization {
 
   String get saveECG;
 
+  String get previewECG;
+
   String get uploadingECGBottomSheetText;
 
   String get otherUsbDeviceConnectedMessage;

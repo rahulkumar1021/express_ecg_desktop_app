@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:printing/printing.dart';
 import 'package:pdf/pdf.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../localization/app_localization.dart';
 import '../../service/download_report/download_report.dart';
@@ -14,6 +15,7 @@ class PDFViewerBloc extends BaseBloc<PDFViewerEvent, PDFViewerData> {
     on<DownloadButtonTapEvent>(_downloadButtonTapEvent);
     on<PrintButtonTapEvent>(_printButtonTapEvent);
     on<OpenReportEvent>(_openReportEvent);
+    on<ShareButtonTapEvent>(_shareButtonTapEvent);
     on<UpdatePDFViewerState>((event, emit) => emit(event.state));
   }
 
@@ -31,6 +33,9 @@ class PDFViewerBloc extends BaseBloc<PDFViewerEvent, PDFViewerData> {
       ..file = event.file)));
     add(OpenReportEvent());
   }
+
+  void _shareButtonTapEvent(_, __) =>
+      Share.shareXFiles([XFile(state.file!.path)]);
 
   void _downloadButtonTapEvent(_, __) async {
     final file = await _downloadFileService.downloadFileToDownloads(

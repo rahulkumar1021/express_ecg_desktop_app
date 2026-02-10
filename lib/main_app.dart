@@ -120,7 +120,7 @@ class _MainContent extends StatelessWidget {
       case ScreenState.content:
         return bloc.state.isLoggedIn == true
             ? const HomeScreen()
-            : const HomeScreen();
+            : const LoginScreen();
       default:
         return FullScreenError(onRetryTap: () => bloc.add(InitEvent()));
     }

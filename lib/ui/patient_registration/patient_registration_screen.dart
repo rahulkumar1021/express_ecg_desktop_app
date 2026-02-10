@@ -60,7 +60,7 @@ class _PatientRegistrationScreenState
           builder: (BuildContext context) => ConfirmationAlertDialog(
             message: message ?? '',
             positiveButtonTitle:
-            AppLocalization.currentLocalization().ok.toUpperCase(),
+                AppLocalization.currentLocalization().ok.toUpperCase(),
           ),
         );
       default:
@@ -162,11 +162,10 @@ class _ResponsivePatientDetailsView extends StatelessWidget {
     required bool isDesktop,
     required bool isLandscape,
   }) {
-    if (isDesktop || isLandscape) {
+    if (isDesktop) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -176,7 +175,8 @@ class _ResponsivePatientDetailsView extends StatelessWidget {
                   children: [
                     const Gap(Dimens.space2xSmall),
                     _CommonRadioButtonsTitleView(
-                        titleText: AppLocalization.currentLocalization().selectTitle),
+                        titleText:
+                            AppLocalization.currentLocalization().selectTitle),
                     const Gap(Dimens.space4xSmall),
                     _TitleSection(bloc: bloc),
                     const Gap(Dimens.spaceXMedium),
@@ -185,7 +185,6 @@ class _ResponsivePatientDetailsView extends StatelessWidget {
                     _LastNameTextField(bloc: bloc),
                     const Gap(Dimens.spaceSmall),
                     _MobileTextField(bloc: bloc),
-
                     const Gap(Dimens.spaceXMedium),
                     _AddressTextField(bloc: bloc),
                   ],
@@ -197,7 +196,8 @@ class _ResponsivePatientDetailsView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _CommonRadioButtonsTitleView(
-                        titleText: AppLocalization.currentLocalization().gender),
+                        titleText:
+                            AppLocalization.currentLocalization().gender),
                     const Gap(Dimens.space4xSmall),
                     _GenderSection(bloc: bloc),
                     const Gap(Dimens.spaceLarge),
@@ -216,8 +216,7 @@ class _ResponsivePatientDetailsView extends StatelessWidget {
           const Gap(Dimens.space4xLarge),
         ],
       );
-    }
-    else {
+    } else {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -298,7 +297,7 @@ class _GenderSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppRadioButtons<GenderEnum>(
         itemLabel: (GenderEnum radioButtonOptionModel) =>
-        radioButtonOptionModel.genderText,
+            radioButtonOptionModel.genderText,
         options: GenderEnum.values,
         selectedValue: bloc.state.selectedGender ?? GenderEnum.male,
         onChanged: (value) => bloc.add(SelectGenderEvent(gender: value)));
@@ -314,7 +313,7 @@ class _TitleSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppRadioButtons<TitleEnum>(
       itemLabel: (TitleEnum radioButtonOptionModel) =>
-      radioButtonOptionModel.titleText,
+          radioButtonOptionModel.titleText,
       options: TitleEnum.values,
       selectedValue: bloc.state.selectedTitle ?? TitleEnum.mr,
       onChanged: (value) => bloc.add(SelectTitleEvent(title: value)),
@@ -403,7 +402,7 @@ class _DobTextField extends StatelessWidget {
         context: context,
         initialDate: bloc.state.textControllerDateOfBirth!.text.isNotEmpty
             ? DateFormat(DateConstants.commonDateFormat)
-            .parse(bloc.state.textControllerDateOfBirth!.text)
+                .parse(bloc.state.textControllerDateOfBirth!.text)
             : DateTime.now(),
         firstDate: DateTime(1947),
         lastDate: DateTime.now());
@@ -551,7 +550,7 @@ class _NextButton extends StatelessWidget {
     return AppElevatedButton(
       onTap: onTap,
       titleTextStyle:
-      AppFontTextStyles.buttonTextStyle().copyWith(color: AppColors.white),
+          AppFontTextStyles.buttonTextStyle().copyWith(color: AppColors.white),
       title: AppLocalization.currentLocalization().submit,
     );
   }
@@ -623,9 +622,9 @@ class _NameFormatter extends TextInputFormatter {
 
   @override
   TextEditingValue formatEditUpdate(
-      TextEditingValue oldValue,
-      TextEditingValue newValue,
-      ) {
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     String filtered = newValue.text;
     filtered = filtered.split('').where((c) => _allowed.hasMatch(c)).join('');
     if (filtered.isNotEmpty) {

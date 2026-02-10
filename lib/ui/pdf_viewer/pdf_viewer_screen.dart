@@ -70,7 +70,7 @@ class _PDFViewerScreenState extends BaseState<PDFViewerBloc, PDFViewerScreen> {
                     Row(
                       children: [
                         Visibility(
-                            visible: bloc.state.file != null,
+                            visible: bloc.state.file != null && Platform.isWindows,
                             child: AppInkWell(
                                 onTap: () => bloc.add(PrintButtonTapEvent()),
                                 child: const Icon(
@@ -85,6 +85,14 @@ class _PDFViewerScreenState extends BaseState<PDFViewerBloc, PDFViewerScreen> {
                                 child: const Icon(
                                   Icons.download
                                 ))),
+                        const Gap(Dimens.space3xMedium),
+                        Visibility(
+                          visible: bloc.state.file != null,
+                          child: IconButton(
+                            icon: const Icon(Icons.share, color: AppColors.black),
+                            onPressed: () => bloc.add(ShareButtonTapEvent()),
+                          ),
+                        ),
                       ],
                     ),
                     const Gap(Dimens.space3xMedium)

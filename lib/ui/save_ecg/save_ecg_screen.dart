@@ -110,7 +110,7 @@ class _SaveEcgScreenState extends BaseState<SaveEcgBloc, SaveEcgScreen> {
                 ),
                 onTap: () => context.pop(true),
               ),
-              title: AppLocalization.currentLocalization().saveECG,
+              title: AppLocalization.currentLocalization().previewECG,
               actions: [_ActionButtons(bloc: bloc), SizedBox(width: 2.w)],
             ),
             body: _MainContent(bloc: bloc, isMobile: isMobilePlatform)),
@@ -745,9 +745,15 @@ class _ActionButtons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppElevatedButton(
-        width: Platform.isWindows ? 20.w : 25.w,
+        width: Platform.isWindows ? 15.w : 20.w,
         backgroundColor: AppColors.primaryBlue1,
         title: AppLocalization.currentLocalization().saveECG,
+        suffixWidget: AppInkWell(
+            onTap: () => bloc.add(SaveEcgTapEvent()),
+            child: const Icon(
+              Icons.save,
+              color: AppColors.white,
+            )),
         onTap: () => bloc.add(SaveEcgTapEvent()));
   }
 }
