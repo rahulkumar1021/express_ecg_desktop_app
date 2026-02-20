@@ -24,6 +24,9 @@ abstract class LoginData implements Built<LoginData, LoginDataBuilder> {
   String get useNameError;
 
   String get passwordError;
+
+  @BuiltValueField(wireName: 'is_admin')
+  bool get isAdmin;
 }
 
 abstract class LoginEvent {}
@@ -31,8 +34,6 @@ abstract class LoginEvent {}
 class InitLoginEvent extends LoginEvent {}
 
 class LoginButtonTapEvent extends LoginEvent {}
-
-class SignUpButtonTapEvent extends LoginEvent {}
 
 class TextChangeEvent extends LoginEvent {
   final LoginTextFieldEnum loginTextFieldEnum;

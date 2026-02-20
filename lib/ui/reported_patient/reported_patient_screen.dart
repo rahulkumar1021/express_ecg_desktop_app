@@ -22,6 +22,7 @@ import '../full_screen_error/full_screen_error.dart';
 import '../pdf_viewer/pdf_viewer_screen.dart';
 import 'date_selection_view.dart';
 import 'generate_pdf.dart';
+import 'generate_pdf_without_bp.dart';
 
 class ReportedPatientScreen extends StatefulWidget {
   const ReportedPatientScreen({super.key});
@@ -105,7 +106,18 @@ class _ReportedPatientScreenState
     switch (screen.target) {
       case AppRoutes.reportedPatientPDFListScreen:
         final offlinePatientData = screen.data as PatientDataHive;
-        final data = await generatePDF(patientData: offlinePatientData);
+
+        final bool hasBPOrSpo2Data = (offlinePatientData.systolic != null &&
+                offlinePatientData.systolic!.trim().isNotEmpty) ||
+            (offlinePatientData.diastolic != null &&
+                offlinePatientData.diastolic!.trim().isNotEmpty) ||
+            (offlinePatientData.spo2 != null &&
+                offlinePatientData.spo2!.trim().isNotEmpty);
+
+        final data = hasBPOrSpo2Data
+            ? await generatePDF(patientData: offlinePatientData, userName: bloc.state.userName ?? '')
+            : await generatePDFWithoutBP(patientData: offlinePatientData, userName: bloc.state.userName ?? '');
+
         final fileName = [
           offlinePatientData.fName,
           offlinePatientData.mName,

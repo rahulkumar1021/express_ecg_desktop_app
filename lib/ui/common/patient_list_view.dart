@@ -60,11 +60,8 @@ class ContainerTopView extends StatelessWidget {
         padding: EdgeInsets.all(1.5.h),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // Determine layout based on available width
             final isCompact = constraints.maxWidth < 250;
-
             if (isCompact) {
-              // Compact vertical layout for very narrow cards
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -150,7 +147,6 @@ class ContainerTopView extends StatelessWidget {
                 ],
               );
             } else {
-              // Standard horizontal layout
               return IntrinsicHeight(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -160,8 +156,8 @@ class ContainerTopView extends StatelessWidget {
                         children: [
                           AppSvgIcon(
                             Images.groupIcon,
-                            width: 6.h,
-                            height: 6.h,
+                            width: 4.h,
+                            height: 4.h,
                           ),
                           SizedBox(width: 1.5.w),
                           Expanded(
@@ -173,24 +169,24 @@ class ContainerTopView extends StatelessWidget {
                                   '${offlinePatientData.fName ?? ''}${(offlinePatientData.mName != null && offlinePatientData.mName!.isNotEmpty) ? ' ${offlinePatientData.mName}' : ''} ${offlinePatientData.lName ?? ''}',
                                   style: AppFontTextStyles.textStyleBold()
                                       .copyWith(
-                                      fontSize: 12.sp,
+                                      fontSize: 11.sp,
                                       overflow: TextOverflow.visible),
                                   maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                                SizedBox(height: 0.5.h),
-                                Text(
-                                  offlinePatientData.mobileNumber ?? '',
-                                  style: AppFontTextStyles.textStyleMedium()
-                                      .copyWith(
-                                      fontSize: 11.sp,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors
-                                          .registeredPatientTextColor,
-                                      overflow: TextOverflow.visible),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                                // SizedBox(height: 0.5.h),
+                                // Text(
+                                //   offlinePatientData.mobileNumber ?? '',
+                                //   style: AppFontTextStyles.textStyleMedium()
+                                //       .copyWith(
+                                //       fontSize: 11.sp,
+                                //       fontWeight: FontWeight.w600,
+                                //       color: AppColors
+                                //           .registeredPatientTextColor,
+                                //       overflow: TextOverflow.visible),
+                                //   maxLines: 1,
+                                //   overflow: TextOverflow.ellipsis,
+                                // ),
                                 SizedBox(height: 0.5.h),
                                 Row(
                                   mainAxisAlignment:
@@ -226,6 +222,7 @@ class ContainerTopView extends StatelessWidget {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
+                                    SizedBox(width: 1.w),
                                   ],
                                 ),
                               ],
@@ -237,7 +234,7 @@ class ContainerTopView extends StatelessWidget {
                     isRegisteredPatient
                         ? VerticalDivider(
                       color: AppColors.dividerColor,
-                      thickness: 0.2.w,
+                      thickness: 0.1.w,
                     )
                         : const SizedBox(),
                     isRegisteredPatient

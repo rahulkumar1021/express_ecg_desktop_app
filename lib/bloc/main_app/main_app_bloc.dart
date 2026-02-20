@@ -1,12 +1,16 @@
 import 'dart:io';
+
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
+
 import '../../core/event_bus.dart';
 import '../../core/utils/routes.dart';
+import '../../service/hive/hive_service.dart';
 import '../../service/main_app/user_service.dart';
 import 'main_app_contract.dart';
 
 class MainAppBloc extends BaseBloc<MainAppEvent, MainAppData> {
-  MainAppBloc(this._eventBus, this._userService) : super(initState) {
+  MainAppBloc(this._eventBus, this._userService, this._hiveService)
+      : super(initState) {
     on<InitEvent>(_initEvent);
     on<DisposeEvent>(_disposeEvent);
     on<InActiveEvent>(_inActiveEvent);
@@ -17,15 +21,14 @@ class MainAppBloc extends BaseBloc<MainAppEvent, MainAppData> {
 
   final EventBus _eventBus;
   final UserService _userService;
+  final HiveService _hiveService;
 
   static MainAppData get initState =>
       (MainAppDataBuilder()..state = ScreenState.loading).build();
 
   void _initEvent(_, __) async {
-    // Wait a moment to ensure SharedPreferences is fully loaded
     await Future.delayed(const Duration(milliseconds: 100));
 
-    // Always set isLoggedIn to false on app start (require re-login)
     await _userService.setIsLoggedIn(false);
 
     final isLoggedIn = _userService.isLoggedIn;
@@ -34,6 +37,8 @@ class MainAppBloc extends BaseBloc<MainAppEvent, MainAppData> {
 
     add(UpdateMainAppState(state.rebuild((u) => u
       ..isLoggedIn = isLoggedIn
+      ..isAdmin = _userService.isAdmin
+      ..isAdminCreated = _hiveService.isAdminCreated
       ..state = ScreenState.content)));
   }
 
@@ -42,7 +47,6 @@ class MainAppBloc extends BaseBloc<MainAppEvent, MainAppData> {
   void _appResumedEvent(_, __) => _eventBus.sendEvent(AppResumedBusEvent());
 
   void _disposeEvent(_, __) async {
-    // Clear login status when app is terminated
     await _userService.setIsLoggedIn(false);
     exit(0);
   }
@@ -55,19 +59,19 @@ class MainAppBloc extends BaseBloc<MainAppEvent, MainAppData> {
       case const (SignOutBusEvent):
         printLog(message: '#### SignOut Event Triggered');
 
-        // Sign out the user
         await _userService.signOut();
+        // await _userService.clearAllData();
+        // await _hiveService.clearAllData();
 
-        // Update the state FIRST to reflect logged out status
-        add(UpdateMainAppState(state.rebuild((u) => u..isLoggedIn = false)));
+        add(  UpdateMainAppState(state.rebuild((u) => u..isLoggedIn = false)));
 
-        // Small delay to ensure state is updated
         await Future.delayed(const Duration(milliseconds: 50));
 
-        // Then navigate to login screen
         dispatchViewEvent(NavigateScreen(AppRoutes.loginScreen));
 
-        printLog(message: '#### After SignOut - isLoggedIn: ${_userService.isLoggedIn}');
+        printLog(
+            message:
+                '#### After SignOut - isLoggedIn: ${_userService.isLoggedIn}');
     }
   }
 }

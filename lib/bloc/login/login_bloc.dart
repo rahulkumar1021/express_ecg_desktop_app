@@ -10,25 +10,26 @@ import 'login_data.dart';
 
 class LoginBloc extends BaseBloc<LoginEvent, LoginData> {
   LoginBloc(
-      this._userService,
-      this._hiveService,
-      ) : super(initState) {
+    this._userService,
+    this._hiveService,
+  ) : super(initState) {
     on<InitLoginEvent>(_initLoginEvent);
     on<LoginButtonTapEvent>(_loginButtonTapEvent);
-    on<SignUpButtonTapEvent>(_signUpButtonTapEvent);
     on<TextChangeEvent>(_textChangeEvent);
     on<UpdateLoginState>((event, emit) => emit(event.state));
   }
 
   static LoginData get initState => (LoginDataBuilder()
-    ..state = ScreenState.content
-    ..userNameController = TextEditingController()
-    ..passwordController = TextEditingController()
-    ..isButtonLoading = false
-    ..useNameError = ''
-    ..passwordError = ''
-    ..errorMessage = '')
+        ..state = ScreenState.content
+        ..userNameController = TextEditingController()
+        ..passwordController = TextEditingController()
+        ..isButtonLoading = false
+        ..useNameError = ''
+        ..passwordError = ''
+        ..isAdmin = false
+        ..errorMessage = '')
       .build();
+
   final UserService _userService;
   final HiveService _hiveService;
 
@@ -44,66 +45,67 @@ class LoginBloc extends BaseBloc<LoginEvent, LoginData> {
       case LoginTextFieldEnum.userName:
         return add(
           UpdateLoginState(
-            state.rebuild(
-                  (u) => u..useNameError = '',
-            ),
+            state.rebuild((u) => u..useNameError = ''),
           ),
         );
       case LoginTextFieldEnum.password:
         return add(
           UpdateLoginState(
-            state.rebuild(
-                  (u) => u..passwordError = '',
-            ),
+            state.rebuild((u) => u..passwordError = ''),
           ),
         );
     }
   }
 
   Future<void> _loginButtonTapEvent(_, __) async {
-    if (_isValidData()) {
-      try {
-        final email = state.userNameController.text.trim();
-        final password = state.passwordController.text;
+    if (!_isValidData()) return;
 
-        final isValid = await _hiveService.validateUser(
-          email: email,
-          password: password,
+    add(UpdateLoginState(state.rebuild((u) => u..isButtonLoading = true)));
+
+    try {
+      final email = state.userNameController.text.trim();
+      final password = state.passwordController.text;
+
+      final isValid = await _hiveService.validateUser(
+        email: email,
+        password: password,
+      );
+
+      add(UpdateLoginState(state.rebuild((u) => u..isButtonLoading = false)));
+
+      if (isValid) {
+        await _userService.saveCredentials(email, password);
+        await _userService.setIsLoggedIn(true);
+        await _userService.setIsAdmin(false);
+        _hiveService.setLoggedInUser(email);
+
+        dispatchViewEvent(
+          DisplayMessage(
+            message: AppLocalization.currentLocalization().loginSuccessToast,
+            type: DisplayMessageType.toast,
+          ),
         );
-
-        if (isValid) {
-          await _userService.saveCredentials(email, password);
-          await _userService.setIsLoggedIn(true);
-          dispatchViewEvent(
-            DisplayMessage(
-              message: AppLocalization.currentLocalization().loginSuccessToast,
-              type: DisplayMessageType.toast,
-            ),
-          );
-          dispatchViewEvent(NavigateScreen(AppRoutes.homeScreen));
-        } else {
-          dispatchViewEvent(
-            DisplayMessage(
-              message:
-              AppLocalization.currentLocalization().invalidCredentialsToast,
-              type: DisplayMessageType.toast,
-            ),
-          );
-        }
-      } catch (e) {
+        dispatchViewEvent(NavigateScreen(AppRoutes.homeScreen));
+      } else {
         dispatchViewEvent(
           DisplayMessage(
             message:
-            AppLocalization.currentLocalization().somethingWentWrongToast,
+                AppLocalization.currentLocalization().invalidCredentialsToast,
             type: DisplayMessageType.toast,
           ),
         );
       }
+    } catch (e) {
+      add(UpdateLoginState(state.rebuild((u) => u..isButtonLoading = false)));
+      dispatchViewEvent(
+        DisplayMessage(
+          message:
+              AppLocalization.currentLocalization().somethingWentWrongToast,
+          type: DisplayMessageType.toast,
+        ),
+      );
     }
   }
-
-  void _signUpButtonTapEvent(_, __) =>
-      dispatchViewEvent(NavigateScreen(AppRoutes.signUpScreen));
 
   TextEditingController? getController({
     required LoginTextFieldEnum loginTextFieldEnum,
@@ -121,28 +123,25 @@ class LoginBloc extends BaseBloc<LoginEvent, LoginData> {
       add(
         UpdateLoginState(
           state.rebuild(
-                (u) => u.useNameError = _validateData(state.userNameController.text)
-                ? AppLocalization.currentLocalization().userNameEmptyToast
-                : '',
+            (u) => u.useNameError =
+                AppLocalization.currentLocalization().userNameEmptyToast,
           ),
         ),
       );
       return false;
-    } else if (_validateData(state.passwordController.text)) {
+    }
+    if (_validateData(state.passwordController.text)) {
       add(
         UpdateLoginState(
           state.rebuild(
-                (u) => u.passwordError =
-            _validateData(state.passwordController.text)
-                ? AppLocalization.currentLocalization().passwordEmptyToast
-                : '',
+            (u) => u.passwordError =
+                AppLocalization.currentLocalization().passwordEmptyToast,
           ),
         ),
       );
       return false;
-    } else {
-      return true;
     }
+    return true;
   }
 
   String getErrorText(LoginTextFieldEnum loginTextFieldType) =>
@@ -150,5 +149,5 @@ class LoginBloc extends BaseBloc<LoginEvent, LoginData> {
           ? state.useNameError
           : state.passwordError;
 
-  bool _validateData(String text) => text.isEmpty ? true : false;
+  bool _validateData(String text) => text.trim().isEmpty;
 }

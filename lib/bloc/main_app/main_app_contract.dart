@@ -14,6 +14,10 @@ abstract class MainAppData implements Built<MainAppData, MainAppDataBuilder> {
   String? get errorMessage;
 
   bool? get isLoggedIn;
+
+  bool? get isAdmin;
+
+  bool? get isAdminCreated;
 }
 
 abstract class MainAppEvent {}

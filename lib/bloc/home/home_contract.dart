@@ -13,6 +13,8 @@ abstract class HomeData implements Built<HomeData, HomeDataBuilder> {
   ScreenState get state;
 
   String? get errorMessage;
+
+  String? get loggedInEmail;
 }
 
 abstract class HomeEvent {}

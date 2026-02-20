@@ -78,6 +78,7 @@ class PatientDataHive extends HiveObject {
     this.dateTime,
     this.mpScopeImageTitle,
     this.mpScopeImageDescription,
+    this.deviceId,
     bool? isVisible,
   }) : _isVisible = isVisible ?? true;
   bool _isVisible;
@@ -231,4 +232,7 @@ class PatientDataHive extends HiveObject {
 
   @HiveField(72)
   bool get isVisible => _isVisible;
+
+  @HiveField(73)
+  String? deviceId;
 }

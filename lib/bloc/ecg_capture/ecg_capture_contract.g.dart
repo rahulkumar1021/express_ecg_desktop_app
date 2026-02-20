@@ -29,6 +29,10 @@ class _$ECGCaptureData extends ECGCaptureData {
   final bool isDeviceConnected;
   @override
   final bool isDeviceDataStreaming;
+  @override
+  final String? deviceId;
+  @override
+  final bool showDeviceIdError;
 
   factory _$ECGCaptureData([void Function(ECGCaptureDataBuilder)? updates]) =>
       (ECGCaptureDataBuilder()..update(updates))._build();
@@ -44,7 +48,9 @@ class _$ECGCaptureData extends ECGCaptureData {
       this.rawEcgData,
       this.ecgImage,
       required this.isDeviceConnected,
-      required this.isDeviceDataStreaming})
+      required this.isDeviceDataStreaming,
+      this.deviceId,
+      required this.showDeviceIdError})
       : super._();
   @override
   ECGCaptureData rebuild(void Function(ECGCaptureDataBuilder) updates) =>
@@ -67,7 +73,9 @@ class _$ECGCaptureData extends ECGCaptureData {
         rawEcgData == other.rawEcgData &&
         ecgImage == other.ecgImage &&
         isDeviceConnected == other.isDeviceConnected &&
-        isDeviceDataStreaming == other.isDeviceDataStreaming;
+        isDeviceDataStreaming == other.isDeviceDataStreaming &&
+        deviceId == other.deviceId &&
+        showDeviceIdError == other.showDeviceIdError;
   }
 
   @override
@@ -84,6 +92,8 @@ class _$ECGCaptureData extends ECGCaptureData {
     _$hash = $jc(_$hash, ecgImage.hashCode);
     _$hash = $jc(_$hash, isDeviceConnected.hashCode);
     _$hash = $jc(_$hash, isDeviceDataStreaming.hashCode);
+    _$hash = $jc(_$hash, deviceId.hashCode);
+    _$hash = $jc(_$hash, showDeviceIdError.hashCode);
     _$hash = $jf(_$hash);
     return _$hash;
   }
@@ -101,7 +111,9 @@ class _$ECGCaptureData extends ECGCaptureData {
           ..add('rawEcgData', rawEcgData)
           ..add('ecgImage', ecgImage)
           ..add('isDeviceConnected', isDeviceConnected)
-          ..add('isDeviceDataStreaming', isDeviceDataStreaming))
+          ..add('isDeviceDataStreaming', isDeviceDataStreaming)
+          ..add('deviceId', deviceId)
+          ..add('showDeviceIdError', showDeviceIdError))
         .toString();
   }
 }
@@ -159,6 +171,15 @@ class ECGCaptureDataBuilder
   set isDeviceDataStreaming(bool? isDeviceDataStreaming) =>
       _$this._isDeviceDataStreaming = isDeviceDataStreaming;
 
+  String? _deviceId;
+  String? get deviceId => _$this._deviceId;
+  set deviceId(String? deviceId) => _$this._deviceId = deviceId;
+
+  bool? _showDeviceIdError;
+  bool? get showDeviceIdError => _$this._showDeviceIdError;
+  set showDeviceIdError(bool? showDeviceIdError) =>
+      _$this._showDeviceIdError = showDeviceIdError;
+
   ECGCaptureDataBuilder();
 
   ECGCaptureDataBuilder get _$this {
@@ -175,6 +196,8 @@ class ECGCaptureDataBuilder
       _ecgImage = $v.ecgImage;
       _isDeviceConnected = $v.isDeviceConnected;
       _isDeviceDataStreaming = $v.isDeviceDataStreaming;
+      _deviceId = $v.deviceId;
+      _showDeviceIdError = $v.showDeviceIdError;
       _$v = null;
     }
     return this;
@@ -215,6 +238,9 @@ class ECGCaptureDataBuilder
               isDeviceDataStreaming,
               r'ECGCaptureData',
               'isDeviceDataStreaming'),
+          deviceId: deviceId,
+          showDeviceIdError: BuiltValueNullFieldError.checkNotNull(
+              showDeviceIdError, r'ECGCaptureData', 'showDeviceIdError'),
         );
     replace(_$result);
     return _$result;

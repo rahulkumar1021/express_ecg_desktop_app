@@ -31,6 +31,8 @@ abstract class ReportedPatientData
   bool? get isStartDate;
 
   String? get errorMessage;
+
+  String? get userName;
 }
 
 abstract class ReportedPatientEvent {}

@@ -8,6 +8,8 @@ import 'bloc/main_app/main_app_bloc.dart';
 import 'bloc/main_app/main_app_contract.dart';
 import 'core/constants.dart';
 import 'core/utils/utils_import.dart';
+import 'ui/admin/admin_screen.dart';
+import 'ui/admin/create_admin_screen.dart';
 import 'ui/common/app_loader.dart';
 import 'ui/full_screen_error/full_screen_error.dart';
 import 'ui/home/home_screen.dart';
@@ -117,10 +119,19 @@ class _MainContent extends StatelessWidget {
     switch (bloc.state.state) {
       case ScreenState.loading:
         return const AppLoader();
+
       case ScreenState.content:
-        return bloc.state.isLoggedIn == true
-            ? const HomeScreen()
-            : const LoginScreen();
+        if (bloc.state.isAdminCreated == false) {
+          return const CreateAdminScreen();
+        }
+        if (bloc.state.isLoggedIn != true) {
+          return const LoginScreen();
+        }
+        if (bloc.state.isAdmin == true) {
+          return const AdminScreen();
+        }
+        return const HomeScreen();
+
       default:
         return FullScreenError(onRetryTap: () => bloc.add(InitEvent()));
     }

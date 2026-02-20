@@ -3,6 +3,8 @@ class AppRoutes {
   static const String signUpScreen = '/signUpScreen';
   static const String backDialog = '/backDialog';
   static const String loginScreen = '/loginScreen';
+  static const String adminScreen  = '/adminScreen';
+  static const String adminAuthScreen = '/admin-auth';
   static const String ecgImageDialog = '/ecgImageDialog';
   static const String poweredBy = '/companyWebsite';
   static const String darkMode = '/darkMode';

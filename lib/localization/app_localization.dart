@@ -263,4 +263,8 @@ abstract class AppLocalization extends BaseLocalization {
   String get spo2;
 
   String get backConformation;
+
+  String get userLimitReachedToast;
+
+  String get userDeletedSuccessToast;
 }

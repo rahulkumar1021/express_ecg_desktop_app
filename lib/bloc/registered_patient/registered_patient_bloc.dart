@@ -48,6 +48,7 @@ class RegisteredPatientBloc
     final filteredPatientList = state.offlinePatientList
         .map((patient) {
           final isVisible = patient.fName!.toLowerCase().contains(searchText) ||
+              (patient.mName?.toLowerCase().contains(searchText) ?? false) ||
               patient.lName!.toLowerCase().contains(searchText);
           patient.isVisible = isVisible;
           return patient;

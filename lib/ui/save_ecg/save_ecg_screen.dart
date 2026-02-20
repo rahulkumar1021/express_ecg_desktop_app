@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
@@ -7,7 +6,6 @@ import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.da
 import 'package:flutter_base_architecture_plugin/imports/extension_imports.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:sizer/sizer.dart';
-
 import '../../api/model/ecg_measurements_model.dart';
 import '../../bloc/save_ecg/save_ecg_bloc.dart';
 import '../../bloc/save_ecg/save_ecg_contract.dart';
@@ -29,12 +27,13 @@ class SaveEcgScreen extends StatefulWidget {
   final Uint8List ecgImage;
   final PatientDataHive patientData;
   final List<String> rawEcg;
+  final String deviceID;
 
   const SaveEcgScreen({
     super.key,
     required this.ecgImage,
     required this.patientData,
-    required this.rawEcg,
+    required this.rawEcg, required this.deviceID,
   });
 
   @override
@@ -48,7 +47,7 @@ class _SaveEcgScreenState extends BaseState<SaveEcgBloc, SaveEcgScreen> {
     bloc.add(InitSaveEcgEvent(
         ecgImage: widget.ecgImage,
         patientData: widget.patientData,
-        rawEcg: widget.rawEcg));
+        rawEcg: widget.rawEcg, deviceID: widget.deviceID));
   }
 
   @override
@@ -467,7 +466,7 @@ class _MobileVitalsSection extends StatelessWidget {
               child: _MobileMeasurementTile(
                 label:
                     '${AppLocalization.currentLocalization().systolic} (mmHg)',
-                value: bloc.state.patientData.systolic ?? '0.0',
+                value: bloc.state.patientData.systolic ?? '0',
               ),
             ),
             SizedBox(width: 2.w),
@@ -475,14 +474,14 @@ class _MobileVitalsSection extends StatelessWidget {
               child: _MobileMeasurementTile(
                 label:
                     '${AppLocalization.currentLocalization().diastolic} (mmHg)',
-                value: bloc.state.patientData.diastolic ?? '0.0',
+                value: bloc.state.patientData.diastolic ?? '0',
               ),
             ),
             SizedBox(width: 2.w),
             Expanded(
               child: _MobileMeasurementTile(
                 label: '${AppLocalization.currentLocalization().spo2} (%)',
-                value: bloc.state.patientData.spo2 ?? '0.0',
+                value: bloc.state.patientData.spo2 ?? '0',
               ),
             ),
           ],

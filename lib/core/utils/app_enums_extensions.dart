@@ -100,6 +100,9 @@ extension PatientRegistrationFieldsExtension on PatientRegistrationEventType {
   bool get isMandatory {
     switch (this) {
       case PatientRegistrationEventType.middleNameChanged:
+      case PatientRegistrationEventType.mobileNumberChanged:
+      case PatientRegistrationEventType.addressChanged:
+      case PatientRegistrationEventType.cityChanged:
       case PatientRegistrationEventType.systolic:
       case PatientRegistrationEventType.diastolic:
       case PatientRegistrationEventType.spo2:
@@ -133,6 +136,9 @@ extension PatientRegistrationFieldsExtension on PatientRegistrationEventType {
       case PatientRegistrationEventType.firstNameChanged:
       case PatientRegistrationEventType.middleNameChanged:
       case PatientRegistrationEventType.lastNameChanged:
+        return [
+          FilteringTextInputFormatter.deny(RegExp(r'[\\/:*?"<>|]')),
+        ];
       case PatientRegistrationEventType.cityChanged:
         return [FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z\s]'))];
       case PatientRegistrationEventType.mobileNumberChanged:

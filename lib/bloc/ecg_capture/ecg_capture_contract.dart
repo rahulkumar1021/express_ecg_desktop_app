@@ -10,7 +10,7 @@ part 'ecg_capture_contract.g.dart';
 abstract class ECGCaptureData
     implements Built<ECGCaptureData, ECGCaptureDataBuilder> {
   factory ECGCaptureData([void Function(ECGCaptureDataBuilder) updates]) =
-      _$ECGCaptureData;
+  _$ECGCaptureData;
 
   ECGCaptureData._();
 
@@ -35,6 +35,10 @@ abstract class ECGCaptureData
   bool get isDeviceConnected;
 
   bool get isDeviceDataStreaming;
+
+  String? get deviceId;
+
+  bool get showDeviceIdError;
 }
 
 abstract class ECGCaptureEvent {}
@@ -116,3 +120,9 @@ class SetRawDataEvent extends ECGCaptureEvent {
 }
 
 class ResetScreenEvent extends ECGCaptureEvent {}
+
+class DeviceIdChangedEvent extends ECGCaptureEvent {
+  final String deviceId;
+
+  DeviceIdChangedEvent({required this.deviceId});
+}

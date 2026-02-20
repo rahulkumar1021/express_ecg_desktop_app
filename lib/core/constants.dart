@@ -18,7 +18,8 @@ abstract class AppConstants {
   static const technicalSupportNumber = '6359693030';
   static const customerSupportNumber = '6359693050';
   static const kPatientDataStatusBox = 'k_patient_data_status_box';
-  static const String kUserDataBox = 'user_data_box'; // Add this line
+  static const String kUserDataBox = 'user_data_box';
+  static const String kAdminDataBox = 'admin_data_box';
   static const calenderViewStartYear = 1947;
   static const ageLimit = 150;
   static const mobileNumberLength = 10;

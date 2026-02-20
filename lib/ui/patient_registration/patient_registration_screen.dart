@@ -588,10 +588,7 @@ class _CommonTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     List<TextInputFormatter>? formatters = field.inputFormatters;
 
-    if (field == PatientRegistrationEventType.firstNameChanged ||
-        field == PatientRegistrationEventType.middleNameChanged ||
-        field == PatientRegistrationEventType.lastNameChanged ||
-        field == PatientRegistrationEventType.cityChanged) {
+    if (field == PatientRegistrationEventType.cityChanged) {
       formatters = [
         ...?field.inputFormatters,
         _NameFormatter(),

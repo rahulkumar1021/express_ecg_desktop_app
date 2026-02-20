@@ -7,6 +7,9 @@ import 'package:flutter_base_architecture_plugin/imports/localization_imports.da
 import 'package:flutter_base_architecture_plugin/inject/base_injector.dart';
 
 import '../api/api_names.dart';
+import '../bloc/admin/admin_auth_bloc.dart';
+import '../bloc/admin/admin_bloc.dart';
+import '../bloc/admin/create_admin_bloc.dart';
 import '../bloc/ecg_capture/ecg_capture_bloc.dart';
 import '../bloc/full_screen_error/full_screen_error_bloc.dart';
 import '../bloc/home/home_bloc.dart';
@@ -88,6 +91,9 @@ abstract class Injector extends BaseInjector {
   @Register.factory(LoginBloc)
   @Register.factory(SignUpBloc)
   @Register.factory(MainAppBloc)
+  @Register.factory(AdminBloc)
+  @Register.factory(AdminAuthBloc)
+  @Register.factory(CreateAdminBloc)
   @Register.factory(FullScreenErrorBloc)
   @Register.factory(HomeBloc)
   @Register.factory(ECGCaptureBloc)

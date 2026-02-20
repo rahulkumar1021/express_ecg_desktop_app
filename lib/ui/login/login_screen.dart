@@ -17,14 +17,13 @@ import '../../core/utils/routes.dart';
 import '../../core/utils/styles.dart';
 import '../../core/utils/toast.dart';
 import '../../localization/app_localization.dart';
+import '../admin/admin_auth_screen.dart';
 import '../common/app_text_field.dart';
 import '../common/app_toast.dart';
 import '../common/buttons/elevated_button.dart';
-import '../common/buttons/text_button.dart';
 import '../common/common_app_bar.dart';
 import '../full_screen_error/full_screen_error.dart';
 import '../home/home_screen.dart';
-import '../signup/signup_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -62,11 +61,6 @@ class _LoginScreenState extends BaseState<LoginBloc, LoginScreen> {
           settings: RouteSettings(name: screen.target),
           builder: (_) => const HomeScreen(),
         );
-      case AppRoutes.signUpScreen:
-        navigatorKey.currentContext?.push(
-          settings: RouteSettings(name: screen.target),
-          builder: (_) => const SignUpScreen(),
-        );
     }
   }
 
@@ -81,6 +75,29 @@ class _LoginScreenState extends BaseState<LoginBloc, LoginScreen> {
     return Scaffold(
       appBar: CommonAppBar(
         title: AppLocalization.currentLocalization().login,
+        actions: [
+          Tooltip(
+            message: 'Admin',
+            child: AppElevatedButton(
+              width: 100,
+              title: 'Admin',
+              suffixWidget: Icon(
+                Icons.admin_panel_settings_outlined,
+                color: AppColors.white,
+                size: 15.sp,
+              ),
+              onTap: () {
+                navigatorKey.currentContext?.push(
+                  settings: const RouteSettings(
+                    name: AppRoutes.adminAuthScreen,
+                  ),
+                  builder: (_) => const AdminAuthScreen(),
+                );
+              },
+            ),
+          ),
+          SizedBox(width: 1.h),
+        ],
       ),
       backgroundColor: AppColors.primaryBlue1,
       body: SafeArea(
@@ -138,7 +155,7 @@ class _LoginContent extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SizedBox(height: 2.h),
-              const _SignUpLogoContent(),
+              const _LogoContent(),
               SizedBox(height: (100.h > 800) ? 4.h : 3.h),
               _LoginContainerContent(bloc: bloc),
               SizedBox(height: 2.h),
@@ -150,8 +167,8 @@ class _LoginContent extends StatelessWidget {
   }
 }
 
-class _SignUpLogoContent extends StatelessWidget {
-  const _SignUpLogoContent();
+class _LogoContent extends StatelessWidget {
+  const _LogoContent();
 
   @override
   Widget build(BuildContext context) {
@@ -207,9 +224,7 @@ class _LoginContainerContent extends StatelessWidget {
     final verticalPadding = (100.h > 800) ? 3.h : 2.5.h;
 
     return Container(
-      constraints: BoxConstraints(
-        maxWidth: maxWidth,
-      ),
+      constraints: BoxConstraints(maxWidth: maxWidth),
       decoration: ShapeDecoration(
         color: AppColors.shapeDecorationContainerColor,
         shape: RoundedRectangleBorder(
@@ -232,7 +247,6 @@ class _LoginContainerContent extends StatelessWidget {
               isLoading: bloc.state.isButtonLoading,
               onTap: () => bloc.add(LoginButtonTapEvent()),
             ),
-            _SignUpButton(onTap: () => bloc.add(SignUpButtonTapEvent())),
           ],
         ),
       ),
@@ -332,36 +346,12 @@ class _LoginButton extends StatelessWidget {
     final maxWidth = (100.w > 600) ? 400.0 : double.infinity;
 
     return Container(
-      constraints: BoxConstraints(
-        maxWidth: maxWidth,
-      ),
+      constraints: BoxConstraints(maxWidth: maxWidth),
       width: double.infinity,
       child: AppElevatedButton(
         title: AppLocalization.currentLocalization().login,
         isLoading: isLoading,
         onTap: onTap,
-      ),
-    );
-  }
-}
-
-class _SignUpButton extends StatelessWidget {
-  final Function() onTap;
-
-  const _SignUpButton({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final maxWidth = (100.w > 600) ? 400.0 : double.infinity;
-
-    return Container(
-      constraints: BoxConstraints(
-        maxWidth: maxWidth,
-      ),
-      child: AppTextButton(
-        title: AppLocalization.currentLocalization().signUp,
-        onTap: onTap,
-        isShowUnderLine: true,
       ),
     );
   }

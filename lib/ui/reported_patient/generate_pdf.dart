@@ -12,7 +12,7 @@ import '../../core/utils/utils_import.dart';
 import '../../localization/app_localization.dart';
 import '../../service/hive/model/patient_data_hive.dart';
 
-Future<File> generatePDF({required PatientDataHive patientData}) async {
+Future<File> generatePDF({required PatientDataHive patientData,required String userName}) async {
   final pdf = pw.Document();
 
   final backgroundImageFirstPage = pw.MemoryImage(
@@ -20,6 +20,7 @@ Future<File> generatePDF({required PatientDataHive patientData}) async {
   );
 
   String address = patientData.address ?? '';
+  String deviceID = patientData.deviceId ?? '';
 
   pdf.addPage(
     pw.Page(
@@ -65,6 +66,7 @@ ${AppLocalization.currentLocalization().reportedOn} ${DateFormat(DateConstants.s
                                 fontSize: Dimens.fontSizeEight,
                                 color: textColor)),
                         pw.SizedBox(height: DimensPdf.six),
+                        address.isEmpty?pw.SizedBox(height: DimensPdf.six):pw.SizedBox(),
                         pw.SizedBox(
                           child: pw.Text(
                               address.length > DimensPdf.fifty
@@ -81,7 +83,17 @@ ${AppLocalization.currentLocalization().reportedOn} ${DateFormat(DateConstants.s
                       ]),
                 ])),
                 pw.SizedBox(height: DimensPdf.twentyTwo),
-                pw.Container(
+                deviceID.isNotEmpty?
+                pw.Row( children: [
+                  pw.Container(
+                      padding: const pw.EdgeInsets.only(left: DimensPdf.hundred),
+                      child: pw.Text(deviceID,
+                          style: valueTextStyle)),
+                  pw.Container(
+                      padding: const pw.EdgeInsets.only(left: DimensPdf.twoHundred),
+                      child:
+                      pw.Text(patientData.hr ?? '-', style: valueTextStyle)),
+                ]): pw.Container(
                     width: double.infinity,
                     padding: const pw.EdgeInsets.only(left: DimensPdf.four00),
                     child: pw.Text(patientData.hr ?? '-',
@@ -123,17 +135,15 @@ ${AppLocalization.currentLocalization().reportedOn} ${DateFormat(DateConstants.s
                     value3: patientData.txis ?? '-'),
                 pw.SizedBox(height: DimensPdf.fiftyFour),
                 _commonRow(
-                    value1: patientData.systolic ?? '-',
-                    value2: patientData.diastolic ?? '-',
-                    value3: patientData.spo2 ?? '-'),
+                    value1: patientData.systolic ?? '0',
+                    value2: patientData.diastolic ?? '0',
+                    value3: patientData.spo2 ?? '0'),
                 pw.SizedBox(height: DimensPdf.sixtyFive),
                 pw.Container(
                     width: double.infinity,
                     padding: const pw.EdgeInsets.only(left: DimensPdf.three55),
                     child: pw.Text(
-                        DateFormat(DateConstants.submitVitals)
-                            .format(DateTime.now())
-                            .toString(),
+                              '$userName | ${DateFormat(DateConstants.submitVitals).format(DateTime.now()).toString()}',
                         style:
                         const pw.TextStyle(fontSize: DimensPdf.seven)))
               ],

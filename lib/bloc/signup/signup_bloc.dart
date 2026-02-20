@@ -40,48 +40,62 @@ class SignUpBloc extends BaseBloc<SignUpEvent, SignUpData> {
   void _textChangeEvent(TextChangeEvent event, __) {
     switch (event.loginTextFieldEnum) {
       case LoginTextFieldEnum.userName:
-        add(
-          UpdateSignUpState(
-            state.rebuild((u) => u..isUserNameError = ''),
-          ),
-        );
-
+        add(UpdateSignUpState(
+          state.rebuild((u) => u..isUserNameError = ''),
+        ));
       case LoginTextFieldEnum.password:
-        add(
-          UpdateSignUpState(
-            state.rebuild((u) => u..isPasswordError = ''),
-          ),
-        );
+        add(UpdateSignUpState(
+          state.rebuild((u) => u..isPasswordError = ''),
+        ));
     }
   }
 
   Future<void> _signUpTapEvent(_, __) async {
     if (!_isValidData()) return;
 
+    add(UpdateSignUpState(
+        state.rebuild((u) => u..isLoginButtonLoading = true)));
+
     try {
-      final success = await _hiveService.addUser(
+      final result = await _hiveService.addUser(
         email: state.userNameController.text.trim(),
         password: state.passwordController.text.trim(),
       );
 
-      if (success) {
-        dispatchViewEvent(
-          DisplayMessage(
-            message: AppLocalization.currentLocalization().signUpSuccessToast,
-            type: DisplayMessageType.toast,
-          ),
-        );
-        dispatchViewEvent(NavigateScreen(AppRoutes.loginScreen));
-      } else {
-        dispatchViewEvent(
-          DisplayMessage(
-            message:
-                AppLocalization.currentLocalization().userAlreadyExistsToast,
-            type: DisplayMessageType.toast,
-          ),
-        );
+      add(UpdateSignUpState(
+          state.rebuild((u) => u..isLoginButtonLoading = false)));
+
+      switch (result) {
+        case AddUserResult.success:
+          dispatchViewEvent(
+            DisplayMessage(
+              message: AppLocalization.currentLocalization().signUpSuccessToast,
+              type: DisplayMessageType.toast,
+            ),
+          );
+          dispatchViewEvent(NavigateScreen(AppRoutes.loginScreen));
+
+        case AddUserResult.alreadyExists:
+          dispatchViewEvent(
+            DisplayMessage(
+              message:
+                  AppLocalization.currentLocalization().userAlreadyExistsToast,
+              type: DisplayMessageType.toast,
+            ),
+          );
+
+        case AddUserResult.limitReached:
+          dispatchViewEvent(
+            DisplayMessage(
+              message:
+                  AppLocalization.currentLocalization().userLimitReachedToast,
+              type: DisplayMessageType.toast,
+            ),
+          );
       }
     } catch (e) {
+      add(UpdateSignUpState(
+          state.rebuild((u) => u..isLoginButtonLoading = false)));
       dispatchViewEvent(
         DisplayMessage(
           message:
@@ -95,29 +109,25 @@ class SignUpBloc extends BaseBloc<SignUpEvent, SignUpData> {
   bool _isValidData() {
     final email = state.userNameController.text.trim();
     final password = state.passwordController.text.trim();
+
     if (email.isEmpty) {
-      add(
-        UpdateSignUpState(
-          state.rebuild(
-            (u) => u.isUserNameError =
-                AppLocalization.currentLocalization().userNameEmptyToast,
-          ),
+      add(UpdateSignUpState(
+        state.rebuild(
+          (u) => u.isUserNameError =
+              AppLocalization.currentLocalization().userNameEmptyToast,
         ),
-      );
+      ));
       return false;
     }
     if (password.isEmpty) {
-      add(
-        UpdateSignUpState(
-          state.rebuild(
-            (u) => u.isPasswordError =
-                AppLocalization.currentLocalization().passwordEmptyToast,
-          ),
+      add(UpdateSignUpState(
+        state.rebuild(
+          (u) => u.isPasswordError =
+              AppLocalization.currentLocalization().passwordEmptyToast,
         ),
-      );
+      ));
       return false;
     }
-
     return true;
   }
 

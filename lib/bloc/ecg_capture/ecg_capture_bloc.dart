@@ -18,11 +18,12 @@ import '../../pigeon/ecg_android_device_api.g.dart';
 import '../../service/ecg_device/ecg_android_device_service.dart';
 import '../../service/ecg_device/ecg_device_service.dart';
 import '../../service/ecg_image/ecg_image_service.dart';
+import '../../service/hive/hive_service.dart';
 import 'ecg_capture_contract.dart';
 
 class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   ECGCaptureBloc(this._ecgDeviceService, this._graphHelperService,
-      this._ecgAndroidDeviceService)
+      this._ecgAndroidDeviceService, this._hiveService)
       : super(initState) {
     on<InitECGCaptureEvent>(_initECGCaptureEvent);
     on<SetWebViewControllerEvent>(_setWebViewControllerEvent);
@@ -44,6 +45,7 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
     on<SetRawDataEvent>(_setRawDataEvent);
     on<ResetScreenEvent>(_resetScreenEvent);
     on<CheckDeviceConnectionStatusEvent>(_checkDeviceConnectionStatusEvent);
+    on<DeviceIdChangedEvent>(_deviceIdChangedEvent);
     _initializeService();
     _setupStreamListeners();
     _setUpListener();
@@ -52,6 +54,7 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   final EcgDeviceService _ecgDeviceService;
   final EcgAndroidDeviceService _ecgAndroidDeviceService;
   final GraphHelperService _graphHelperService;
+  final HiveService _hiveService;
   InAppWebViewController? _webViewController;
   final List<String> _generatedSampleBuffer = [];
   final int _maxGeneratedSamples = 5000;
@@ -60,7 +63,8 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
 
   bool _shouldProcessData = false;
 
-  static ECGCaptureData get initState => (ECGCaptureDataBuilder()
+  static ECGCaptureData get initState =>
+      (ECGCaptureDataBuilder()
         ..state = ScreenState.content
         ..isConnected = false
         ..isConnecting = false
@@ -69,8 +73,10 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
         ..isDeviceDataStreaming = false
         ..isEcgGenerating = false
         ..ecgImage = ''
+        ..deviceId = ''
+        ..showDeviceIdError = false
         ..errorMessage = '')
-      .build();
+          .build();
 
   Future<void> _initializeService() async =>
       await _ecgDeviceService.initialize();
@@ -78,25 +84,25 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   void _setupStreamListeners() {
     _connectionStatusSubscription =
         _ecgDeviceService.connectionStatusStream.listen(
-      (isConnected) {
-        if (state.isConnected != isConnected) {
-          _shouldProcessData = isConnected;
+              (isConnected) {
+            if (state.isConnected != isConnected) {
+              _shouldProcessData = isConnected;
 
-          add(UpdateECGCaptureState(
-              state.rebuild((u) => u..isConnected = isConnected)));
+              add(UpdateECGCaptureState(
+                  state.rebuild((u) => u..isConnected = isConnected)));
 
-          if (!isConnected) {
-            _cleanupOnDisconnection();
-          }
-        }
-      },
-      onError: (error) {
-        printLog(message: 'Connection status stream error: $error');
-      },
-    );
+              if (!isConnected) {
+                _cleanupOnDisconnection();
+              }
+            }
+          },
+          onError: (error) {
+            printLog(message: 'Connection status stream error: $error');
+          },
+        );
 
     _dataSubscription = _ecgDeviceService.dataStream.listen(
-      (data) => _handleDataReceived(data),
+          (data) => _handleDataReceived(data),
       onError: (error) {
         printLog(message: 'Data stream error: $error');
       },
@@ -104,6 +110,10 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   }
 
   void _initECGCaptureEvent(InitECGCaptureEvent event, __) async {
+    final lastDeviceId = _hiveService.getLastUsedDeviceId() ?? '';
+    add(UpdateECGCaptureState(
+        state.rebuild((u) => u..deviceId = lastDeviceId)));
+
     if (Platform.isWindows) {
       if (!kIsWeb && InAppWebViewPlatform.instance == null) {
         try {
@@ -124,7 +134,8 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   }
 
   void _retryEvent(_, __) {
-    add(UpdateECGCaptureState(state.rebuild((u) => u
+    add(UpdateECGCaptureState(state.rebuild((u) =>
+    u
       ..state = ScreenState.content
       ..isConnected = false
       ..isConnecting = false
@@ -148,14 +159,16 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
             callback: (args) => _onEcgImageReceived(args));
         await _webViewController
             ?.loadFile(assetFilePath: Htmls.generatingECGHtml)
-            .whenComplete(() => add(UpdateECGCaptureState(state
+            .whenComplete(() =>
+            add(UpdateECGCaptureState(state
                 .rebuild((updates) => updates..state = ScreenState.content))));
       } else {
         _webViewController?.addJavaScriptHandler(
             handlerName: AppConstants.ecgCapturededGraph, callback: (_) {});
         await _webViewController
             ?.loadFile(assetFilePath: Htmls.capturtingECGHtml)
-            .whenComplete(() => add(UpdateECGCaptureState(state
+            .whenComplete(() =>
+            add(UpdateECGCaptureState(state
                 .rebuild((updates) => updates..state = ScreenState.content))));
       }
     }
@@ -167,7 +180,7 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
     final base64Message = args[0];
 
     final imageWithGraph =
-        await _graphHelperService.base64ToImage(base64Message);
+    await _graphHelperService.base64ToImage(base64Message);
     Uint8List ecgImageBytes = _convertBase64Image(imageWithGraph);
 
     add(UpdateECGCaptureState(
@@ -179,6 +192,7 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
       data: {
         'image': ecgImageBytes,
         'rawEcg': _generatedSampleBuffer,
+        'deviceId': state.deviceId ?? '',
       },
     ));
   }
@@ -211,7 +225,8 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   void _generateECGEvent(_, __) async {
     _generatedSampleBuffer.clear();
 
-    add(UpdateECGCaptureState(state.rebuild((updates) => updates
+    add(UpdateECGCaptureState(state.rebuild((updates) =>
+    updates
       ..state = ScreenState.loading
       ..isEcgGenerating = true)));
 
@@ -225,12 +240,20 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   }
 
   Future<void> _connectToPort(_, __) async {
+    // Guard: device ID must be filled before connecting
+    if (state.deviceId == null || state.deviceId!.trim().isEmpty) {
+      add(UpdateECGCaptureState(
+          state.rebuild((u) => u..showDeviceIdError = true)));
+      return;
+    }
+
     add(UpdateECGCaptureState(state.rebuild((u) => u..isConnecting = true)));
 
     try {
       final connected = await _ecgDeviceService.connectToDevice();
 
-      add(UpdateECGCaptureState(state.rebuild((u) => u
+      add(UpdateECGCaptureState(state.rebuild((u) =>
+      u
         ..isConnected = connected
         ..isConnecting = false)));
 
@@ -240,13 +263,16 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
       } else {
         _shouldProcessData = false;
         dispatchViewEvent(DisplayMessage(
-            message: AppLocalization.currentLocalization().pleaseConnectDevice,
+            message: AppLocalization
+                .currentLocalization()
+                .pleaseConnectDevice,
             type: DisplayMessageType.toast));
       }
     } catch (e) {
       printLog(message: 'ECG Device Service connection error: $e');
       _shouldProcessData = false;
-      add(UpdateECGCaptureState(state.rebuild((u) => u
+      add(UpdateECGCaptureState(state.rebuild((u) =>
+      u
         ..isConnected = false
         ..isConnecting = false)));
     }
@@ -359,6 +385,13 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
     }
   }
 
+  void _deviceIdChangedEvent(DeviceIdChangedEvent event, _) =>
+      add(UpdateECGCaptureState(
+          state.rebuild((u) =>
+          u
+            ..deviceId = event.deviceId.trim()
+            ..showDeviceIdError = false)));
+
   @override
   Future<void> close() {
     _shouldProcessData = false;
@@ -373,7 +406,8 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
       add(UpdateECGCaptureState(
           state.rebuild((u) async => u..isDeviceConnected = event.status)));
     } else {
-      add(UpdateECGCaptureState(state.rebuild((u) async => u
+      add(UpdateECGCaptureState(state.rebuild((u) async =>
+      u
         ..isDeviceConnected = event.status
         ..isDeviceDataStreaming = event.status)));
       if (state.isEcgGenerating) {
@@ -385,13 +419,13 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
     }
   }
 
-  void _deviceDataStreamingStatusEvent(
-          DeviceDataStreamingStatusEvent event, __) =>
+  void _deviceDataStreamingStatusEvent(DeviceDataStreamingStatusEvent event,
+      __) =>
       add(UpdateECGCaptureState(
           state.rebuild((u) => u..isDeviceDataStreaming = event.status)));
 
-  void _setAndroidWebViewControllerEvent(
-      SetAndroidWebViewControllerEvent event, __) {
+  void _setAndroidWebViewControllerEvent(SetAndroidWebViewControllerEvent event,
+      __) {
     add(UpdateECGCaptureState(state
         .rebuild((u) async => u..webViewController = event.webViewController)));
     add(SetupAndroidWebViewControllerEvent());
@@ -448,7 +482,8 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
   }
 
   void _setRawDataEvent(SetRawDataEvent event, __) =>
-      add(UpdateECGCaptureState(state.rebuild((u) => u
+      add(UpdateECGCaptureState(state.rebuild((u) =>
+      u
         ..isEcgGenerating = true
         ..rawEcgData = event.rawData)));
 
@@ -457,7 +492,8 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
         .getHTMLFileName(WaveFormType.plottingEcg);
     state.webViewController
         ?.loadFlutterAsset(AppWebUrl.androidDirectory + fileName);
-    add(UpdateECGCaptureState(state.rebuild((u) => u
+    add(UpdateECGCaptureState(state.rebuild((u) =>
+    u
       ..isEcgGenerating = false
       ..isDeviceDataStreaming = false)));
     _ecgAndroidDeviceService.stopDevice(DeviceCommunicationType.usb);
@@ -466,9 +502,10 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
 
   void _onAndroidEcgImageReceived(JavaScriptMessage message) async {
     final imageWithGraph =
-        await _ecgAndroidDeviceService.base64ToImage(message.message);
+    await _ecgAndroidDeviceService.base64ToImage(message.message);
     Uint8List ecgImageBytes = _convertBase64Image(imageWithGraph);
-    add(UpdateECGCaptureState(state.rebuild((u) => u
+    add(UpdateECGCaptureState(state.rebuild((u) =>
+    u
       ..ecgImage = imageWithGraph
       ..isEcgGenerating = false)));
     _ecgAndroidDeviceService.measurementsModel = state.measurementsModel;
@@ -479,6 +516,7 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
       data: {
         'image': ecgImageBytes,
         'rawEcg': _generatedSampleBuffer,
+        'deviceId': state.deviceId ?? '',
       },
     ));
   }
@@ -487,7 +525,9 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
     printLog(message: '_onPageFinished::$url');
     final fileName = await _ecgAndroidDeviceService
         .getHTMLFileName(WaveFormType.generateEcg);
-    if (url.split(Platform.pathSeparator).last == fileName) {
+    if (url
+        .split(Platform.pathSeparator)
+        .last == fileName) {
       _ecgAndroidDeviceService
           .startGeneratingEcgGraph(DeviceCommunicationType.usb);
     }
@@ -525,16 +565,16 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
 
     _dataSubscription =
         _ecgAndroidDeviceService.ecgStripGraphGeneratedStream.listen(
-      (data) => _handleDataReceived(data),
-      onError: (error) {
-        printLog(message: 'Data stream error: $error');
-      },
-    );
+              (data) => _handleDataReceived(data),
+          onError: (error) {
+            printLog(message: 'Data stream error: $error');
+          },
+        );
   }
 
   void _listenMeasurementsStream(value) async {
     final List<MeasurementsModel> measurementsModelList =
-        jsonDecode(value).map<MeasurementsModel>((item) {
+    jsonDecode(value).map<MeasurementsModel>((item) {
       return MeasurementsModel.fromJson(item);
     }).toList();
     add(UpdateECGCaptureState(state
@@ -557,7 +597,8 @@ class ECGCaptureBloc extends BaseBloc<ECGCaptureEvent, ECGCaptureData> {
       case ArtemUsbDeviceStatus.serialPortUnknown:
         dispatchViewEvent(DisplayMessage(
             type: DisplayMessageType.toast,
-            message: AppLocalization.currentLocalization()
+            message: AppLocalization
+                .currentLocalization()
                 .otherUsbDeviceConnectedMessage));
       default:
     }

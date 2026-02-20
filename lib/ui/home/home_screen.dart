@@ -83,7 +83,7 @@ class _HomeScreenState extends BaseState<HomeBloc, HomeScreen> {
       context: context,
       builder: (BuildContext context) => ConfirmationAlertDialog(
         message:
-        AppLocalization.currentLocalization().areYouSureYouWantToLogOut,
+            AppLocalization.currentLocalization().areYouSureYouWantToLogOut,
         positiveButtonTitle: AppLocalization.currentLocalization().yes,
         negativeButtonTitle: AppLocalization.currentLocalization().no,
         onPositiveTap: () => bloc.add(LogoutEvent()),
@@ -98,27 +98,68 @@ class _HomeScreenState extends BaseState<HomeBloc, HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.greyShade,
-      appBar: CommonAppBar(
-        backgroundColor: AppColors.primaryBlue1,
-        title: AppLocalization.currentLocalization().expressECG,
-        titleStyle: AppFontTextStyles.appbarTextStyle()
-            .copyWith(color: AppColors.white),
-        hideLeading: true,
-        actions: [
-          IconButton(
-            icon: Icon(Icons.logout, color: Colors.white, size: 3.h),
-            onPressed: () => bloc.add(LogoutConfirmationEvent()),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: BlocProvider<HomeBloc>(
-            create: (_) => bloc,
-            child: BlocBuilder<HomeBloc, HomeData>(
-                builder: (_, __) => _MainContent(bloc: bloc))),
-      ),
+    return SafeArea(
+      child: BlocProvider<HomeBloc>(
+          create: (_) => bloc,
+          child: BlocBuilder<HomeBloc, HomeData>(
+              builder: (_, __) { return Scaffold(
+                    backgroundColor: AppColors.greyShade,
+                    appBar: CommonAppBar(
+                      backgroundColor: AppColors.primaryBlue1,
+                      title: AppLocalization.currentLocalization().expressECG,
+                      titleStyle: AppFontTextStyles.appbarTextStyle()
+                          .copyWith(color: AppColors.white),
+                      hideLeading: true,
+                      actions: [
+                        Center(
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(maxWidth: 30.w),
+                            child: Container(
+                              margin: EdgeInsets.only(right: 1.w),
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 2.w,
+                                vertical: 0.5.h,
+                              ),
+                              decoration: BoxDecoration(
+                                color: AppColors.white.withValues(alpha: 0.2),
+                                borderRadius: BorderRadius.circular(2.h),
+                                border: Border.all(
+                                  color: AppColors.white.withValues(alpha: 0.4),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.person_rounded,
+                                      color: AppColors.white, size: 2.h),
+                                  SizedBox(width: 1.w),
+                                  Flexible(
+                                    child: Text(
+                                      bloc.state.loggedInEmail ?? '',
+                                      overflow: TextOverflow.ellipsis,
+                                      maxLines: 1,
+                                      style: AppFontTextStyles.textStyleMedium()
+                                          .copyWith(
+                                        color: AppColors.white,
+                                        fontSize: 11.sp,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          icon: Icon(Icons.logout,
+                              color: Colors.white, size: 3.h),
+                          onPressed: () => bloc.add(LogoutConfirmationEvent()),
+                        ),
+                      ],
+                    ),
+                    body: _MainContent(bloc: bloc),
+                  );})),
     );
   }
 }
@@ -206,8 +247,7 @@ class _ResponsiveHomeContent extends StatelessWidget {
           ],
         ),
       );
-    }
-    else {
+    } else {
       return Column(
         children: [
           _HomeImageItem(bloc: bloc),
@@ -267,13 +307,9 @@ class _ActionCardsSection extends StatelessWidget {
       ),
       _ActionCard(
         title: HomeScreenContainer.captureECG.homeContainerTitleText,
-        subtitle:
-        AppLocalization.currentLocalization().captureAndAnalyzeData,
+        subtitle: AppLocalization.currentLocalization().captureAndAnalyzeData,
         icon: Images.lightCaptureECGContainer,
-        gradient: [
-          AppColors.orange,
-          AppColors.orange.withValues(alpha: 0.8)
-        ],
+        gradient: [AppColors.orange, AppColors.orange.withValues(alpha: 0.8)],
         onTap: () => bloc.add(HomeContainerTapEvent(
             homeScreenContainerOption: HomeScreenContainer.captureECG)),
         isVerticalLayout: isVerticalLayout,
@@ -302,9 +338,9 @@ class _ActionCardsSection extends StatelessWidget {
       return Column(
         children: cards
             .map((card) => Padding(
-          padding: EdgeInsets.only(bottom: 1.h),
-          child: card,
-        ))
+                  padding: EdgeInsets.only(bottom: 1.h),
+                  child: card,
+                ))
             .toList(),
       );
     }
@@ -397,7 +433,7 @@ class _SupportSection extends StatelessWidget {
                   children: [
                     _SupportButton(
                       title:
-                      '${SupportButton.technicalSupport.supportButtonText} : ${AppConstants.technicalSupportNumber}',
+                          '${SupportButton.technicalSupport.supportButtonText} : ${AppConstants.technicalSupportNumber}',
                       color: AppColors.primaryBlue2,
                       borderRadius: const BorderRadius.only(
                         bottomLeft: Radius.circular(0),
@@ -406,10 +442,10 @@ class _SupportSection extends StatelessWidget {
                     ),
                     _SupportButton(
                       title:
-                      '${SupportButton.customerSupport.supportButtonText} : ${AppConstants.customerSupportNumber}',
+                          '${SupportButton.customerSupport.supportButtonText} : ${AppConstants.customerSupportNumber}',
                       color: AppColors.primaryBlue1,
                       borderRadius: BorderRadius.only(
-                        bottomLeft:  Radius.circular(2.h),
+                        bottomLeft: Radius.circular(2.h),
                         bottomRight: Radius.circular(2.h),
                       ),
                     ),
@@ -421,7 +457,7 @@ class _SupportSection extends StatelessWidget {
                   Expanded(
                     child: _SupportButton(
                       title:
-                      '${SupportButton.technicalSupport.supportButtonText} : ${AppConstants.technicalSupportNumber}',
+                          '${SupportButton.technicalSupport.supportButtonText} : ${AppConstants.technicalSupportNumber}',
                       color: AppColors.primaryBlue2,
                       borderRadius: BorderRadius.only(
                         bottomLeft: Radius.circular(2.h),
@@ -431,7 +467,7 @@ class _SupportSection extends StatelessWidget {
                   Expanded(
                     child: _SupportButton(
                       title:
-                      '${SupportButton.customerSupport.supportButtonText} : ${AppConstants.customerSupportNumber}',
+                          '${SupportButton.customerSupport.supportButtonText} : ${AppConstants.customerSupportNumber}',
                       color: AppColors.primaryBlue1,
                       borderRadius: BorderRadius.only(
                         bottomRight: Radius.circular(2.h),

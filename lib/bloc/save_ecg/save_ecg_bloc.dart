@@ -41,6 +41,7 @@ class SaveEcgBloc extends BaseBloc<SaveEcgEvent, SaveEcgData> {
       add(UpdateSaveEcgState(state.rebuild((u) => u
         ..ecgImge = event.ecgImage
         ..rawEcg = event.rawEcg
+        ..deviceID = event.deviceID
         ..patientData = event.patientData
         ..measurementsModel = _ecgAndroidDeviceService.measurementsModel
         ..ecgMeasurements =
@@ -83,6 +84,7 @@ class SaveEcgBloc extends BaseBloc<SaveEcgEvent, SaveEcgData> {
             : state.measurementsModel![9].value
         ..dateTime = DateTime.now()
         ..reportedPatient = true
+        ..deviceId = state.deviceID
         ..ecgImage = state.ecgImge;
       await userData.save();
       await _saveFilesToDownloads(userData);

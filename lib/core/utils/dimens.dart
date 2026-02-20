@@ -212,6 +212,7 @@ abstract class DimensPdf {
   static const double six = 6;
   static const double oneTwentyTwo = 122;
   static const double hundred = 100;
+  static const double twoHundred = 200;
   static const double oneTen = 110;
   static const double oneSixteen = 116;
   static const double twoTen = 210;

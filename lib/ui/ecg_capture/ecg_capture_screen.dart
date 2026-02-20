@@ -1,6 +1,7 @@
-import 'dart:io';
+import  'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/dart_package_imports.dart';
 import 'package:flutter_base_architecture_plugin/imports/extension_imports.dart';
@@ -20,6 +21,7 @@ import '../../core/utils/styles.dart';
 import '../../localization/app_localization.dart';
 import '../../service/hive/model/patient_data_hive.dart';
 import '../common/app_loader.dart';
+import '../common/app_text_field.dart';
 import '../common/app_toast.dart';
 import '../common/buttons/elevated_button.dart';
 import '../common/confirmation_alert_dialog.dart';
@@ -80,12 +82,14 @@ class _ECGCaptureScreenState
         final data = screen.data as Map;
         final imageData = data['image'];
         final rawData = data['rawEcg'];
+        final deviceID = data['deviceId'];
         final result = await navigatorKey.currentContext?.push(
             settings: RouteSettings(name: screen.target),
             builder: (context) => SaveEcgScreen(
                 ecgImage: imageData,
                 patientData: widget.patientData,
-                rawEcg: rawData));
+                rawEcg: rawData,
+                deviceID: deviceID));
         bloc.add(ResetScreenEvent());
         if (result != null && result == true) {
           bloc.add(RetryEvent());
@@ -155,18 +159,18 @@ class _ECGCaptureContent extends StatelessWidget {
         },
         child: Platform.isWindows
             ? Column(
-                children: [
-                  _DeviceConnectionContent(bloc: bloc),
-                  const Gap(Dimens.navigationBarPaddingMedium),
-                  Expanded(
-                    child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: Dimens.spaceMedium,
-                            horizontal: Dimens.space3xSmall),
-                        child: _WebPlotting(bloc: bloc)),
-                  ),
-                ],
-              )
+          children: [
+            _DeviceConnectionContent(bloc: bloc),
+            const Gap(Dimens.navigationBarPaddingMedium),
+            Expanded(
+              child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      vertical: Dimens.spaceMedium,
+                      horizontal: Dimens.space3xSmall),
+                  child: _WebPlotting(bloc: bloc)),
+            ),
+          ],
+        )
             : _AndroidPlottingView(bloc: bloc));
   }
 }
@@ -180,6 +184,7 @@ class _AndroidPlottingView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
+        _DeviceIdSection(bloc: bloc),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.symmetric(
@@ -196,6 +201,88 @@ class _AndroidPlottingView extends StatelessWidget {
   }
 }
 
+class _DeviceIdSection extends StatefulWidget {
+  final ECGCaptureBloc bloc;
+
+  const _DeviceIdSection({required this.bloc});
+
+  @override
+  State<_DeviceIdSection> createState() => _DeviceIdSectionState();
+}
+
+class _DeviceIdSectionState extends State<_DeviceIdSection> {
+  late final TextEditingController _controller;
+  String? _lastSyncedDeviceId;
+
+  @override
+  void initState() {
+    super.initState();
+    final initialId = widget.bloc.state.deviceId ?? '';
+    _controller = TextEditingController(text: initialId);
+    _lastSyncedDeviceId = initialId;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// Syncs the TextEditingController with the bloc state deviceId.
+  /// This handles the case where the bloc loads the deviceId asynchronously
+  /// from Hive after the controller has already been initialized.
+  void _syncControllerIfNeeded(String? deviceId) {
+    final incoming = deviceId ?? '';
+
+    // Only sync if:
+    // 1. The incoming ID is non-empty (Hive has returned a value)
+    // 2. It differs from the last synced value (avoid redundant updates)
+    // 3. The user hasn't already typed something themselves
+    if (incoming.isNotEmpty &&
+        incoming != _lastSyncedDeviceId &&
+        _controller.text.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        _controller.text = incoming;
+        _controller.selection = TextSelection.fromPosition(
+          TextPosition(offset: incoming.length),
+        );
+        _lastSyncedDeviceId = incoming;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Sync on every rebuild triggered by BlocBuilder above
+    _syncControllerIfNeeded(widget.bloc.state.deviceId);
+
+    final bool hasError = widget.bloc.state.showDeviceIdError;
+    final bool isGenerating =
+        widget.bloc.state.isEcgGenerating || widget.bloc.state.isConnected;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(
+          horizontal: Dimens.spaceXMedium, vertical: Dimens.spaceSmall),
+      child: AppTextField(
+        onTapOutside: () => navigatorKey.currentContext?.hideKeyboard(),
+        textEditingController: _controller,
+        enabled: !isGenerating,
+        maxLength: 20,
+        textCapitalization: TextCapitalization.characters,
+        inputFormatters: [
+          FilteringTextInputFormatter.allow(RegExp(r'[a-zA-Z0-9\-_]')),
+          LengthLimitingTextInputFormatter(20),
+        ],
+        labelText: 'Device ID',
+        errorText: hasError ? 'Please enter your ecg device id' : null,
+        textChanged: (value) =>
+            widget.bloc.add(DeviceIdChangedEvent(deviceId: value)),
+      ),
+    );
+  }
+}
+
 class _DeviceConnectionContent extends StatelessWidget {
   final ECGCaptureBloc bloc;
 
@@ -204,40 +291,49 @@ class _DeviceConnectionContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(Dimens.spaceXMedium),
+      padding: const EdgeInsets.symmetric(horizontal: Dimens.spaceXMedium),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Visibility(
-                  visible: !bloc.state.isConnected,
-                  child: ElevatedButton(
-                      onPressed: () => bloc.state.isConnecting
-                          ? null
-                          : bloc.add(ConnectToPort()),
-                      child: Text(bloc.state.isConnecting
-                          ? AppLocalization.currentLocalization().connecting
-                          : AppLocalization.currentLocalization()
-                              .connectDevice))),
-              const Gap(Dimens.spaceSmall),
-              Visibility(
-                visible: bloc.state.isConnected && !bloc.state.isEcgGenerating,
-                child: ElevatedButton(
-                  onPressed: () => bloc.add(GenerateEcgEvent()),
-                  child:
-                      Text(AppLocalization.currentLocalization().generateEcg),
+              Expanded(
+                flex: 1,
+                child: Visibility(
+                    visible: !bloc.state.isConnected,
+                    child: AppElevatedButton(
+                        onTap: () => bloc.state.isConnecting
+                            ? null
+                            : bloc.add(ConnectToPort()),
+                        title: bloc.state.isConnecting
+                            ? AppLocalization.currentLocalization().connecting
+                            : AppLocalization.currentLocalization()
+                            .connectDevice)),
+              ),
+              const Spacer(),
+              Expanded(flex: 2, child: _DeviceIdSection(bloc: bloc)),
+              const Spacer(),
+              Expanded(
+                child: Visibility(
+                  visible:
+                  bloc.state.isConnected && !bloc.state.isEcgGenerating,
+                  child: AppElevatedButton(
+                    onTap: () => bloc.add(GenerateEcgEvent()),
+                    title: AppLocalization.currentLocalization().generateEcg,
+                  ),
                 ),
               ),
             ],
           ),
           const Gap(Dimens.space3xMedium),
-          Text(
-            'Status: ${bloc.state.isEcgGenerating ? AppLocalization.currentLocalization().generatingECG : bloc.state.isConnected ? AppLocalization.currentLocalization().connected : AppLocalization.currentLocalization().disconnected}',
-            style: TextStyle(
-              fontSize: Dimens.fontSizeSixteen,
-              fontWeight: FontWeight.bold,
-              color: bloc.state.isConnected ? AppColors.green : AppColors.red,
+          Center(
+            child: Text(
+              'Status: ${bloc.state.isEcgGenerating ? AppLocalization.currentLocalization().generatingECG : bloc.state.isConnected ? AppLocalization.currentLocalization().connected : AppLocalization.currentLocalization().disconnected}',
+              style: TextStyle(
+                fontSize: Dimens.fontSizeEighteen,
+                fontWeight: FontWeight.bold,
+                color: bloc.state.isConnected ? AppColors.green : AppColors.red,
+              ),
             ),
           ),
         ],

@@ -31,6 +31,7 @@ class ReportedPatientBloc
     ..endDate = DateTime.now()
     ..isStartDate = true
     ..searchText = ''
+    ..userName = ''
     ..errorMessage = '')
       .build();
 
@@ -44,6 +45,7 @@ class ReportedPatientBloc
     final dateFilteredData = _applyDateFilter(filteredOfflineData);
     add(UpdateReportedPatientState(state.rebuild((u) => u
       ..state = ScreenState.content
+      ..userName = _hiveService.currentLoggedInEmail ?? ''
       ..reportedPatientList = dateFilteredData)));
   }
 

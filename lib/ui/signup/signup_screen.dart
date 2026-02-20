@@ -67,8 +67,8 @@ class _SignUpScreenState extends BaseState<SignUpBloc, SignUpScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.primaryBlue1,
-      appBar: CommonAppBar(
-        title: AppLocalization.currentLocalization().signUpScreen,
+      appBar: const CommonAppBar(
+        title: 'Create New User',
       ),
       body: SafeArea(
         child: BlocProvider<SignUpBloc>(
@@ -194,9 +194,7 @@ class _SignUpContainerContent extends StatelessWidget {
     final verticalPadding = (100.h > 800) ? 3.5.h : 3.h;
 
     return Container(
-      constraints: BoxConstraints(
-        maxWidth: maxWidth,
-      ),
+      constraints: BoxConstraints(maxWidth: maxWidth),
       decoration: ShapeDecoration(
         color: AppColors.shapeDecorationContainerColor,
         shape: RoundedRectangleBorder(
@@ -238,7 +236,7 @@ class _SignUpSectionTitle extends StatelessWidget {
             : 15.sp;
 
     return Text(
-      AppLocalization.currentLocalization().signUp,
+      'Create New User',
       style: AppFontTextStyles.textStyleBold().copyWith(
         fontSize: titleSize,
         color: AppColors.loginPageLoginTextColor,
@@ -326,12 +324,10 @@ class _SignUpButton extends StatelessWidget {
     final maxWidth = (100.w > 600) ? 400.0 : double.infinity;
 
     return Container(
-      constraints: BoxConstraints(
-        maxWidth: maxWidth,
-      ),
+      constraints: BoxConstraints(maxWidth: maxWidth),
       width: double.infinity,
       child: AppElevatedButton(
-        title: AppLocalization.currentLocalization().signUp,
+        title: 'Create User',
         hasBorder: true,
         onTap: onTap,
         isLoading: isLoading,

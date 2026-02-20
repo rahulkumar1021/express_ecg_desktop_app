@@ -13,9 +13,13 @@ class UserDataHive extends HiveObject {
   @HiveField(2)
   DateTime? createdAt;
 
+  @HiveField(3)
+  String? plainPassword;
+
   UserDataHive({
     this.email,
     this.password,
     this.createdAt,
+    this.plainPassword,
   });
 }

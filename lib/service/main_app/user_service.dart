@@ -13,8 +13,8 @@ class UserService {
   Future<void> init() async {}
 
   Future<bool> signOut() async {
-    // Only clear isLoggedIn flag, keep credentials stored
     await _preferenceStore.setIsLoggedIn(false);
+    await _preferenceStore.setIsAdmin(false);
     _currentUserData = null;
     return true;
   }
@@ -24,19 +24,20 @@ class UserService {
 
   bool get isLoggedIn => _preferenceStore.isLoggedIn;
 
-  // Get stored email
+  Future<bool> setIsAdmin(bool isAdmin) async =>
+      _preferenceStore.setIsAdmin(isAdmin);
+
+  bool get isAdmin => _preferenceStore.isAdmin;
+
   String get storedEmail => _preferenceStore.userEmail;
 
-  // Get stored password
   String get storedPassword => _preferenceStore.userPassword;
 
-  // Save credentials
   Future<void> saveCredentials(String email, String password) async {
     await _preferenceStore.setUserEmail(email);
     await _preferenceStore.setUserPassword(password);
   }
 
-  // Clear all data including credentials
   Future<bool> clearAllData() async {
     await _preferenceStore.reset();
     _currentUserData = null;

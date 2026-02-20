@@ -87,7 +87,7 @@ class _PDFViewerScreenState extends BaseState<PDFViewerBloc, PDFViewerScreen> {
                                 ))),
                         const Gap(Dimens.space3xMedium),
                         Visibility(
-                          visible: bloc.state.file != null,
+                          visible: bloc.state.file != null && !Platform.isWindows,
                           child: IconButton(
                             icon: const Icon(Icons.share, color: AppColors.black),
                             onPressed: () => bloc.add(ShareButtonTapEvent()),

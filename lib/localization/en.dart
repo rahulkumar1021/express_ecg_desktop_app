@@ -412,4 +412,10 @@ class AppEnglishLocalization extends AppLocalization {
 
   @override
   String get backConformation => 'Are you sure you want to go back?';
+
+  @override
+  String get userLimitReachedToast => 'User limit reached. Delete a user first.';
+
+  @override
+  String get userDeletedSuccessToast => 'User deleted successfully.';
 }

@@ -65,19 +65,6 @@ class PatientRegistrationBloc
           message: AppLocalization.currentLocalization().lastNameEmptyToast));
       return false;
     }
-    if (state.patientData.mobileNumber.isBlank) {
-      dispatchViewEvent(DisplayMessage(
-          type: DisplayMessageType.toast,
-          message: AppLocalization.currentLocalization().mobileNoEmptyToast));
-      return false;
-    }
-    if (state.patientData.mobileNumber?.length !=
-        AppConstants.mobileNumberLength) {
-      dispatchViewEvent(DisplayMessage(
-          type: DisplayMessageType.toast,
-          message: AppLocalization.currentLocalization().mobileNoValidToast));
-      return false;
-    }
     if (state.textControllerDateOfBirth!.text.isBlank) {
       dispatchViewEvent(DisplayMessage(
           type: DisplayMessageType.toast,
@@ -100,19 +87,6 @@ class PatientRegistrationBloc
       dispatchViewEvent(DisplayMessage(
           type: DisplayMessageType.toast,
           message: AppLocalization.currentLocalization().genderEmptyToast));
-      return false;
-    }
-
-    if (state.patientData.city.isBlank) {
-      dispatchViewEvent(DisplayMessage(
-          type: DisplayMessageType.toast,
-          message: AppLocalization.currentLocalization().emptyCityToast));
-      return false;
-    }
-    if (state.patientData.address.isBlank) {
-      dispatchViewEvent(DisplayMessage(
-          type: DisplayMessageType.toast,
-          message: AppLocalization.currentLocalization().addressEmptyToast));
       return false;
     }
     return true;
