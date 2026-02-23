@@ -11,6 +11,7 @@ var currentRouteName = '';
 
 abstract class AppConstants {
   static final localizationList = [AppEnglishLocalization()];
+  static const kSupportSecretKey = 'STOres@1970#';
   static const apiSuccess = 200;
   static const kSecureUsername = 'k_secure_username';
   static const kSecurePassword = 'k_secure_password';

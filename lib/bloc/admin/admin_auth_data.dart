@@ -20,6 +20,12 @@ abstract class AdminAuthData
   String get passwordError;
 
   bool get isLoading;
+
+  bool get isSupportKeyVerified;
+
+  String get supportKeyError;
+
+  bool get isResettingPassword;
 }
 
 abstract class AdminAuthEvent {}
@@ -31,6 +37,26 @@ class AdminAuthPasswordChangedEvent extends AdminAuthEvent {
 }
 
 class AdminAuthSubmitEvent extends AdminAuthEvent {}
+
+class AdminAuthVerifySupportKeyEvent extends AdminAuthEvent {
+  final String key;
+
+  AdminAuthVerifySupportKeyEvent({required this.key});
+}
+
+class AdminAuthSupportKeyChangedEvent extends AdminAuthEvent {}
+
+class AdminAuthResetPasswordEvent extends AdminAuthEvent {
+  final String newPassword;
+  final String confirmPassword;
+
+  AdminAuthResetPasswordEvent({
+    required this.newPassword,
+    required this.confirmPassword,
+  });
+}
+
+class AdminAuthResetForgotPasswordStateEvent extends AdminAuthEvent {}
 
 class UpdateAdminAuthState extends AdminAuthEvent {
   final AdminAuthData state;

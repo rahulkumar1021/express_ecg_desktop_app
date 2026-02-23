@@ -70,9 +70,15 @@ class HiveService {
   }) async {
     final admin = _adminBox.values.firstOrNull;
     if (admin == null) return false;
-
     if (admin.passwordHash != currentPassword) return false;
+    admin.passwordHash = newPassword;
+    await admin.save();
+    return true;
+  }
 
+  Future<bool> resetAdminPassword({required String newPassword}) async {
+    final admin = _adminBox.values.firstOrNull;
+    if (admin == null) return false;
     admin.passwordHash = newPassword;
     await admin.save();
     return true;

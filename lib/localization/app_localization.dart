@@ -357,4 +357,38 @@ abstract class AppLocalization extends BaseLocalization {
   String get adminUsername;
 
   String get createAdmin;
+
+  // ── Admin Auth ───────────────────────────────────────────────
+
+  String get enterSecretKey;
+
+  String get invalidSupportKey;
+
+  String get enterNewPasswordError;
+
+  String get passwordMinSixChars;
+
+  String get passwordResetSuccess;
+
+  String get forgotAdminPassword;
+
+  String get forgotAdminPasswordDescription;
+
+  String get contactTechnicalSupport;
+
+  String get verifySupportKey;
+
+  String get verifySupportKeyDialogDescription;
+
+  String get anyDeskSecretKey;
+
+  String get secretKeyNeverDisplayed;
+
+  String get verifyKey;
+
+  String get identityVerified;
+
+  String get identityVerifiedDescription;
+
+  String get resetPassword;
 }

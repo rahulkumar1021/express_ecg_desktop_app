@@ -13,9 +13,13 @@ class AdminDataHive extends HiveObject {
   @HiveField(2)
   DateTime? createdAt;
 
+  @HiveField(3)
+  String? supportSecretKey;
+
   AdminDataHive({
     this.username,
     this.passwordHash,
     this.createdAt,
+    this.supportSecretKey,
   });
 }

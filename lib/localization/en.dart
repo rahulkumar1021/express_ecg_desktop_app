@@ -561,4 +561,62 @@ class AppEnglishLocalization extends AppLocalization {
 
   @override
   String get createAdmin => 'Create Admin';
+
+  // ── Admin Auth ───────────────────────────────────────────────
+
+  @override
+  String get enterSecretKey => 'Please enter the support key';
+
+  @override
+  String get invalidSupportKey =>
+      'Invalid key. Please contact your support team.';
+
+  @override
+  String get enterNewPasswordError => 'Please enter a new password';
+
+  @override
+  String get passwordMinSixChars => 'Password must be at least 6 characters';
+
+  @override
+  String get passwordResetSuccess =>
+      'Password reset successfully. Please log in with your new password.';
+
+  @override
+  String get forgotAdminPassword => 'Forgot Admin Password?';
+
+  @override
+  String get forgotAdminPasswordDescription =>
+      'Admin passwords can only be reset by the technical support team.'
+          '\nContact them and ask them to verify their identity using the support key.';
+
+  @override
+  String get contactTechnicalSupport =>
+      'Contact Technical Support - 6359693059 / 6359693030';
+
+  @override
+  String get verifySupportKey => 'Verify Support Key';
+
+  @override
+  String get verifySupportKeyDialogDescription =>
+      'The technical support team must enter the Support key configured for this application.';
+
+  @override
+  String get anyDeskSecretKey => 'Support Key';
+
+  @override
+  String get secretKeyNeverDisplayed =>
+      'This key is never displayed — only your support team knows it.';
+
+  @override
+  String get verifyKey => 'Verify Support Key';
+
+  @override
+  String get identityVerified => 'Identity Verified';
+
+  @override
+  String get identityVerifiedDescription =>
+      'Support key matched. You can now set a new admin password.';
+
+  @override
+  String get resetPassword => 'Reset Password';
 }
