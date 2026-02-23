@@ -8,23 +8,18 @@ import 'model/user_data_hive.dart';
 const int kMaxUserLimit = 5;
 
 class HiveService {
-  // ─── Session tracking ───────────────────────────────────────────────────────
   String? _currentLoggedInEmail;
 
-  /// Returns the email of the currently logged-in user, or null if none.
   String? get currentLoggedInEmail => _currentLoggedInEmail;
 
-  /// Call this right after a successful login to store the active session.
   void setLoggedInUser(String email) {
     _currentLoggedInEmail = email.trim().toLowerCase();
   }
 
-  /// Call this on logout to clear the active session.
   void clearLoggedInUser() {
     _currentLoggedInEmail = null;
   }
 
-  // ─── Init ────────────────────────────────────────────────────────────────────
   Future<void> init() async {
     await Hive.initFlutter();
     _registerAdapters();
@@ -43,7 +38,6 @@ class HiveService {
     await Hive.openBox<AdminDataHive>(AppConstants.kAdminDataBox);
   }
 
-  // ─── Admin ───────────────────────────────────────────────────────────────────
   Box<AdminDataHive> get _adminBox =>
       Hive.box<AdminDataHive>(AppConstants.kAdminDataBox);
 
@@ -77,16 +71,13 @@ class HiveService {
     final admin = _adminBox.values.firstOrNull;
     if (admin == null) return false;
 
-    // Verify current password first
     if (admin.passwordHash != currentPassword) return false;
 
-    // Update with new password
     admin.passwordHash = newPassword;
     await admin.save();
     return true;
   }
 
-  // ─── Patient ─────────────────────────────────────────────────────────────────
   Box<PatientDataHive> get _patientDataStatusBox =>
       Hive.box<PatientDataHive>(AppConstants.kPatientDataStatusBox);
 
@@ -143,7 +134,6 @@ class HiveService {
     return true;
   }
 
-  // ─── User ────────────────────────────────────────────────────────────────────
   Box<UserDataHive> get _userDataBox =>
       Hive.box<UserDataHive>(AppConstants.kUserDataBox);
 
@@ -171,7 +161,7 @@ class HiveService {
   Future<UserDataHive?> getUserByEmail(String email) async {
     try {
       return _userDataBox.values.firstWhere(
-            (u) => u.email?.toLowerCase() == email.trim().toLowerCase(),
+        (u) => u.email?.toLowerCase() == email.trim().toLowerCase(),
       );
     } catch (_) {
       return null;
@@ -194,7 +184,7 @@ class HiveService {
   Future<bool> deleteUser({required String email}) async {
     try {
       final user = _userDataBox.values.firstWhere(
-            (u) => u.email?.toLowerCase() == email.trim().toLowerCase(),
+        (u) => u.email?.toLowerCase() == email.trim().toLowerCase(),
       );
       await user.delete();
       return true;
@@ -214,7 +204,7 @@ class HiveService {
   }) async {
     try {
       final user = _userDataBox.values.firstWhere(
-            (u) => u.email?.toLowerCase() == email.trim().toLowerCase(),
+        (u) => u.email?.toLowerCase() == email.trim().toLowerCase(),
       );
       user.password = newPassword;
       await user.save();

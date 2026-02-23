@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 
 import '../../core/utils/routes.dart';
+import '../../localization/app_localization.dart';
 import '../../service/hive/hive_service.dart';
 import 'create_admin_data.dart';
 
@@ -26,18 +27,17 @@ class CreateAdminBloc extends BaseBloc<CreateAdminEvent, CreateAdminData> {
         ..errorMessage = '')
       .build();
 
-  void _onFieldChanged(CreateAdminFieldChangedEvent event, _) {
-    add(UpdateCreateAdminState(state.rebuild((u) {
-      switch (event.field) {
-        case CreateAdminField.username:
-          u.usernameError = '';
-        case CreateAdminField.password:
-          u.passwordError = '';
-        case CreateAdminField.confirmPassword:
-          u.confirmPasswordError = '';
-      }
-    })));
-  }
+  void _onFieldChanged(CreateAdminFieldChangedEvent event, _) =>
+      add(UpdateCreateAdminState(state.rebuild((u) {
+        switch (event.field) {
+          case CreateAdminField.username:
+            u.usernameError = '';
+          case CreateAdminField.password:
+            u.passwordError = '';
+          case CreateAdminField.confirmPassword:
+            u.confirmPasswordError = '';
+        }
+      })));
 
   Future<void> _onSubmit(_, __) async {
     if (!_validate()) return;
@@ -54,7 +54,8 @@ class CreateAdminBloc extends BaseBloc<CreateAdminEvent, CreateAdminData> {
     if (success) {
       dispatchViewEvent(
         DisplayMessage(
-          message: 'Admin account created successfully!',
+          message:
+              AppLocalization.currentLocalization().adminAccountCreateSuccess,
           type: DisplayMessageType.toast,
         ),
       );
@@ -62,7 +63,7 @@ class CreateAdminBloc extends BaseBloc<CreateAdminEvent, CreateAdminData> {
     } else {
       dispatchViewEvent(
         DisplayMessage(
-          message: 'Admin already exists.',
+          message: AppLocalization.currentLocalization().adminAlreadyExist,
           type: DisplayMessageType.toast,
         ),
       );
@@ -109,7 +110,8 @@ class CreateAdminBloc extends BaseBloc<CreateAdminEvent, CreateAdminData> {
     }
     if (password != confirm) {
       add(UpdateCreateAdminState(
-        state.rebuild((u) => u..confirmPasswordError = 'Passwords do not match'),
+        state
+            .rebuild((u) => u..confirmPasswordError = 'Passwords do not match'),
       ));
       return false;
     }

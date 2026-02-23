@@ -267,4 +267,94 @@ abstract class AppLocalization extends BaseLocalization {
   String get userLimitReachedToast;
 
   String get userDeletedSuccessToast;
+
+  String get adminPasswordIncorrect;
+
+  String get adminPasswordChangeSuccess;
+
+  String get adminCurrentPasswordIncorrect;
+
+  String get passwordUpdateSuccess;
+
+  String get passwordUpdateFail;
+
+  String get userDeleteSuccess;
+
+  String get adminAccountCreateSuccess;
+
+  String get adminAlreadyExist;
+
+  String get adminAccess;
+
+  String get adminPortal;
+
+  String get enterAdminPassword;
+
+  String get passwordEncrypted;
+
+  String get adminPassword;
+
+  String get verify;
+
+  String get admin;
+
+  String get changeAdminPassword;
+
+  String get currentPassword;
+
+  String get enterCurrentPassword;
+
+  String get currentPasswordIncorrect;
+
+  String get verifyCurrentPassword;
+
+  String get update;
+
+  String get passwordNotMatch;
+
+  String get confirmPassword;
+
+  String get enterPassword;
+
+  String get newPassword;
+
+  String get deleteUser;
+
+  String get changePassword;
+
+  String get createNewUser;
+
+  String get dashboard;
+
+  String get userManagement;
+
+  String get deleteUserConfirmTitle;
+
+  String deleteUserConfirmMessage(String email);
+
+  String get delete;
+
+  String get confirmNewPassword;
+
+  String get enterNewPassword;
+
+  String get minSixCharacters;
+
+  String get newPasswordMustDiffer;
+
+  String changePasswordForUser(String email);
+
+  String get noUsersYet;
+
+  String userLimitReachedBanner(int max);
+
+  String get firstTimeSetup;
+
+  String get createAdminAccountToGetStarted;
+
+  String get createAdminAccount;
+
+  String get adminUsername;
+
+  String get createAdmin;
 }

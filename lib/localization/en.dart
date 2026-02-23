@@ -414,8 +414,151 @@ class AppEnglishLocalization extends AppLocalization {
   String get backConformation => 'Are you sure you want to go back?';
 
   @override
-  String get userLimitReachedToast => 'User limit reached. Delete a user first.';
+  String get userLimitReachedToast =>
+      'User limit reached. Delete a user first.';
 
   @override
   String get userDeletedSuccessToast => 'User deleted successfully.';
+
+  @override
+  String get adminPasswordIncorrect => 'Incorrect admin password';
+
+  @override
+  String get adminPasswordChangeSuccess =>
+      'Admin password changed successfully.';
+
+  @override
+  String get adminCurrentPasswordIncorrect => 'Current password is incorrect.';
+
+  @override
+  String get passwordUpdateSuccess => 'Password updated successfully.';
+
+  @override
+  String get passwordUpdateFail => 'Failed to update password.';
+
+  @override
+  String get userDeleteSuccess => 'User deleted successfully.';
+
+  @override
+  String get adminAccountCreateSuccess => 'Admin account created successfully!';
+
+  @override
+  String get adminAlreadyExist => 'Admin already exists.';
+
+  @override
+  String get adminAccess => 'Admin Access';
+
+  @override
+  String get adminPortal => 'Admin Portal';
+
+  @override
+  String get enterAdminPassword => 'Enter Admin Password';
+
+  @override
+  String get passwordEncrypted =>
+      'Your password is encrypted and never visible.';
+
+  @override
+  String get adminPassword => 'Admin Password';
+
+  @override
+  String get verify => 'Verify';
+
+  @override
+  String get admin => 'Admin';
+
+  @override
+  String get changeAdminPassword => 'Change Admin Password';
+
+  @override
+  String get currentPassword => 'Current Password';
+
+  @override
+  String get enterCurrentPassword => 'Enter your current password';
+
+  @override
+  String get currentPasswordIncorrect => 'Current password is incorrect';
+
+  @override
+  String get verifyCurrentPassword => 'Verify Current Password';
+
+  @override
+  String get update => 'Update';
+
+  @override
+  String get passwordNotMatch => 'Passwords do not match';
+
+  @override
+  String get confirmPassword => 'Confirm Password';
+
+  @override
+  String get enterPassword => 'Enter a Password';
+
+  @override
+  String get newPassword => 'New Password';
+
+  @override
+  String get deleteUser => 'Delete user';
+
+  @override
+  String get changePassword => 'Change password';
+
+  @override
+  String get createNewUser => 'Create New User';
+
+  @override
+  String get dashboard => 'Dashboard';
+
+  @override
+  String get userManagement => 'User Management';
+
+  @override
+  String get deleteUserConfirmTitle => 'Delete User';
+
+  @override
+  String deleteUserConfirmMessage(String email) =>
+      'Are you sure you want to delete "$email"?\nThis cannot be undone.';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get confirmNewPassword => 'Confirm New Password';
+
+  @override
+  String get enterNewPassword => 'Enter new password';
+
+  @override
+  String get minSixCharacters => 'Min 6 characters';
+
+  @override
+  String get newPasswordMustDiffer => 'New password must differ from current';
+
+  @override
+  String changePasswordForUser(String email) =>
+      'Change Password for\n"$email"';
+
+  @override
+  String get noUsersYet =>
+      'No users yet.\nTap "Create New User" to add one.';
+
+  @override
+  String userLimitReachedBanner(int max) =>
+      'User limit reached ($max/$max). Delete a user before creating a new one.';
+
+  @override
+  String get firstTimeSetup => 'First Time Setup';
+
+  @override
+  String get createAdminAccountToGetStarted =>
+      'Create your admin account to get started.';
+
+  @override
+  String get createAdminAccount => 'Create Admin Account';
+
+  @override
+  String get adminUsername => 'Admin Username';
+
+  @override
+  String get createAdmin => 'Create Admin';
 }

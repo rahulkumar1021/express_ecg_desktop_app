@@ -30,8 +30,6 @@ abstract class CreateAdminData
   bool get isLoading;
 }
 
-// ── Events ────────────────────────────────────────────────────────────────────
-
 abstract class CreateAdminEvent {}
 
 class CreateAdminSubmitEvent extends CreateAdminEvent {}
@@ -39,11 +37,13 @@ class CreateAdminSubmitEvent extends CreateAdminEvent {}
 class CreateAdminFieldChangedEvent extends CreateAdminEvent {
   final CreateAdminField field;
   final String text;
+
   CreateAdminFieldChangedEvent({required this.field, required this.text});
 }
 
 class UpdateCreateAdminState extends CreateAdminEvent {
   final CreateAdminData state;
+
   UpdateCreateAdminState(this.state);
 }
 

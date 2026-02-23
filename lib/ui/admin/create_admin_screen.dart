@@ -14,6 +14,7 @@ import '../../core/utils/images.dart';
 import '../../core/utils/routes.dart';
 import '../../core/utils/styles.dart';
 import '../../core/utils/toast.dart';
+import '../../localization/app_localization.dart';
 import '../common/app_text_field.dart';
 import '../common/app_toast.dart';
 import '../common/buttons/elevated_button.dart';
@@ -89,7 +90,7 @@ class _CreateAdminBody extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SizedBox(height: 2.h),
-              _HeaderSection(),
+              const _HeaderSection(),
               SizedBox(height: (100.h > 800) ? 4.h : 3.h),
               _CreateAdminCard(bloc: bloc),
               SizedBox(height: 2.h),
@@ -102,8 +103,11 @@ class _CreateAdminBody extends StatelessWidget {
 }
 
 class _HeaderSection extends StatelessWidget {
+  const _HeaderSection();
+
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalization.currentLocalization();
     final logoHeight = (100.h > 800)
         ? 8.h
         : (100.h > 600)
@@ -128,7 +132,7 @@ class _HeaderSection extends StatelessWidget {
         ),
         SizedBox(height: 1.2.h),
         Text(
-          'First Time Setup',
+          loc.firstTimeSetup,
           style: TextStyle(
             color: Colors.white,
             fontSize: (100.w > 400) ? 14.sp : 15.sp,
@@ -139,7 +143,7 @@ class _HeaderSection extends StatelessWidget {
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 8.w),
           child: Text(
-            'Create your admin account to get started.',
+            loc.createAdminAccountToGetStarted,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.white70,
@@ -159,6 +163,7 @@ class _CreateAdminCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalization.currentLocalization();
     final maxWidth = (100.w > 600) ? 500.0 : 90.w;
     final borderRadius = (100.w > 600) ? 4.h : 3.h;
     final horizontalPadding = (100.w > 600) ? 6.w : 5.w;
@@ -182,7 +187,7 @@ class _CreateAdminCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
-              'Create Admin Account',
+              loc.createAdminAccount,
               style: AppFontTextStyles.textStyleBold().copyWith(
                 fontSize: titleSize,
                 color: AppColors.loginPageLoginTextColor,
@@ -191,7 +196,7 @@ class _CreateAdminCard extends StatelessWidget {
             SizedBox(height: (100.h > 800) ? 3.h : 2.5.h),
             _FieldRow(
               controller: bloc.state.usernameController,
-              label: 'Admin Username',
+              label: loc.adminUsername,
               errorText: bloc.state.usernameError,
               obscure: false,
               showToggle: false,
@@ -204,7 +209,7 @@ class _CreateAdminCard extends StatelessWidget {
             SizedBox(height: (100.h > 800) ? 1.5.h : 1.2.h),
             _FieldRow(
               controller: bloc.state.passwordController,
-              label: 'Password',
+              label: loc.password,
               errorText: bloc.state.passwordError,
               obscure: true,
               showToggle: false,
@@ -217,7 +222,7 @@ class _CreateAdminCard extends StatelessWidget {
             SizedBox(height: (100.h > 800) ? 1.5.h : 1.2.h),
             _FieldRow(
               controller: bloc.state.confirmPasswordController,
-              label: 'Confirm Password',
+              label: loc.confirmPassword,
               errorText: bloc.state.confirmPasswordError,
               obscure: true,
               showToggle: false,
@@ -235,7 +240,7 @@ class _CreateAdminCard extends StatelessWidget {
               ),
               width: double.infinity,
               child: AppElevatedButton(
-                title: 'Create Admin',
+                title: loc.createAdmin,
                 isLoading: bloc.state.isLoading,
                 onTap: () => bloc.add(CreateAdminSubmitEvent()),
               ),

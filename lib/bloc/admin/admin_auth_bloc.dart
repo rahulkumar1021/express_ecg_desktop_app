@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 
 import '../../core/utils/routes.dart';
+import '../../localization/app_localization.dart';
 import '../../service/hive/hive_service.dart';
 import '../../service/main_app/user_service.dart';
 import 'admin_auth_data.dart';
@@ -37,7 +38,9 @@ class AdminAuthBloc extends BaseBloc<AdminAuthEvent, AdminAuthData> {
 
     if (password.isEmpty) {
       add(UpdateAdminAuthState(
-        state.rebuild((u) => u..passwordError = 'Password cannot be empty'),
+        state.rebuild((u) => u
+          ..passwordError =
+              AppLocalization.currentLocalization().passwordEmptyToast),
       ));
       return;
     }
@@ -54,7 +57,8 @@ class AdminAuthBloc extends BaseBloc<AdminAuthEvent, AdminAuthData> {
       add(UpdateAdminAuthState(
         state.rebuild((u) => u
           ..isLoading = false
-          ..passwordError = 'Incorrect admin password'),
+          ..passwordError =
+              AppLocalization.currentLocalization().adminPasswordIncorrect),
       ));
     }
   }

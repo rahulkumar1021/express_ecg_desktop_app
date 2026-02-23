@@ -58,8 +58,8 @@ class AdminBloc extends BaseBloc<AdminEvent, AdminData> {
     dispatchViewEvent(
       DisplayMessage(
         message: success
-            ? 'Admin password changed successfully.'
-            : 'Current password is incorrect.',
+            ? AppLocalization.currentLocalization().adminPasswordChangeSuccess
+            : AppLocalization.currentLocalization().adminPasswordChangeSuccess,
         type: DisplayMessageType.toast,
       ),
     );
@@ -74,7 +74,9 @@ class AdminBloc extends BaseBloc<AdminEvent, AdminData> {
     add(UpdateAdminState(state.rebuild((u) => u..isLoading = false)));
     dispatchViewEvent(
       DisplayMessage(
-        message: success ? 'Password updated successfully.' : 'Failed to update password.',
+        message: success
+            ? AppLocalization.currentLocalization().passwordUpdateSuccess
+            : AppLocalization.currentLocalization().passwordUpdateFail,
         type: DisplayMessageType.toast,
       ),
     );
@@ -92,7 +94,7 @@ class AdminBloc extends BaseBloc<AdminEvent, AdminData> {
       dispatchViewEvent(
         DisplayMessage(
           message: success
-              ? 'User deleted successfully.'
+              ? AppLocalization.currentLocalization().userDeleteSuccess
               : AppLocalization.currentLocalization().somethingWentWrongToast,
           type: DisplayMessageType.toast,
         ),

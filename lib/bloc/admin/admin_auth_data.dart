@@ -17,19 +17,16 @@ abstract class AdminAuthData
 
   material.TextEditingController get passwordController;
 
-  /// Inline error shown beneath the password field.
   String get passwordError;
 
-  /// True while the validation is running.
   bool get isLoading;
 }
-
-// ── Events ────────────────────────────────────────────────────────────────────
 
 abstract class AdminAuthEvent {}
 
 class AdminAuthPasswordChangedEvent extends AdminAuthEvent {
   final String text;
+
   AdminAuthPasswordChangedEvent({required this.text});
 }
 
@@ -37,5 +34,6 @@ class AdminAuthSubmitEvent extends AdminAuthEvent {}
 
 class UpdateAdminAuthState extends AdminAuthEvent {
   final AdminAuthData state;
+
   UpdateAdminAuthState(this.state);
 }

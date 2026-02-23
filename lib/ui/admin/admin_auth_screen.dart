@@ -14,6 +14,7 @@ import '../../core/utils/images.dart';
 import '../../core/utils/routes.dart';
 import '../../core/utils/styles.dart';
 import '../../core/utils/toast.dart';
+import '../../localization/app_localization.dart';
 import '../admin/admin_screen.dart';
 import '../common/app_text_field.dart';
 import '../common/app_toast.dart';
@@ -55,7 +56,8 @@ class _AdminAuthScreenState extends BaseState<AdminAuthBloc, AdminAuthScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.primaryBlue1,
-      appBar: const CommonAppBar(title: 'Admin Access'),
+      appBar: CommonAppBar(
+          title: AppLocalization.currentLocalization().adminAccess),
       body: SafeArea(
         child: BlocProvider<AdminAuthBloc>(
           create: (_) => bloc,
@@ -131,7 +133,7 @@ class _AuthLogoSection extends StatelessWidget {
         ),
         SizedBox(height: 1.h),
         Text(
-          'Admin Portal',
+          AppLocalization.currentLocalization().adminPortal,
           style: TextStyle(
             color: Colors.white,
             fontSize: (100.w > 400) ? 13.sp : 14.sp,
@@ -173,7 +175,7 @@ class _AuthCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
-              'Enter Admin Password',
+              AppLocalization.currentLocalization().enterAdminPassword,
               style: AppFontTextStyles.textStyleBold().copyWith(
                 fontSize: (100.w > 400) ? 13.sp : 14.sp,
                 color: AppColors.loginPageLoginTextColor,
@@ -181,14 +183,14 @@ class _AuthCard extends StatelessWidget {
             ),
             SizedBox(height: 0.8.h),
             Text(
-              'Your password is encrypted and never visible.',
+              AppLocalization.currentLocalization().passwordEncrypted,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 9.sp,
                 color: Colors.grey.shade500,
               ),
             ),
-            SizedBox(height: (100.h > 800) ? 2.h :1.5.h),
+            SizedBox(height: (100.h > 800) ? 2.h : 1.5.h),
             _PasswordField(bloc: bloc),
             SizedBox(height: (100.h > 800) ? 2.5.h : 2.h),
             _SubmitButton(
@@ -213,7 +215,7 @@ class _PasswordField extends StatelessWidget {
       backgroundColor: AppColors.white,
       filled: true,
       isMandatory: true,
-      labelText: 'Admin Password',
+      labelText: AppLocalization.currentLocalization().adminPassword,
       obscureText: true,
       suffixIconType: null,
       errorText: bloc.state.passwordError,
@@ -241,7 +243,7 @@ class _SubmitButton extends StatelessWidget {
       constraints: BoxConstraints(maxWidth: maxWidth),
       width: double.infinity,
       child: AppElevatedButton(
-        title: 'Verify',
+        title: AppLocalization.currentLocalization().verify,
         isLoading: isLoading,
         onTap: onTap,
       ),

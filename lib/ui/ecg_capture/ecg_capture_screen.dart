@@ -228,16 +228,8 @@ class _DeviceIdSectionState extends State<_DeviceIdSection> {
     super.dispose();
   }
 
-  /// Syncs the TextEditingController with the bloc state deviceId.
-  /// This handles the case where the bloc loads the deviceId asynchronously
-  /// from Hive after the controller has already been initialized.
   void _syncControllerIfNeeded(String? deviceId) {
     final incoming = deviceId ?? '';
-
-    // Only sync if:
-    // 1. The incoming ID is non-empty (Hive has returned a value)
-    // 2. It differs from the last synced value (avoid redundant updates)
-    // 3. The user hasn't already typed something themselves
     if (incoming.isNotEmpty &&
         incoming != _lastSyncedDeviceId &&
         _controller.text.isEmpty) {
