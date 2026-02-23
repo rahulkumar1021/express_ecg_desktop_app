@@ -51,7 +51,6 @@ class _AdminAuthScreenState extends BaseState<AdminAuthBloc, AdminAuthScreen> {
         );
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -481,13 +480,13 @@ void _showVerifySupportKeyDialog(BuildContext context, AdminAuthBloc bloc) {
               Row(
                 children: [
                   Icon(Icons.lock_outline,
-                      size: 9.sp, color: Colors.grey.shade400),
+                      size: 9.sp, color: Colors.grey.shade500),
                   SizedBox(width: 1.w),
                   Expanded(
                     child: Text(
                       loc.secretKeyNeverDisplayed,
                       style: TextStyle(
-                          fontSize: 8.sp, color: Colors.grey.shade400),
+                          fontSize: 9.sp, color: Colors.grey.shade500),
                     ),
                   ),
                 ],
