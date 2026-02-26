@@ -3,6 +3,7 @@ import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 
 import '../../core/constants.dart';
 import '../../core/utils/routes.dart';
+import '../../core/utils/transition_duration.dart';
 import '../../localization/app_localization.dart';
 import '../../service/hive/hive_service.dart';
 import '../../service/main_app/user_service.dart';
@@ -88,13 +89,13 @@ class AdminAuthBloc extends BaseBloc<AdminAuthEvent, AdminAuthData> {
       return;
     }
 
-    add(UpdateAdminAuthState(
+    add(UpdateAdminAuthState( 
       state.rebuild((u) => u
         ..supportKeyError = ''
         ..isSupportKeyVerified = false
         ..isLoading = true),
     ));
-    await Future.delayed(const Duration(milliseconds: 700));
+    await Future.delayed(TransitionDuration.slow);
 
     final isValid = event.key == AppConstants.kSupportSecretKey;
 

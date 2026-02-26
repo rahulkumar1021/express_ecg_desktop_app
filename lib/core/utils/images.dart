@@ -8,6 +8,7 @@ class Images {
   static const rightArrow = '${_directory}right_arrow.svg';
   static const back = '${_directory}back.svg';
   static const home = '${_directory}tabbar_home.svg';
+  static const appIcon = '${_directory}artem_Icon.png';
   static const ecgWave = '${_directory}ecgWave.svg';
   static const configuration = '${_directory}tabbar_configuration.svg';
   static const lightCaptureECGContainer =
