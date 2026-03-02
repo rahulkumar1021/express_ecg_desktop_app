@@ -59,16 +59,34 @@ class DownloadFileService {
 
       final uniqueFileName = _generateUniqueFileName(fileName);
       final destinationFile =
-      File(path.join(downloadsDirectory.path, uniqueFileName));
+          File(path.join(downloadsDirectory.path, uniqueFileName));
       await downloadsDirectory.create(recursive: true);
-
       final fileBytes = await sourceFile.readAsBytes();
       await destinationFile.writeAsBytes(fileBytes);
+
+      if (Platform.isWindows) {
+        await _saveToDDrive(fileBytes, uniqueFileName);
+      }
 
       return destinationFile;
     } catch (e) {
       return null;
     }
+  }
+
+  Future<void> _saveToDDrive(List<int> fileBytes, String fileName) async {
+    try {
+      final dDrive = Directory('D:\\');
+      if (!await dDrive.exists()) return;
+
+      final expressECGFolder = Directory('D:\\ExpressECG');
+      if (!await expressECGFolder.exists()) {
+        await expressECGFolder.create(recursive: true);
+      }
+
+      final destinationFile = File(path.join(expressECGFolder.path, fileName));
+      await destinationFile.writeAsBytes(fileBytes);
+    } catch (e) {}
   }
 
   Future<bool> _requestStoragePermission() async {
@@ -102,7 +120,7 @@ class DownloadFileService {
     final now = DateTime.now();
     final timestamp = now.millisecondsSinceEpoch;
     final nameWithoutExtension =
-    path.basenameWithoutExtension(originalFileName);
+        path.basenameWithoutExtension(originalFileName);
     final extension = path.extension(originalFileName);
     final fileExtension = extension.isEmpty ? '.pdf' : extension;
     return '${nameWithoutExtension}_$timestamp$fileExtension';
