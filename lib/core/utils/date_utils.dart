@@ -21,7 +21,7 @@ class DateConstants {
   static const String admissionOrderFormat = 'yyyy-MM-dd HH:mm:ss';
   static const String dateTimeISOFormat = 'yyyy-MM-ddTHH:mm:ss';
   static const String commonDateFormat = 'dd-MMM-yyyy';
-  static const String submitVitals = 'd MMM, yyyy | h:mma';
+  static const String submitVitals = 'dd/MM/yy | HH:mm';
   static const String reportedPatient = 'd MMM, yy';
 }
 
