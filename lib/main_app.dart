@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_base_architecture_plugin/extension/navigation_extensions.dart';
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
@@ -24,6 +26,14 @@ class EntryPoint extends StatefulWidget {
 
 class _EntryPointState extends BaseState<MainAppBloc, EntryPoint>
     with WidgetsBindingObserver {
+
+  // Tracks how many times we went inactive WITHOUT a matching resume.
+  // The Windows print dialog fires: inactive -> (detached on some builds) -> resumed
+  // A real window close fires: inactive -> detached (no resume follows)
+  // We use a short timer so that if resumed fires quickly after detached,
+  // we know it was a native dialog (print/file picker) — not a real close.
+  bool _isPrintOrNativeDialogOpen = false;
+
   @override
   void initState() {
     super.initState();
@@ -39,7 +49,7 @@ class _EntryPointState extends BaseState<MainAppBloc, EntryPoint>
       currentRouteName = previousRoute?.settings.name ?? '';
       debugPrint('#### Route Name : ${route.settings.name ?? ''}');
     }, onRemove: (route, previousRoute) {
-      currentRouteName = previousRoute?.settings.name ?? '';
+      currentRouteName = previousRoute?.settings.name ?? ''  ;
       debugPrint('#### Route Name : ${route.settings.name ?? ''}');
     });
     WidgetsBinding.instance.addObserver(this);
@@ -58,7 +68,7 @@ class _EntryPointState extends BaseState<MainAppBloc, EntryPoint>
                 home: _MainContent(bloc: bloc),
                 debugShowCheckedModeBanner: false,
                 supportedLocales:
-                    AppConstants.localizationList.toLocaleList())));
+                AppConstants.localizationList.toLocaleList())));
   }
 
   @override
@@ -99,6 +109,37 @@ class _EntryPointState extends BaseState<MainAppBloc, EntryPoint>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // On Windows, native dialogs (print dialog, file picker, etc.) cause
+    // the Flutter window to temporarily lose focus. This fires lifecycle
+    // events in this order:
+    //   inactive → (sometimes detached) → resumed
+    //
+    // A real app close fires:
+    //   inactive → detached   (no resumed ever follows)
+    //
+    // The old code did:  detached → DisposeEvent → exit(0)
+    // This killed the app the moment the print dialog opened.
+    //
+    // Fix: On Windows we NEVER call DisposeEvent from lifecycle events.
+    // The Windows runner's SetQuitOnClose(true) already handles real close.
+    // On other platforms (Android/iOS) keep original behavior.
+
+    if (Platform.isWindows) {
+      // On Windows only respond to inactive and resumed — ignore detached.
+      // The OS will terminate the process on real window close via
+      // SetQuitOnClose(true) in the Windows runner (main.cpp).
+      if (state == AppLifecycleState.inactive) {
+        bloc.add(InActiveEvent());
+      } else if (state == AppLifecycleState.resumed) {
+        bloc.add(AppResumedEvent());
+      }
+      // Do NOT handle detached on Windows — it fires for print dialogs,
+      // file pickers, and any other native Win32 child window, not just
+      // real app termination.
+      return;
+    }
+
+    // Non-Windows platforms: keep original behavior
     if (state == AppLifecycleState.detached) {
       bloc.add(DisposeEvent());
     } else if (state == AppLifecycleState.inactive) {

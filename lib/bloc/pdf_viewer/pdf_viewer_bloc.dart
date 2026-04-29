@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 import 'package:printing/printing.dart';
-import 'package:pdf/pdf.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../localization/app_localization.dart';
@@ -57,32 +56,38 @@ class PDFViewerBloc extends BaseBloc<PDFViewerEvent, PDFViewerData> {
   }
 
   void _printButtonTapEvent(_, __) async {
+    if (state.file == null) {
+      dispatchViewEvent(DisplayMessage(
+          message: 'No file available to print',
+          type: DisplayMessageType.toast));
+      return;
+    }
+
     try {
-      if (state.file == null) {
-        dispatchViewEvent(DisplayMessage(
-            message: 'No file available to print',
-            type: DisplayMessageType.toast));
-        return;
-      }
-      final printers = await Printing.listPrinters();
-      if (printers.isEmpty) {
-        dispatchViewEvent(DisplayMessage(
-            message: 'AppLocalization.currentLocalization().noPrinterConnected',
-            type: DisplayMessageType.toast));
-        return;
-      }
       final pdfBytes = await state.file!.readAsBytes();
+
+      // Notify UI that print is starting (optional — shows intent)
+      dispatchViewEvent(DisplayMessage(
+          message: 'Opening print dialog...',
+          type: DisplayMessageType.toast));
+
+      // On Windows, Printing.layoutPdf opens a native Win32 print dialog.
+      // Previously this was wrapped in Future.microtask which did not help.
+      // The real fix is in main_app.dart — we no longer call exit(0) when
+      // the lifecycle fires 'detached' on Windows (which happens when any
+      // native dialog steals focus from the Flutter window).
       final result = await Printing.layoutPdf(
-        onLayout: (PdfPageFormat format) async => pdfBytes,
+        onLayout: (_) async => pdfBytes,
         name: state.fileName,
       );
+
       if (result) {
         dispatchViewEvent(DisplayMessage(
             message: 'Document sent to printer successfully',
             type: DisplayMessageType.toast));
       } else {
         dispatchViewEvent(DisplayMessage(
-            message: 'Print operation was cancelled',
+            message: 'Print cancelled',
             type: DisplayMessageType.toast));
       }
     } catch (e) {

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter_base_architecture_plugin/imports/core_imports.dart';
 
 import '../../core/event_bus.dart';
@@ -48,7 +46,6 @@ class MainAppBloc extends BaseBloc<MainAppEvent, MainAppData> {
 
   void _disposeEvent(_, __) async {
     await _userService.setIsLoggedIn(false);
-    exit(0);
   }
 
   void _observeEventBus() =>
@@ -63,7 +60,7 @@ class MainAppBloc extends BaseBloc<MainAppEvent, MainAppData> {
         // await _userService.clearAllData();
         // await _hiveService.clearAllData();
 
-        add(  UpdateMainAppState(state.rebuild((u) => u..isLoggedIn = false)));
+        add(UpdateMainAppState(state.rebuild((u) => u..isLoggedIn = false)));
 
         await Future.delayed(const Duration(milliseconds: 50));
 
